@@ -4,6 +4,9 @@
 # One brand-green screen in light and dark mode: the in-app splash
 # (lib/features/bootstrap/loading_splash.dart) uses the same colour and draws
 # the mark at the same size and place, so start-up never flashes or jumps.
+#
+# The tool also writes identical copies into android/.../drawable-night-*/;
+# delete those folders afterwards (night mode falls back to the same images).
 flutter_native_splash:
   color: "#1F6650"
   image: assets/icon/splash_legacy.png

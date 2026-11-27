@@ -72,7 +72,10 @@ dart run tool/check_invisible_chars.dart
 # Re-build the subset Noto Nastaliq Urdu font (needs `pip install fonttools`)
 python tool/fonts/optimize_fonts.py
 
-# Re-render the icon artwork, then the platform icons and splash screens
+# Re-render the icon artwork (launcher, themed/monochrome, splash and the
+# notification vector, all from MihrabMark), then the platform icons and
+# splash screens (then delete android/.../drawable-night-*, see
+# flutter_native_splash.yaml)
 flutter test tool/icon/generate_icon_test.dart --update-goldens
 dart run flutter_launcher_icons
 dart run flutter_native_splash:create
