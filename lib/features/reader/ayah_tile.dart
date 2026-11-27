@@ -5,13 +5,19 @@ import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/theme/app_theme.dart';
-import '../../ui/theme/quran_typography.dart';
+import '../../ui/widgets/number_medallion.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/translation_text.dart';
 
 /// Whether a verse is the one being recited.
 enum AyahRecitation { idle, playing, paused }
 
-/// One verse: the same widget in the surah reader, the juz reader and search.
+/// One verse: the same widget in the surah reader and the juz reader.
+///
+/// A quiet header (the verse number in the mihrab medallion, then play and
+/// the actions menu), the Arabic, then each translation. Juz, hizb and page
+/// changes are not stamped on the verse: the reader draws them as divider
+/// rows between verses (see [MarkerDivider]).
 ///
 /// Layout choices that matter for Arabic (as in the web's ayah-row.tsx):
 ///   - the Arabic is its own right-to-left block, never inline with Latin
@@ -27,9 +33,6 @@ class AyahTile extends StatelessWidget {
     required this.translationFontSize,
     required this.onActions,
     this.onOpenDetail,
-    this.showJuz = false,
-    this.showHizb = false,
-    this.showPage = false,
     this.editionNames = const {},
     this.highlighted = false,
     this.bookmarked = false,
@@ -47,13 +50,8 @@ class AyahTile extends StatelessWidget {
   /// text selection.
   final VoidCallback onActions;
 
-  /// Tapping the verse-key chip.
+  /// Tapping the verse number.
   final VoidCallback? onOpenDetail;
-
-  /// Markers, printed only where the value changes from the previous ayah.
-  final bool showJuz;
-  final bool showHizb;
-  final bool showPage;
 
   /// Edition id → display name; names are shown when there are several
   /// translations, so the reader can tell them apart.
@@ -71,17 +69,14 @@ class AyahTile extends StatelessWidget {
   /// Stable key for a verse's tile, used by tests and scrolling.
   static Key keyFor(String verseKey) => ValueKey('ayah-$verseKey');
 
+  /// Stable key for a verse's number button.
+  static Key numberKeyFor(String verseKey) => ValueKey('ayah-number-$verseKey');
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.quranColors;
-
-    final markers = [
-      if (showJuz) l10n.juzNumber(ayah.juz),
-      if (showHizb) l10n.hizbNumber(ayah.hizb),
-      if (showPage) l10n.pageNumber(ayah.page),
-    ];
 
     return Semantics(
       container: true,
@@ -93,43 +88,50 @@ class AyahTile extends StatelessWidget {
           color: highlighted || recitation != AyahRecitation.idle
               ? colors.highlight
               : Colors.transparent,
-          padding: const EdgeInsets.fromLTRB(16, 4, 4, 20),
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  ActionChip(
-                    label: Text(ayah.verseKey),
-                    onPressed: onOpenDetail,
-                    tooltip: l10n.openDetail,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                  Tooltip(
+                    message: l10n.openDetail,
+                    child: InkResponse(
+                      key: numberKeyFor(ayah.verseKey),
+                      onTap: onOpenDetail,
+                      radius: 24,
+                      child: Semantics(
+                        button: true,
+                        label: '${l10n.openDetail} ${ayah.verseKey}',
+                        excludeSemantics: true,
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: NumberMedallion(ayah.ayahNumber, size: 40),
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (markers.isNotEmpty)
-                          Text(
-                            markers.join(' · '),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colors.marker,
-                            ),
-                          ),
-                        if (ayah.sajdahType case final sajdah?)
-                          _SajdahBadge(label: l10n.sajdah(sajdah)),
-                      ],
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: switch (ayah.sajdahType) {
+                        final sajdah? => _SajdahBadge(
+                          label: l10n.sajdah(sajdah),
+                        ),
+                        null => const SizedBox.shrink(),
+                      },
                     ),
                   ),
                   if (bookmarked)
-                    Icon(
-                      Icons.bookmark,
-                      size: 20,
-                      color: theme.colorScheme.primary,
-                      semanticLabel: l10n.bookmarkVerse,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        Icons.bookmark,
+                        size: 20,
+                        color: theme.colorScheme.primary,
+                        semanticLabel: l10n.bookmarkVerse,
+                      ),
                     ),
                   if (onPlay case final onPlay?)
                     IconButton(
@@ -152,16 +154,22 @@ class AyahTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
+                padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
                 child: QuranText.ayah(ayah, fontSize: arabicFontSize),
               ),
               for (final translation in ayah.translations)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 12, end: 12),
-                  child: _TranslationText(
-                    translation: translation,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 4,
+                    top: 12,
+                    end: 12,
+                  ),
+                  child: TranslationText(
+                    translation.text,
+                    language: translation.language,
+                    isRtl: translation.isRtl,
                     fontSize: translationFontSize,
-                    editionName: ayah.translations.length > 1
+                    label: ayah.translations.length > 1
                         ? editionNames[translation.editionId]
                         : null,
                   ),
@@ -174,47 +182,44 @@ class AyahTile extends StatelessWidget {
   }
 }
 
-class _TranslationText extends StatelessWidget {
-  const _TranslationText({
-    required this.translation,
-    required this.fontSize,
-    this.editionName,
-  });
+/// Where a juz, hizb or page begins: a labelled rule between two verses,
+/// like the margin notes of a printed mushaf.
+class MarkerDivider extends StatelessWidget {
+  const MarkerDivider(this.label, {super.key});
 
-  final AyahTranslation translation;
-  final double fontSize;
-  final String? editionName;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final direction = translation.isRtl ? TextDirection.rtl : TextDirection.ltr;
-    return Directionality(
-      textDirection: direction,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (editionName case final name?)
-            Text(
-              name,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    final color = context.quranColors.marker;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      // The label wraps rather than overflows at large text sizes, always
+      // leaving some rule on both sides.
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            const Expanded(child: Divider()),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth * 0.75,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: color,
+                    letterSpacing: 0.2,
+                  ),
+                ),
               ),
             ),
-          Text(
-            translation.text,
-            locale: Locale(translation.language),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: translation.isRtl
-                  ? fontSize * TranslationTypography.rtlScale
-                  : fontSize,
-              height: translation.isRtl
-                  ? TranslationTypography.rtlLineHeight
-                  : TranslationTypography.lineHeight,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.92),
-            ),
-          ),
-        ],
+            const Expanded(child: Divider()),
+          ],
+        ),
       ),
     );
   }

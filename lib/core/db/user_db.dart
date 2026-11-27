@@ -20,6 +20,10 @@ class BookmarkTable extends Table {
   TextColumn get verseKey => text().unique()();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get note => text().nullable()();
+
+  /// The collection the reader filed it under (e.g. "Memorise"), or null.
+  /// Added in schema version 2.
+  TextColumn get collection => text().nullable()();
 }
 
 @DataClassName('ReadingPositionRow')
@@ -49,9 +53,14 @@ class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      // Each step only adds: nothing the user made is ever dropped.
+      if (from < 2) await m.addColumn(bookmarkTable, bookmarkTable.collection);
+    },
+  );
 }

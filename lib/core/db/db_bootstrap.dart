@@ -88,8 +88,12 @@ class DbBootstrap {
   /// Opens both databases, installing the bundled content when needed.
   ///
   /// [forceContentReset] re-copies the content database from the assets; it is
-  /// what the recovery screen's "Restore" button does.
-  Future<OpenedDatabases> open({bool forceContentReset = false}) async {
+  /// what the recovery screen's "Restore" button does. [onInstalling] is
+  /// called before the (slow) copy, so the splash can say what is happening.
+  Future<OpenedDatabases> open({
+    bool forceContentReset = false,
+    void Function()? onInstalling,
+  }) async {
     dataDirectory.createSync(recursive: true);
     final manifest = ContentManifest.parse(
       utf8.decode(await loadAsset(manifestAsset)),
@@ -97,6 +101,7 @@ class DbBootstrap {
 
     var replaced = false;
     if (forceContentReset || _needsInstall(manifest)) {
+      onInstalling?.call();
       await _installContent(manifest);
       replaced = true;
     }
@@ -107,6 +112,7 @@ class DbBootstrap {
     } on Object {
       if (replaced) rethrow;
       // A damaged copy: restore it from the assets once, then give up.
+      onInstalling?.call();
       await _installContent(manifest);
       replaced = true;
       content = await _openVerified(manifest);

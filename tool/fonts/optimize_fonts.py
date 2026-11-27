@@ -1,20 +1,21 @@
-"""Builds the app's optimised Noto Arabic fonts from the upstream files.
+"""Builds the app's optimised Noto fonts from the upstream files.
 
 Usage (from the quran_app directory; needs `pip install fonttools`):
     python tool/fonts/optimize_fonts.py
 
 The upstream Noto fonts are variable fonts carrying every weight, but the app
 only ever draws the regular weight. This pins them to their default (regular)
-instance and drops glyphs for scripts the app never shows, cutting their
-compressed size by over 80%. Kept: the complete Arabic script blocks, Basic
-Latin and Latin-1, general punctuation, the dotted circle, every code point
-of the bundled Uthmani text and daily hadith, and ALL OpenType layout
-features (shaping, marks and ligatures are untouched).
+instance and drops glyphs for scripts the app never shows. Kept: the complete
+Arabic script blocks, Basic Latin and Latin-1, general punctuation, the dotted
+circle, every code point of the bundled translations and daily content, and
+ALL OpenType layout features (shaping, Nastaliq's contextual forms, marks and
+ligatures are untouched).
 
 Only fonts whose licence reserves no font name are processed (OFL section
-"Reserved Font Name"): Noto Sans Arabic and Noto Naskh Arabic. Their OFL
-licences stay bundled. test/core/quran_fonts_test.dart checks that every
-Quran font still covers every code point of the Uthmani text.
+"Reserved Font Name"). Their OFL licences stay bundled.
+
+Fonts:
+- Noto Nastaliq Urdu: Urdu translations (lib/ui/theme/urdu_typography.dart).
 """
 
 import json
@@ -30,7 +31,7 @@ SOURCE = ROOT / 'tool' / 'fonts' / 'source'
 OUTPUT = ROOT / 'assets' / 'fonts'
 
 FONTS = {
-    'NotoNaskhArabic-Variable.ttf': 'NotoNaskhArabic-Regular.ttf',
+    'NotoNastaliqUrdu-Variable.ttf': 'NotoNastaliqUrdu-Regular.ttf',
 }
 
 RANGES = [
@@ -51,16 +52,20 @@ def needed_code_points():
     for start, end in RANGES:
         points.update(range(start, end + 1))
     db = sqlite3.connect(ROOT / 'assets' / 'db' / 'quran.db')
-    for (text,) in db.execute('SELECT text_uthmani FROM ayah'):
-        points.update(map(ord, text))
-    for (text,) in db.execute('SELECT name_arabic FROM surah'):
+    for (text,) in db.execute(
+        "SELECT t.text FROM translation t "
+        "JOIN translation_edition e ON e.id = t.edition_id "
+        "WHERE e.language = 'ur'"
+    ):
         points.update(map(ord, text))
     db.close()
     daily = json.loads(
         (ROOT / 'assets' / 'daily' / 'daily_content.json').read_text('utf-8')
     )
     for hadith in daily['hadiths']:
-        points.update(map(ord, hadith['arabic']))
+        for translation in hadith['translations']:
+            if translation['language'] == 'ur':
+                points.update(map(ord, translation['text']))
     return points
 
 

@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core/db/content_db.dart';
 import 'core/db/user_db.dart';
@@ -38,6 +39,15 @@ final contentDatabaseProvider = Provider<ContentDatabase>(
 /// The user's bookmarks and reading positions. Overridden after bootstrap.
 final userDatabaseProvider = Provider<UserDatabase>(
   (ref) => throw UnimplementedError('userDatabaseProvider not overridden'),
+);
+
+/// The current time. Overridden in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Opens a web page or mail link outside the app. Overridden in tests.
+final externalLinkLauncherProvider = Provider<Future<bool> Function(Uri)>(
+  (ref) =>
+      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
 
 // --- Repositories -------------------------------------------------------------

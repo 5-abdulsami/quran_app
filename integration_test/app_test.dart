@@ -84,7 +84,7 @@ void main() {
     await restart(tester);
     go(tester, '/bookmarks');
     await waitFor(tester, find.byType(BookmarkTile));
-    expect(find.text('Al-Faatiha · 1:2'), findsOneWidget);
+    expect(find.textContaining('Al-Faatiha · 1:2'), findsOneWidget);
   });
 
   testWidgets('reading 18:50, restarting, Continue reading resumes at 18:50', (
@@ -92,17 +92,18 @@ void main() {
   ) async {
     await launch(tester);
     go(tester, '/surah/18');
-    await waitFor(tester, find.byTooltip('Go to ayah'));
-    await tester.tap(find.byTooltip('Go to ayah'));
+    // The title opens the jump sheet.
+    await waitFor(tester, find.byKey(const ValueKey('reader-title')));
+    await tester.tap(find.byKey(const ValueKey('reader-title')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '50');
-    await tester.tap(find.text('Go to'));
+    await tester.enterText(find.byKey(const ValueKey('jump-field')), '18:50');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
     await waitFor(tester, find.byKey(AyahTile.keyFor('18:50')));
     // Let the debounced position save complete.
     await tester.pump(const Duration(seconds: 2));
 
     await restart(tester);
-    await waitFor(tester, find.text('Al-Kahf · 18:50'));
+    await waitFor(tester, find.textContaining('Al-Kahf · 18:50'));
     await tester.tap(find.byKey(const ValueKey('continue-reading')));
     await waitFor(tester, find.byKey(AyahTile.keyFor('18:50')));
   });

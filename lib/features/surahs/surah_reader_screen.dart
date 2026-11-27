@@ -6,7 +6,6 @@ import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
-import '../reader/reader_controls.dart';
 import '../reader/reader_footer.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_scaffold.dart';
@@ -36,22 +35,15 @@ class SurahReaderScreen extends ConsumerWidget {
       mode: ReadingMode.surah,
       ref: surah,
       initialVerseKey: initialAyah == null ? null : '$surah:$initialAyah',
-      extraActions: (reader) => [
-        if (current != null)
-          IconButton(
-            tooltip: l10n.goToAyah,
-            icon: const Icon(Icons.pin_outlined),
-            onPressed: () async {
-              final ayah = await showGoToAyahDialog(
-                context,
-                max: current.ayahCount,
-              );
-              if (ayah != null) {
-                reader.currentState?.jumpToVerse('$surah:$ayah');
-              }
-            },
-          ),
-      ],
+      subtitleFor: (item) => item == null
+          ? current == null
+                ? null
+                : l10n.versesCount(current.ayahCount)
+          : [
+              item.ayah.verseKey,
+              l10n.juzNumber(item.ayah.juz),
+              l10n.pageNumber(item.ayah.page),
+            ].join(' · '),
       menuActions: [
         // The mushaf, at the page of the verse on screen.
         ReaderMenuAction(l10n.mushafView, (item) {

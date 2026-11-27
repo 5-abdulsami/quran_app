@@ -24,6 +24,7 @@ class Reciter {
     required this.name,
     required this.folder,
     required this.language,
+    required this.bytesPerChar,
   });
 
   /// Stable id, stored in settings and used as the download folder name.
@@ -37,6 +38,10 @@ class Reciter {
 
   /// 'ar' for a recitation, 'ur' for an Urdu translation.
   final String language;
+
+  /// Average MP3 bytes per character of the verse's Uthmani text, measured
+  /// on a sample of EveryAyah files. Used only to estimate download sizes.
+  final double bytesPerChar;
 }
 
 /// The recitations the app offers. Each was checked to have every verse.
@@ -47,42 +52,49 @@ abstract final class Reciters {
       name: 'Mishary Rashid Alafasy',
       folder: 'Alafasy_128kbps',
       language: 'ar',
+      bytesPerChar: 2382,
     ),
     Reciter(
       id: 'husary',
       name: 'Mahmoud Khalil Al-Husary',
       folder: 'Husary_128kbps',
       language: 'ar',
+      bytesPerChar: 3433,
     ),
     Reciter(
       id: 'minshawi',
       name: 'Mohamed Siddiq Al-Minshawi',
       folder: 'Minshawy_Murattal_128kbps',
       language: 'ar',
+      bytesPerChar: 2371,
     ),
     Reciter(
       id: 'abdulbasit',
       name: 'Abdul Basit Abdul Samad',
       folder: 'Abdul_Basit_Murattal_192kbps',
       language: 'ar',
+      bytesPerChar: 3757,
     ),
     Reciter(
       id: 'sudais',
       name: 'Abdur-Rahman As-Sudais',
       folder: 'Abdurrahmaan_As-Sudais_192kbps',
       language: 'ar',
+      bytesPerChar: 2528,
     ),
     Reciter(
       id: 'shuraim',
       name: 'Saud Ash-Shuraim',
       folder: 'Saood_ash-Shuraym_128kbps',
       language: 'ar',
+      bytesPerChar: 1473,
     ),
     Reciter(
       id: 'muaiqly',
       name: 'Maher Al-Muaiqly',
       folder: 'MaherAlMuaiqly128kbps',
       language: 'ar',
+      bytesPerChar: 1714,
     ),
   ];
 
@@ -92,6 +104,7 @@ abstract final class Reciters {
       name: 'Shamshad Ali Khan',
       folder: 'translations/urdu_shamshad_ali_khan_46kbps',
       language: 'ur',
+      bytesPerChar: 675,
     ),
   ];
 

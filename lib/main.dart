@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -5,11 +7,15 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/bootstrap/app_bootstrap.dart';
+import 'ui/error_handling.dart';
+import 'ui/system_ui.dart';
 import 'ui/theme/quran_typography.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppErrorHandling.install();
   registerLicenses();
+  unawaited(SystemBars.enableEdgeToEdge());
   // Independent, so started together: the first frame waits for the slower,
   // not for both in turn.
   final (_, prefs) = await (

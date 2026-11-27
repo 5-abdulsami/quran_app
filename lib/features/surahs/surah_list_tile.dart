@@ -12,10 +12,18 @@ import '../../ui/widgets/number_medallion.dart';
 /// The Arabic name is the plain name in Amiri Quran, not a calligraphic glyph:
 /// at list size the calligraphy is an illegible smudge (as the web notes).
 class SurahListTile extends StatelessWidget {
-  const SurahListTile({required this.surah, required this.onTap, super.key});
+  const SurahListTile({
+    required this.surah,
+    required this.onTap,
+    this.audioSaved = false,
+    super.key,
+  });
 
   final Surah surah;
   final VoidCallback onTap;
+
+  /// Its recitation is saved for offline listening.
+  final bool audioSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +47,30 @@ class SurahListTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          Text(
-            '${l10n.revelationShort(surah.revelationPlace)} · '
-            '${l10n.versesCount(surah.ayahCount)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  '${l10n.revelationShort(surah.revelationPlace)} · '
+                  '${l10n.versesCount(surah.ayahCount)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (audioSaved)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 6),
+                  child: Icon(
+                    Icons.download_done,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                    semanticLabel: l10n.downloaded,
+                  ),
+                ),
+            ],
           ),
         ],
       ),

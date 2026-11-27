@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/quran/attribution.dart';
 import '../../domain/models/ayah.dart';
 import '../../domain/models/surah.dart';
 import '../../domain/models/translation_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
-import '../../ui/theme/quran_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/app_loader.dart';
-import '../../ui/widgets/attribution_text.dart';
+import '../../ui/widgets/translation_credit.dart';
+import '../../ui/widgets/translation_text.dart';
 import '../audio/recitation_controller.dart';
 import '../reader/verse_actions.dart';
 import '../settings/settings_controller.dart';
@@ -93,34 +92,16 @@ class _MushafAyahSheet extends ConsumerWidget {
                   Text(l10n.noTranslationSelected)
                 else
                   for (final t in translated.translations) ...[
-                    Directionality(
-                      textDirection: t.isRtl
-                          ? TextDirection.rtl
-                          : TextDirection.ltr,
-                      child: Text(
-                        t.text,
-                        locale: Locale(t.language),
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontSize: t.isRtl
-                              ? fontSize * TranslationTypography.rtlScale
-                              : fontSize,
-                          height: t.isRtl
-                              ? TranslationTypography.rtlLineHeight
-                              : TranslationTypography.lineHeight,
-                        ),
-                      ),
+                    TranslationText(
+                      t.text,
+                      language: t.language,
+                      isRtl: t.isRtl,
+                      fontSize: fontSize,
                     ),
                     if (editions[t.editionId] case final edition?)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4, bottom: 12),
-                        child: AttributionText(
-                          creditLine(
-                            translatorName: edition.translator,
-                            sourceName: edition.name,
-                            attribution: edition.attribution,
-                            translatedBy: l10n.translatedBy,
-                          ),
-                        ),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TranslationCredit(edition),
                       ),
                   ],
                 const SizedBox(height: 4),

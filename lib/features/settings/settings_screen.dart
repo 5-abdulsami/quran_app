@@ -11,12 +11,12 @@ import '../../domain/models/app_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
-import '../../ui/theme/quran_typography.dart';
+import '../../ui/system_ui.dart';
 import '../../ui/toast.dart';
-import '../../ui/widgets/translate_icon.dart';
+import '../../ui/widgets/readable_width.dart';
 import '../daily/daily_card_settings.dart';
 import '../reader/reader_controls.dart';
-import 'quran_font_picker.dart';
+import '../reader/reader_display_sheet.dart';
 import 'settings_controller.dart';
 
 /// Appearance, language, reading preferences, translations and user data.
@@ -39,8 +39,8 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
+        padding: const EdgeInsets.only(bottom: 24).withSafeBottom(context),
+        children: readableChildren([
           _Section(l10n.appearance),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -77,7 +77,7 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickLanguage(context, ref, settings.languageCode),
           ),
-          // Used more often than the size controls, so near the top.
+          _Section(l10n.reading),
           ListTile(
             leading: const Icon(Icons.library_books_outlined),
             title: Text(l10n.translations),
@@ -85,30 +85,11 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.translations),
           ),
-          ListTile(
-            leading: const Icon(Icons.headphones_outlined),
-            title: Text(l10n.recitation),
-            subtitle: Text(l10n.recitationSettingsHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.recitation),
-          ),
-          _Section(l10n.reading),
-          ListTile(
-            leading: const Icon(Icons.font_download_outlined),
-            title: Text(l10n.quranFont),
-            subtitle: Text(QuranFonts.of(settings.quranFont).label),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showQuranFontPicker(context),
-          ),
+          const FontChoices(showMarkers: false),
+          const SizedBox(height: 8),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: TextSizeControls(),
-          ),
-          SwitchListTile(
-            secondary: const TranslateIcon(),
-            title: Text(l10n.showTranslation),
-            value: settings.showTranslation,
-            onChanged: (show) => controller.setShowTranslation(show: show),
           ),
           SwitchListTile(
             secondary: const Icon(Icons.bookmark_border),
@@ -121,6 +102,14 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.keepScreenAwake),
             value: settings.keepScreenAwake,
             onChanged: (keep) => controller.setKeepScreenAwake(keepAwake: keep),
+          ),
+          _Section(l10n.recitation),
+          ListTile(
+            leading: const Icon(Icons.headphones_outlined),
+            title: Text(l10n.recitation),
+            subtitle: Text(l10n.recitationSettingsHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.recitation),
           ),
           _Section(l10n.dailyCardSettings),
           const DailyCardSettings(),
@@ -147,7 +136,7 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.about),
           ),
-        ],
+        ]),
       ),
     );
   }

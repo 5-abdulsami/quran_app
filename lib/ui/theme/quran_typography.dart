@@ -123,22 +123,6 @@ abstract final class QuranFonts {
       script: QuranScript.uthmani,
       licenceAsset: 'assets/fonts/OFL-scheherazade-new.txt',
     ),
-    QuranFontSpec(
-      font: QuranFont.notoNaskhArabic,
-      family: 'NotoNaskhArabic',
-      label: 'Noto Naskh Arabic',
-      script: QuranScript.uthmani,
-      licenceAsset: 'assets/fonts/OFL-noto-naskh-arabic.txt',
-      scale: 0.92,
-    ),
-    QuranFontSpec(
-      font: QuranFont.lateef,
-      family: 'Lateef',
-      label: 'Lateef',
-      script: QuranScript.uthmani,
-      licenceAsset: 'assets/fonts/OFL-lateef.txt',
-      scale: 1.25,
-    ),
   ];
 
   static QuranFontSpec of(QuranFont font) =>
@@ -153,7 +137,7 @@ abstract final class QuranFonts {
 /// licences: (name, licence asset).
 const supportFontLicences = [
   ('Amiri Quran', 'assets/fonts/OFL-amiri-quran.txt'),
-  ('Amiri', 'assets/fonts/OFL-amiri.txt'),
+  ('Noto Nastaliq Urdu', 'assets/fonts/OFL-noto-nastaliq-urdu.txt'),
 ];
 
 /// Typography for Quranic text.
@@ -207,15 +191,4 @@ class QuranFontScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(QuranFontScope oldWidget) => oldWidget.font != font;
-}
-
-/// Typography for translations.
-abstract final class TranslationTypography {
-  /// Generous leading, as on the web (`leading-[1.8]`).
-  static const double lineHeight = 1.7;
-
-  /// Arabic-script translations (Urdu, Persian...) read smaller than Latin
-  /// text at the same size, and need more room for their marks.
-  static const double rtlScale = 1.15;
-  static const double rtlLineHeight = 2;
 }

@@ -208,18 +208,37 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('a juz marker shows only where the juz changes', (tester) async {
+  testWidgets('a juz marker is a divider row where the juz changes', (
+    tester,
+  ) async {
     // Tall enough for 2:141 and 2:142 at the default text sizes.
     final app = await TestApp.pump(
       tester,
       location: '/surah/2?ayah=141',
       size: const Size(420, 1600),
     );
-    AyahTile tile(String key) =>
-        tester.widget<AyahTile>(find.byKey(AyahTile.keyFor(key)));
-    expect(tile('2:141').showJuz, isFalse);
-    expect(tile('2:142').showJuz, isTrue);
-    expect(find.text('Juz 2 · Hizb 3 · Page 22'), findsOneWidget);
+    final marker = find.widgetWithText(
+      MarkerDivider,
+      'Juz 2 · Hizb 3 · Page 22',
+    );
+    expect(marker, findsOneWidget);
+    // It sits between the two verses, not on either verse's tile.
+    final markerTop = tester.getTopLeft(marker).dy;
+    expect(
+      tester.getBottomLeft(find.byKey(AyahTile.keyFor('2:141'))).dy,
+      lessThanOrEqualTo(markerTop),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(AyahTile.keyFor('2:142'))).dy,
+      greaterThanOrEqualTo(markerTop),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AyahTile.keyFor('2:142')),
+        matching: find.text('Juz 2 · Hizb 3 · Page 22'),
+      ),
+      findsNothing,
+    );
     await app.dispose(tester);
   });
 }

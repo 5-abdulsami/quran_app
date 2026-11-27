@@ -53,13 +53,30 @@ class ReaderContent {
     : _indexByVerse = {
         for (final (i, item) in items.indexed)
           if (item is AyahItem) item.ayah.verseKey: i,
-      };
+      } {
+    var ordinal = 0;
+    for (final item in items) {
+      if (item is AyahItem) _ordinalByVerse[item.ayah.verseKey] = ordinal++;
+    }
+  }
 
   final List<ReaderItem> items;
   final Map<String, int> _indexByVerse;
+  final Map<String, int> _ordinalByVerse = {};
 
   /// List index of [verseKey], or null when it is not on this screen.
   int? indexOf(String verseKey) => _indexByVerse[verseKey];
+
+  /// Number of verses on this screen.
+  int get ayahCount => _ordinalByVerse.length;
+
+  /// How far through this screen's verses [verseKey] is, 0..1 (the last
+  /// verse is 1).
+  double progressOf(String verseKey) {
+    final ordinal = _ordinalByVerse[verseKey];
+    if (ordinal == null || ayahCount == 0) return 0;
+    return (ordinal + 1) / ayahCount;
+  }
 
   /// The first ayah at or after list index [index].
   AyahItem? ayahAtOrAfter(int index) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/quran/attribution.dart';
 import '../../core/quran/references.dart';
 import '../../data/quran_repository.dart';
 import '../../domain/models/ayah.dart';
@@ -13,8 +12,9 @@ import '../../router.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/async_value_view.dart';
-import '../../ui/widgets/attribution_text.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/translation_credit.dart';
+import '../../ui/widgets/translation_text.dart';
 import '../reader/verse_actions.dart';
 import '../settings/settings_controller.dart';
 
@@ -99,8 +99,10 @@ class _AyahDetailBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.quranColors;
-    final fontSize = ref.watch(
-      settingsControllerProvider.select((s) => s.arabicFontSize),
+    final (fontSize, translationFontSize) = ref.watch(
+      settingsControllerProvider.select(
+        (s) => (s.arabicFontSize, s.translationFontSize),
+      ),
     );
     final editions = {
       for (final e
@@ -115,111 +117,103 @@ class _AyahDetailBody extends ConsumerWidget {
       visualDensity: VisualDensity.compact,
     );
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          decoration: BoxDecoration(
-            color: colors.sourceBackground,
-            border: Border.all(color: colors.sourceBorder),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: QuranText.ayah(
-            ayah,
-            fontSize: fontSize * 1.15,
-            selectable: true,
-          ),
+    // The Arabic and every translation can be selected and copied.
+    return SelectionArea(
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          16 + MediaQuery.paddingOf(context).bottom,
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            fact(l10n.juz, ayah.juz),
-            fact(l10n.hizb, ayah.hizb),
-            fact(l10n.page, ayah.page),
-            fact(l10n.manzil, ayah.manzil),
-            fact(l10n.ruku, ayah.ruku),
-            if (ayah.sajdahType case final sajdah?)
-              Chip(
-                label: Text(l10n.sajdah(sajdah)),
-                backgroundColor: theme.colorScheme.primaryContainer,
-                visualDensity: VisualDensity.compact,
-              ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        Text(l10n.translations, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (ayah.translations.isEmpty)
-          Text(l10n.noTranslationSelected)
-        else
-          for (final translation in ayah.translations)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Directionality(
-                    textDirection: translation.isRtl
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            decoration: BoxDecoration(
+              color: colors.sourceBackground,
+              border: Border.all(color: colors.sourceBorder),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: QuranText.ayah(ayah, fontSize: fontSize * 1.15),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              fact(l10n.juz, ayah.juz),
+              fact(l10n.hizb, ayah.hizb),
+              fact(l10n.page, ayah.page),
+              fact(l10n.manzil, ayah.manzil),
+              fact(l10n.ruku, ayah.ruku),
+              if (ayah.sajdahType case final sajdah?)
+                Chip(
+                  label: Text(l10n.sajdah(sajdah)),
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Text(l10n.translations, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (ayah.translations.isEmpty)
+            Text(l10n.noTranslationSelected)
+          else
+            for (final translation in ayah.translations)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SelectableText(
+                        TranslationText(
                           translation.text,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            height: 1.7,
-                          ),
+                          language: translation.language,
+                          isRtl: translation.isRtl,
+                          fontSize: translationFontSize,
                         ),
                         if (editions[translation.editionId]
                             case final edition?) ...[
-                          const SizedBox(height: 8),
-                          AttributionText(
-                            creditLine(
-                              translatorName: edition.translator,
-                              sourceName: edition.name,
-                              attribution: edition.attribution,
-                              translatedBy: l10n.translatedBy,
-                            ),
-                          ),
+                          const SizedBox(height: 4),
+                          TranslationCredit(edition),
                         ],
                       ],
                     ),
                   ),
                 ),
               ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: () => context.push(
+              AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
             ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: () => context.push(
-            AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(l10n.readInContext),
           ),
-          icon: const Icon(Icons.menu_book_outlined),
-          label: Text(l10n.readInContext),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            if (previous != null)
-              OutlinedButton.icon(
-                onPressed: () => _open(context, previous),
-                icon: const Icon(Icons.arrow_back),
-                label: Text(previous),
-              ),
-            const Spacer(),
-            if (next != null)
-              OutlinedButton.icon(
-                onPressed: () => _open(context, next),
-                icon: const Icon(Icons.arrow_forward),
-                iconAlignment: IconAlignment.end,
-                label: Text(next),
-              ),
-          ],
-        ),
-      ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              if (previous != null)
+                OutlinedButton.icon(
+                  onPressed: () => _open(context, previous),
+                  icon: const Icon(Icons.arrow_back),
+                  label: Text(previous),
+                ),
+              const Spacer(),
+              if (next != null)
+                OutlinedButton.icon(
+                  onPressed: () => _open(context, next),
+                  icon: const Icon(Icons.arrow_forward),
+                  iconAlignment: IconAlignment.end,
+                  label: Text(next),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

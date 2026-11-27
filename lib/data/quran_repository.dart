@@ -35,6 +35,18 @@ class QuranRepository {
   /// All 30 juz in order.
   Future<List<Juz>> juzs() => _juzs;
 
+  /// The Uthmani text length of every verse, in mushaf order (index 0 is
+  /// 1:1), for estimating recitation download sizes.
+  Future<List<int>> verseTextLengths() async {
+    final length = _db.ayahTable.textUthmani.length;
+    final rows =
+        await (_db.selectOnly(_db.ayahTable)
+              ..addColumns([length])
+              ..orderBy([OrderingTerm.asc(_db.ayahTable.id)]))
+            .get();
+    return [for (final row in rows) row.read(length) ?? 0];
+  }
+
   /// Every installed translation (bundled and downloaded).
   Future<List<TranslationEdition>> editions() async {
     final rows =

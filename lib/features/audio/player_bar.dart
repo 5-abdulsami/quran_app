@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/audio_download_target.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/toast.dart';
+import 'audio_downloads.dart';
+import 'player_sheet.dart';
 import 'recitation_controller.dart';
 
 /// The mini player: what is being recited, with previous / play-pause / next
-/// / stop. Takes no space while nothing is loaded.
+/// / stop. Tapping it opens the full player (repeat, speed, sleep timer).
+/// Takes no space while nothing is loaded.
+///
+/// When a verse cannot be played even after a retry (usually no
+/// connection), it says so and offers Retry and, for a surah not yet saved,
+/// Download.
 ///
 /// Also reports playback failures, so mount exactly one per screen; see
 /// [RecitationPlayerBarScope].
 class RecitationPlayerBar extends ConsumerWidget {
-  const RecitationPlayerBar({this.onOpen, this.safeBottom = false, super.key});
-
-  /// Tapping the title (e.g. to open the verse being recited).
-  final void Function(String verseKey)? onOpen;
+  const RecitationPlayerBar({this.safeBottom = false, super.key});
 
   /// Pads for the system navigation area (when nothing below does).
   final bool safeBottom;
@@ -42,6 +47,7 @@ class RecitationPlayerBar extends ConsumerWidget {
     final subtitle = [
       track.reciter.name,
       if (track.reciter.language == 'ur') l10n.modeUrdu,
+      if (state.verseRepeat > 1) l10n.repeatTimes(state.verseRepeat),
     ].join(' · ');
 
     return Material(
@@ -59,25 +65,44 @@ class RecitationPlayerBar extends ConsumerWidget {
                 minHeight: 2,
               ),
             ),
+            if (state.stalled) _StalledRow(surahNumber: track.surah.number),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
               child: Row(
                 children: [
                   Expanded(
                     child: InkWell(
-                      onTap: onOpen == null
-                          ? null
-                          : () => onOpen!(track.verseKey),
+                      key: const ValueKey('player-bar-open'),
+                      onTap: () => showPlayerSheet(context),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              '${track.surah.nameSimple} · ${track.verseKey}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    '${track.surah.nameSimple} · '
+                                    '${track.verseKey}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                ),
+                                if (state.sleepTimerOn)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 6,
+                                    ),
+                                    child: Icon(
+                                      Icons.bedtime_outlined,
+                                      size: 16,
+                                      semanticLabel: l10n.sleepTimer,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                              ],
                             ),
                             Text(
                               subtitle,
@@ -117,6 +142,57 @@ class RecitationPlayerBar extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Couldn't play this verse" with Retry, and Download when the surah is
+/// not saved for offline listening yet.
+class _StalledRow extends ConsumerWidget {
+  const _StalledRow({required this.surahNumber});
+
+  final int surahNumber;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final target = SurahDownload(surahNumber);
+    final saved = ref.watch(
+      downloadedSurahsProvider.select((s) => s.contains(surahNumber)),
+    );
+    final downloading = ref.watch(
+      audioDownloadsProvider.select((d) => d.progressOf(target) != null),
+    );
+    final messenger = ScaffoldMessenger.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 0),
+      child: Row(
+        children: [
+          Icon(Icons.wifi_off, size: 18, color: theme.colorScheme.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.audioStalled,
+              style: theme.textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          TextButton(
+            onPressed: ref.read(recitationControllerProvider.notifier).retry,
+            child: Text(l10n.tryAgain),
+          ),
+          if (!saved && !downloading)
+            TextButton(
+              onPressed: () {
+                ref.read(audioDownloadsProvider.notifier).download(target);
+                messenger.showToast(l10n.downloadQueued);
+              },
+              child: Text(l10n.download),
+            ),
+        ],
       ),
     );
   }

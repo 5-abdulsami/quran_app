@@ -1,13 +1,14 @@
 # Generates the native launch screens.
 # Run: dart run flutter_native_splash:create
+#
+# One brand-green screen in light and dark mode: the in-app splash
+# (lib/features/bootstrap/loading_splash.dart) uses the same colour and draws
+# the mark at the same size and place, so start-up never flashes or jumps.
 flutter_native_splash:
   color: "#1F6650"
-  image: assets/icon/splash.png
-  color_dark: "#151412"
-  image_dark: assets/icon/splash.png
+  image: assets/icon/splash_legacy.png
   android_12:
     color: "#1F6650"
     image: assets/icon/splash.png
-    color_dark: "#151412"
-    image_dark: assets/icon/splash.png
+  ios: true
   fullscreen: false

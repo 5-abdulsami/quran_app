@@ -68,12 +68,28 @@ class RecitationAudioStore {
     Surah surah, {
     void Function(int done, int total)? onProgress,
     bool Function()? isCancelled,
+  }) => downloadFiles(
+    reciter,
+    surahFileNames(surah),
+    onProgress: onProgress,
+    isCancelled: isCancelled,
+  );
+
+  /// Downloads [names] for [reciter] (a surah's or a juz's files), skipping
+  /// those already present, a few at a time. [onProgress] reports files done
+  /// out of the total. Throws [RecitationDownloadException] on the first
+  /// failure; files already written are kept, so a retry resumes.
+  Future<void> downloadFiles(
+    Reciter reciter,
+    List<String> names, {
+    void Function(int done, int total)? onProgress,
+    bool Function()? isCancelled,
   }) async {
-    final names = surahFileNames(surah);
     final have = await downloadedFiles(reciter);
     final missing = names.where((n) => !have.contains(n)).toList();
     var done = names.length - missing.length;
     onProgress?.call(done, names.length);
+    if (missing.isEmpty) return;
 
     await Directory(p.join(directory.path, reciter.id)).create(recursive: true);
     var next = 0;
@@ -123,8 +139,13 @@ class RecitationAudioStore {
 
   /// Removes [surah]'s files for [reciter]. The shared basmalah file is kept
   /// while any other downloaded surah still needs it.
-  Future<void> deleteSurah(Reciter reciter, Surah surah) async {
-    for (final name in surahFileNames(surah)) {
+  Future<void> deleteSurah(Reciter reciter, Surah surah) =>
+      deleteFiles(reciter, surahFileNames(surah));
+
+  /// Removes [names] for [reciter] (a surah's or a juz's files). The shared
+  /// basmalah file is kept while any other verse is still downloaded.
+  Future<void> deleteFiles(Reciter reciter, List<String> names) async {
+    for (final name in names) {
       if (name == basmalahFileName) continue;
       await _deleteIfExists(localFile(reciter, name));
     }

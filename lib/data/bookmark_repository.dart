@@ -59,6 +59,7 @@ class BookmarkRepository {
             verseKey: bookmark.verseKey,
             createdAt: bookmark.createdAt,
             note: Value(bookmark.note),
+            collection: Value(normalizeCollection(bookmark.collection)),
           ),
           mode: InsertMode.insertOrIgnore,
         );
@@ -78,6 +79,37 @@ class BookmarkRepository {
         note: Value(trimmed == null || trimmed.isEmpty ? null : trimmed),
       ),
     );
+  }
+
+  /// Files a bookmark under [collection]; null or blank removes it from any.
+  Future<void> setCollection(String verseKey, String? collection) =>
+      (_db.update(
+        _db.bookmarkTable,
+      )..where((t) => t.verseKey.equals(verseKey))).write(
+        BookmarkTableCompanion(
+          collection: Value(normalizeCollection(collection)),
+        ),
+      );
+
+  /// The collection names in use, alphabetically, kept live.
+  Stream<List<String>> watchCollections() {
+    final collection = _db.bookmarkTable.collection;
+    final query = _db.selectOnly(_db.bookmarkTable, distinct: true)
+      ..addColumns([collection])
+      ..where(collection.isNotNull())
+      ..orderBy([OrderingTerm.asc(collection)]);
+    return query.watch().map(
+      (rows) => [for (final row in rows) ?row.read(collection)],
+    );
+  }
+
+  /// Trimmed and length-capped; null when blank.
+  static String? normalizeCollection(String? name) {
+    final trimmed = name?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed.length > Bookmark.maxCollectionLength
+        ? trimmed.substring(0, Bookmark.maxCollectionLength)
+        : trimmed;
   }
 
   /// All bookmarks as a JSON document.
@@ -112,11 +144,13 @@ class BookmarkRepository {
         if (await isBookmarked(key)) continue;
         final created = DateTime.tryParse('${entry['createdAt']}');
         final note = entry['note'];
+        final collection = entry['collection'];
         await add(
           Bookmark(
             verseKey: key,
             createdAt: created?.toLocal() ?? DateTime.now(),
             note: note is String ? note : null,
+            collection: collection is String ? collection : null,
           ),
         );
         added++;
@@ -125,6 +159,10 @@ class BookmarkRepository {
     return added;
   }
 
-  static Bookmark _toBookmark(BookmarkRow r) =>
-      Bookmark(verseKey: r.verseKey, createdAt: r.createdAt, note: r.note);
+  static Bookmark _toBookmark(BookmarkRow r) => Bookmark(
+    verseKey: r.verseKey,
+    createdAt: r.createdAt,
+    note: r.note,
+    collection: r.collection,
+  );
 }

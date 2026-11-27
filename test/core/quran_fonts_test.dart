@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/domain/models/app_settings.dart';
 import 'package:quran_app/ui/theme/quran_typography.dart';
+import 'package:quran_app/ui/theme/translation_typography.dart';
 
 import '../helpers/font_cmap.dart';
 import '../helpers/test_databases.dart';
@@ -58,7 +60,7 @@ void main() {
       QuranFonts.all
           .where((s) => s.script == QuranScript.uthmani)
           .map((s) => s.label),
-      ['Scheherazade New', 'Noto Naskh Arabic', 'Lateef'],
+      ['Scheherazade New'],
     );
   });
 
@@ -91,6 +93,42 @@ void main() {
       expect(pubspec, contains(asset));
       expect(File(asset).readAsStringSync(), contains('SIL Open Font License'));
     }
+  });
+
+  test('the Nastaliq font draws every Urdu translation and hadith', () async {
+    final asset = declared[TranslationTypography.nastaliqFamily];
+    expect(asset, isNotNull, reason: 'Nastaliq font not in pubspec.yaml');
+    final db = await openBundledContentDb();
+    final rows = await db
+        .customSelect(
+          'SELECT t.text FROM translation t JOIN translation_edition e '
+          "ON e.id = t.edition_id WHERE e.language = 'ur'",
+        )
+        .get();
+    await db.close();
+    expect(rows, isNotEmpty);
+    final daily =
+        jsonDecode(File('assets/daily/daily_content.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final urduHadith = [
+      for (final hadith in daily['hadiths'] as List<dynamic>)
+        for (final t
+            in (hadith as Map<String, dynamic>)['translations']
+                as List<dynamic>)
+          if ((t as Map<String, dynamic>)['language'] == 'ur')
+            t['text'] as String,
+    ];
+    String shown(String text) =>
+        TranslationTypography.displayText(text, TranslationTypography.nastaliq);
+    final needed = {
+      for (final r in rows) ...shown(r.read<String>('text')).runes,
+      for (final text in urduHadith) ...shown(text).runes,
+    }..removeWhere((c) => c <= 0x20 || c == 0x200C || c == 0x200D);
+    final missing = needed.difference(fontCodePoints(asset!));
+    expect(
+      missing.map((c) => 'U+${c.toRadixString(16).toUpperCase()}'),
+      isEmpty,
+    );
   });
 
   test('the ornament font has U+06DD and the Arabic-Indic digits', () {

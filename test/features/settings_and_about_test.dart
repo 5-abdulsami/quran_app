@@ -121,18 +121,13 @@ void main() {
     tester,
   ) async {
     final app = await TestApp.pump(tester, location: '/ayah/2/255');
-    expect(find.byType(SelectableText), findsWidgets);
+    // The Arabic and every translation can be selected.
+    expect(find.byType(SelectionArea), findsOneWidget);
     await scrollTo(tester, find.text('Page 42'));
     expect(find.text('Juz 3'), findsOneWidget);
-    await scrollTo(
-      tester,
-      find.byWidgetPredicate(
-        (w) =>
-            w is SelectableText &&
-            (w.data ?? '').contains('Allah - there is no deity'),
-      ),
-    );
+    // The Urdu card (with its short credit) comes first, then the English.
     await scrollTo(tester, find.textContaining('Fateh Muhammad Jalandhry'));
+    await scrollTo(tester, find.textContaining('Allah - there is no deity'));
     await scrollTo(tester, find.text('2:256'));
     expect(find.text('Read in context'), findsOneWidget);
     expect(find.text('2:254'), findsOneWidget);
@@ -154,7 +149,7 @@ void main() {
       tester.widget<AyahTile>(find.byType(AyahTile).first).ayah.translations,
       isNotEmpty,
     );
-    await tester.tap(find.byTooltip('Choose a translation'));
+    await tester.tap(find.byTooltip('Display'));
     await app.settle(tester);
     await tester.tap(find.text('Arabic only'));
     await app.settle(tester);
@@ -185,23 +180,29 @@ void main() {
       isTrue,
     );
 
+    // The display sheet stays open while choosing.
+    await tester.tap(find.byTooltip('Display'));
+    await app.settle(tester);
     Future<void> pick(String label) async {
-      await tester.tap(find.byTooltip('Choose a translation'));
-      await app.settle(tester);
-      await tester.tap(find.text(label));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(label),
+        ),
+      );
       await app.settle(tester);
     }
 
-    await pick('English'); // add English
+    await pick('Saheeh International'); // add English
     expect(shown(), ['ur.jalandhry', 'en.sahih']);
 
-    await pick('اردو'); // remove Urdu, English only
+    await pick('Fateh Muhammad Jalandhry'); // remove Urdu, English only
     expect(shown(), ['en.sahih']);
 
-    await pick('English'); // removing the last one means Arabic only
+    await pick('Saheeh International'); // the last one: Arabic only
     expect(shown(), isEmpty);
 
-    await pick('اردو'); // back from Arabic only: exactly what was picked
+    await pick('Fateh Muhammad Jalandhry'); // back: exactly what was picked
     expect(shown(), ['ur.jalandhry']);
     await app.dispose(tester);
   });
@@ -275,11 +276,11 @@ void quranFontTests() {
     final app = await TestApp.pump(
       tester,
       location: '/surah/1',
-      prefs: {'settings.quranFont': 'lateef'},
+      prefs: {'settings.quranFont': 'scheherazadeNew'},
     );
     expect(
       verseStyle(tester).fontFamily,
-      QuranFonts.of(QuranFont.lateef).family,
+      QuranFonts.of(QuranFont.scheherazadeNew).family,
     );
     expect(ornamentStyle(tester).fontFamily, QuranTypography.ornamentFamily);
     await app.dispose(tester);

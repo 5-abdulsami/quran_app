@@ -31,6 +31,14 @@ void main() {
     await dbs.close();
   });
 
+  test('only an install says it is installing (for the splash)', () async {
+    var installing = 0;
+    await (await bootstrap().open(onInstalling: () => installing++)).close();
+    expect(installing, 1);
+    await (await bootstrap().open(onInstalling: () => installing++)).close();
+    expect(installing, 1, reason: 'a normal launch copies nothing');
+  });
+
   test('second open reuses the installed copy', () async {
     await (await bootstrap().open()).close();
     final dbs = await bootstrap().open();

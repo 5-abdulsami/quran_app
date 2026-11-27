@@ -39,6 +39,13 @@ class _AppBootstrapState extends State<AppBootstrap> {
   late Directory _audioStore;
   Object? _error;
 
+  /// The Quran is being copied into place (first launch or a data update).
+  bool _installing = false;
+
+  /// Read once: the splash and recovery screen only need the theme and
+  /// language, which cannot change before the app opens.
+  late final _startupSettings = SettingsRepository(widget.prefs).load();
+
   /// The splash stays mounted until its fade-out has finished.
   bool _splashMounted = true;
 
@@ -60,7 +67,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
   }
 
   Future<void> _open({bool forceContentReset = false}) async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _installing = false;
+    });
     final minimum = Future<void>.delayed(_minimumSplash);
     try {
       final support = await getApplicationSupportDirectory();
@@ -71,11 +81,17 @@ class _AppBootstrapState extends State<AppBootstrap> {
       RecitationAudioStore(directory: _audioStore).removeUnknownReciters({
         for (final r in [...Reciters.arabic, ...Reciters.urdu]) r.id,
       }).ignore();
-      final databases = await DbBootstrap(
-        loadAsset: (key) async =>
-            (await rootBundle.load(key)).buffer.asUint8List(),
-        dataDirectory: Directory(dataDir),
-      ).open(forceContentReset: forceContentReset);
+      final databases =
+          await DbBootstrap(
+            loadAsset: (key) async =>
+                (await rootBundle.load(key)).buffer.asUint8List(),
+            dataDirectory: Directory(dataDir),
+          ).open(
+            forceContentReset: forceContentReset,
+            onInstalling: () {
+              if (mounted) setState(() => _installing = true);
+            },
+          );
 
       if (databases.contentReplaced) {
         // A fresh content file has no downloaded translations; re-import them.
@@ -144,7 +160,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
 
   /// The splash, or the recovery screen when opening failed.
   Widget _startupScreen() {
-    final settings = SettingsRepository(widget.prefs).load();
+    final settings = _startupSettings;
     final language = settings.languageCode;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -160,7 +176,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: _error == null
-          ? const LoadingSplash()
+          ? LoadingSplash(installing: _installing)
           : _RecoveryScreen(
               onRetry: _open,
               onRestore: () => _open(forceContentReset: true),

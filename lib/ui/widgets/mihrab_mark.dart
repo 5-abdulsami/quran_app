@@ -56,6 +56,14 @@ class MihrabMarkPainter extends CustomPainter {
   static const brandGreen = Color(0xFF1F6650);
   static const brandGold = Color(0xFFD9B76A);
 
+  /// The launch screens' mark: [splashScale] of a [splashExtent] dp square,
+  /// centred on the screen. Android 12+ draws its splash icon at 288 dp, and
+  /// the older launch screen's image is rendered to the same 288 dp
+  /// (tool/icon/generate_icon_test.dart), so the in-app splash, drawn with
+  /// these same numbers, takes over without the mark moving.
+  static const double splashExtent = 288;
+  static const double splashScale = 0.55;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (background case final color?) {

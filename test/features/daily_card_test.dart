@@ -8,8 +8,8 @@ import 'package:quran_app/data/settings_repository.dart';
 import 'package:quran_app/domain/daily/daily_content.dart';
 import 'package:quran_app/domain/daily/daily_selector.dart';
 import 'package:quran_app/domain/models/app_settings.dart';
-import 'package:quran_app/features/daily/daily_providers.dart';
 import 'package:quran_app/features/surahs/surah_reader_screen.dart';
+import 'package:quran_app/providers.dart';
 import 'package:quran_app/ui/widgets/quran_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

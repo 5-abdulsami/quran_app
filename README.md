@@ -8,7 +8,12 @@ this app never contacts its server or database.
 - The complete Quran (Uthmani script, AlQuran.cloud `quran-uthmani`) with
   Saheeh International (English) and Fateh Muhammad Jalandhry (Urdu) bundled.
 - It works fully offline. The only network use is optionally downloading
-  more translations.
+  more translations and streaming or downloading recitation audio.
+- Recitation (EveryAyah.com): seven Arabic reciters and an Urdu translation
+  recording, verse by verse, with background playback and lock-screen
+  controls; repeat each verse, loop, a verse range, speed and a sleep timer.
+  Surahs or juz can be saved for offline listening (queued, resumable,
+  optionally Wi-Fi only, with a size estimate before downloading).
 - Read by surah or by juz, go to any verse, search Arabic and translations,
   keep bookmarks, and resume reading where you stopped.
 - A mushaf page view: the 604 Madani pages in one vertical scroll, Arabic
@@ -17,8 +22,11 @@ this app never contacts its server or database.
 - Ayah / Hadith of the Day on the home screen: a curated, offline list of
   self-contained ayat and short sahih hadith from Bukhari and Muslim, with
   their own lists for Ramadan, the first days of Dhu al-Hijjah and Fridays.
-- Seven bundled Quran fonts (Scheherazade New by default), chosen in
-  Settings.
+- Three bundled Quran fonts (KFGQPC Nastaleeq by default), chosen in
+  Settings, and Urdu translations in Nastaliq (Noto Nastaliq Urdu) or the
+  device's Naskh font.
+- Bookmarks with notes and collections; reading progress and "Continue
+  reading" with how long ago and how far through.
 - Light, dark and sepia themes. The UI is in English, Urdu or Arabic, and
   the Urdu and Arabic UIs are right-to-left.
 
@@ -61,6 +69,9 @@ dart run tool/fetch_hadeethenc.dart ur
 # Fail if any source file contains an invisible / bidi-control character
 dart run tool/check_invisible_chars.dart
 
+# Re-build the subset Noto Nastaliq Urdu font (needs `pip install fonttools`)
+python tool/fonts/optimize_fonts.py
+
 # Re-render the icon artwork, then the platform icons and splash screens
 flutter test tool/icon/generate_icon_test.dart --update-goldens
 dart run flutter_launcher_icons
@@ -100,9 +111,20 @@ keyAlias=upload
 keyPassword=…
 ```
 
-Without that file, release builds are signed with the debug key so that they
-still build locally. R8 shrinking is enabled, with keep rules for SQLite in
-`android/app/proguard-rules.pro`.
+Without that file a release build fails on purpose, so a store upload can
+never be signed with the debug key. For a local release build (e.g. to
+profile), set `ALLOW_DEBUG_SIGNING=true`. R8 shrinking is enabled, with keep
+rules for SQLite and audio in `android/app/proguard-rules.pro`. Every native
+library is aligned for 16 KB memory pages (Google Play requirement).
+
+Before publishing, set the privacy policy URL and support email in
+`lib/core/app/app_config.dart`; About shows "Privacy policy" and "Report a
+problem" once they are set.
+
+The app collects no data and uses no analytics or crash-reporting SDK:
+uncaught errors are logged (`lib/ui/error_handling.dart`) and release
+builds show a quiet placeholder instead of an error box; native crashes and
+ANRs reach Google Play's Android vitals.
 
 App identifiers:
 - Android: `com.samionyx.quran_app`.
@@ -287,7 +309,7 @@ The content schema mirrors the web app's:
   field, and Urdu translations, use the device's system Arabic fonts (as
   every Android and iOS device ships them). Only Quranic text uses the
   bundled Quran fonts.
-- **Out of scope for v1:** audio, tafsir, a page-image mushaf,
+- **Out of scope for v1:** tafsir, a page-image mushaf,
   word-by-word translation, widgets and sync. The schema and routing leave
   room for them.
 
@@ -309,15 +331,17 @@ The content schema mirrors the web app's:
   Its notice (`assets/fonts/LICENSE-indopak-nastaleeq.txt`) forbids
   distribution without written notice from quranwbw.com, so keep that
   written permission on file.
-- Other Quran fonts, SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`,
-  shown on the licence page): Scheherazade New and Lateef by SIL Global;
-  Noto Naskh Arabic by The Noto Project Authors; Amiri and Amiri Quran (the
-  Uthmani verse ornament) by The Amiri Project Authors.
-- Noto Naskh Arabic is shipped pinned to its regular
-  weight and subset to the Arabic script (`tool/fonts/optimize_fonts.py`,
-  from the upstream variable font in `tool/fonts/source/`), which cuts it
-  by over 80%. All OpenType shaping features are kept. Only fonts whose
-  licence reserves no font name are modified.
+- Other fonts, SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`, shown
+  on the licence page): Scheherazade New (Uthmani text and hadith Arabic) by
+  SIL Global; Amiri Quran (the Uthmani verse ornament) by The Amiri Project
+  Authors; Noto Nastaliq Urdu (Urdu translations) by The Noto Project
+  Authors.
+- Noto Nastaliq Urdu is shipped pinned to its regular weight and subset to
+  the Arabic script (`tool/fonts/optimize_fonts.py`, from the upstream
+  variable font in `tool/fonts/source/`), about 220 KB in the APK. All
+  OpenType shaping features are kept. Only fonts whose licence reserves no
+  font name are modified. A test checks it draws every character of the
+  bundled Urdu translations and hadith.
 - Every Quran font must cover every code point of the Uthmani text
   (`test/core/quran_fonts_test.dart`). The end-of-ayah ornament is always
   drawn with Amiri Quran, which composes the verse number inside it.

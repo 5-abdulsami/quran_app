@@ -973,7 +973,7 @@ abstract class AppLocalizations {
   /// No description provided for @fontCredit.
   ///
   /// In en, this message translates to:
-  /// **'Quran fonts: KFGQPC Nastaleeq by King Fahd Glorious Quran Printing Complex, free to use and distribute; IndoPak Nastaleeq by QuranWBW (Ayman Siddiqui), based on Al Qalam Quran Majeed, with verse numbers from KFGQPC; Scheherazade New and Lateef by SIL Global; Noto Naskh Arabic by The Noto Project Authors; Amiri and Amiri Quran by The Amiri Project Authors. The rest are under the SIL Open Font License 1.1.'**
+  /// **'Quran fonts: KFGQPC Nastaleeq by King Fahd Glorious Quran Printing Complex, free to use and distribute; IndoPak Nastaleeq by QuranWBW (Ayman Siddiqui), based on Al Qalam Quran Majeed, with verse numbers from KFGQPC; Scheherazade New by SIL Global; Amiri Quran by The Amiri Project Authors. Urdu: Noto Nastaliq Urdu by The Noto Project Authors. The rest are under the SIL Open Font License 1.1.'**
   String get fontCredit;
 
   /// No description provided for @quranFont.
@@ -1029,12 +1029,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore the Quran database'**
   String get restoreDatabase;
-
-  /// Shown after the first back press on the home tab.
-  ///
-  /// In en, this message translates to:
-  /// **'Press back again to exit'**
-  String get pressBackAgainToExit;
 
   /// No description provided for @recitation.
   ///
@@ -1329,6 +1323,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page number (1–{max})'**
   String pageNumberRange(int max);
+
+  /// No description provided for @addToCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to collection'**
+  String get addToCollection;
+
+  /// No description provided for @changeCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Change collection'**
+  String get changeCollection;
+
+  /// No description provided for @collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get collection;
+
+  /// No description provided for @newCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get newCollection;
+
+  /// No description provided for @newCollectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Memorise'**
+  String get newCollectionHint;
+
+  /// No description provided for @noCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'No collection'**
+  String get noCollection;
+
+  /// No description provided for @browseSurahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse surahs'**
+  String get browseSurahs;
+
+  /// No description provided for @audioStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play this verse. Check your connection.'**
+  String get audioStalled;
+
+  /// No description provided for @display.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get display;
+
+  /// No description provided for @downloadQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to downloads'**
+  String get downloadQueued;
+
+  /// No description provided for @downloadWholeQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the whole Quran'**
+  String get downloadWholeQuran;
+
+  /// No description provided for @downloadWholeQuranConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This saves every surah for offline listening: about {size} with the current recitation settings. Downloads continue while you use the app.'**
+  String downloadWholeQuranConfirm(String size);
+
+  /// No description provided for @downloadWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Download over Wi-Fi only'**
+  String get downloadWifiOnly;
+
+  /// No description provided for @downloadsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads paused. Check your connection.'**
+  String get downloadsPaused;
+
+  /// No description provided for @waitingForWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi to download'**
+  String get waitingForWifi;
+
+  /// No description provided for @downloadsInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 item} other{Downloading {count} items}}'**
+  String downloadsInProgress(int count);
+
+  /// No description provided for @aboutSize.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size}'**
+  String aboutSize(String size);
+
+  /// No description provided for @fromAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'From ayah'**
+  String get fromAyah;
+
+  /// No description provided for @toAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'To ayah'**
+  String get toAyah;
+
+  /// No description provided for @goToRecitedVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this verse in the reader'**
+  String get goToRecitedVerse;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String minutesAgo(int count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String hoursAgo(int count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{yesterday} other{{count} days ago}}'**
+  String daysAgo(int count);
+
+  /// No description provided for @onDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String onDate(DateTime date);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// No description provided for @loopSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get loopSelection;
+
+  /// No description provided for @loopSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the selection again when it ends'**
+  String get loopSelectionHint;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// No description provided for @playRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a range'**
+  String get playRange;
+
+  /// No description provided for @playRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first and last ayah'**
+  String get playRangeHint;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @repeatEachVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat each verse'**
+  String get repeatEachVerse;
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get repeatOff;
+
+  /// No description provided for @repeatTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String repeatTimes(int count);
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @reportProblemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens an email with the app version'**
+  String get reportProblemHint;
+
+  /// No description provided for @resetToDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get resetToDefault;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
+  /// No description provided for @sleepEndOfSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'End of surah'**
+  String get sleepEndOfSurah;
+
+  /// No description provided for @sleepOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get sleepOff;
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// No description provided for @sleepTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Pauses in {count} min'**
+  String sleepTimeLeft(int count);
+
+  /// No description provided for @sourceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Source details'**
+  String get sourceDetails;
+
+  /// No description provided for @textSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get textSize;
+
+  /// No description provided for @urduFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu font'**
+  String get urduFont;
+
+  /// No description provided for @urduFontHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For Urdu translations and hadith'**
+  String get urduFontHint;
+
+  /// No description provided for @urduFontNastaliq.
+  ///
+  /// In en, this message translates to:
+  /// **'Nastaliq'**
+  String get urduFontNastaliq;
+
+  /// No description provided for @urduFontNaskh.
+  ///
+  /// In en, this message translates to:
+  /// **'Naskh'**
+  String get urduFontNaskh;
 }
 
 class _AppLocalizationsDelegate

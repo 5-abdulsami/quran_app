@@ -27,9 +27,11 @@ class JuzReaderScreen extends ConsumerWidget {
     final name = ref.watch(juzsProvider).value?.elementAtOrNull(juz - 1);
 
     return ReaderScaffold(
-      title: name == null
-          ? l10n.juzNumber(juz)
-          : '${l10n.juzNumber(juz)} · ${name.nameTransliterated}',
+      title: l10n.juzNumber(juz),
+      subtitleFor: (item) => [
+        ?name?.nameTransliterated,
+        if (item != null) '${item.surah.nameSimple} ${item.ayah.verseKey}',
+      ].join(' · '),
       content: ref.watch(juzContentProvider(juz)),
       mode: ReadingMode.juz,
       ref: juz,

@@ -54,8 +54,25 @@ class $BookmarkTableTable extends BookmarkTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _collectionMeta = const VerificationMeta(
+    'collection',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, verseKey, createdAt, note];
+  late final GeneratedColumn<String> collection = GeneratedColumn<String>(
+    'collection',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    verseKey,
+    createdAt,
+    note,
+    collection,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -93,6 +110,12 @@ class $BookmarkTableTable extends BookmarkTable
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('collection')) {
+      context.handle(
+        _collectionMeta,
+        collection.isAcceptableOrUnknown(data['collection']!, _collectionMeta),
+      );
+    }
     return context;
   }
 
@@ -118,6 +141,10 @@ class $BookmarkTableTable extends BookmarkTable
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      collection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection'],
+      ),
     );
   }
 
@@ -134,11 +161,16 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
   final String verseKey;
   final DateTime createdAt;
   final String? note;
+
+  /// The collection the reader filed it under (e.g. "Memorise"), or null.
+  /// Added in schema version 2.
+  final String? collection;
   const BookmarkRow({
     required this.id,
     required this.verseKey,
     required this.createdAt,
     this.note,
+    this.collection,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -149,6 +181,9 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || collection != null) {
+      map['collection'] = Variable<String>(collection);
+    }
     return map;
   }
 
@@ -158,6 +193,9 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
       verseKey: Value(verseKey),
       createdAt: Value(createdAt),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      collection: collection == null && nullToAbsent
+          ? const Value.absent()
+          : Value(collection),
     );
   }
 
@@ -171,6 +209,7 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
       verseKey: serializer.fromJson<String>(json['verseKey']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       note: serializer.fromJson<String?>(json['note']),
+      collection: serializer.fromJson<String?>(json['collection']),
     );
   }
   @override
@@ -181,6 +220,7 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
       'verseKey': serializer.toJson<String>(verseKey),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'note': serializer.toJson<String?>(note),
+      'collection': serializer.toJson<String?>(collection),
     };
   }
 
@@ -189,11 +229,13 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
     String? verseKey,
     DateTime? createdAt,
     Value<String?> note = const Value.absent(),
+    Value<String?> collection = const Value.absent(),
   }) => BookmarkRow(
     id: id ?? this.id,
     verseKey: verseKey ?? this.verseKey,
     createdAt: createdAt ?? this.createdAt,
     note: note.present ? note.value : this.note,
+    collection: collection.present ? collection.value : this.collection,
   );
   BookmarkRow copyWithCompanion(BookmarkTableCompanion data) {
     return BookmarkRow(
@@ -201,6 +243,9 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
       verseKey: data.verseKey.present ? data.verseKey.value : this.verseKey,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       note: data.note.present ? data.note.value : this.note,
+      collection: data.collection.present
+          ? data.collection.value
+          : this.collection,
     );
   }
 
@@ -210,13 +255,14 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
           ..write('id: $id, ')
           ..write('verseKey: $verseKey, ')
           ..write('createdAt: $createdAt, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('collection: $collection')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, verseKey, createdAt, note);
+  int get hashCode => Object.hash(id, verseKey, createdAt, note, collection);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -224,7 +270,8 @@ class BookmarkRow extends DataClass implements Insertable<BookmarkRow> {
           other.id == this.id &&
           other.verseKey == this.verseKey &&
           other.createdAt == this.createdAt &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.collection == this.collection);
 }
 
 class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
@@ -232,17 +279,20 @@ class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
   final Value<String> verseKey;
   final Value<DateTime> createdAt;
   final Value<String?> note;
+  final Value<String?> collection;
   const BookmarkTableCompanion({
     this.id = const Value.absent(),
     this.verseKey = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.note = const Value.absent(),
+    this.collection = const Value.absent(),
   });
   BookmarkTableCompanion.insert({
     this.id = const Value.absent(),
     required String verseKey,
     required DateTime createdAt,
     this.note = const Value.absent(),
+    this.collection = const Value.absent(),
   }) : verseKey = Value(verseKey),
        createdAt = Value(createdAt);
   static Insertable<BookmarkRow> custom({
@@ -250,12 +300,14 @@ class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
     Expression<String>? verseKey,
     Expression<DateTime>? createdAt,
     Expression<String>? note,
+    Expression<String>? collection,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (verseKey != null) 'verse_key': verseKey,
       if (createdAt != null) 'created_at': createdAt,
       if (note != null) 'note': note,
+      if (collection != null) 'collection': collection,
     });
   }
 
@@ -264,12 +316,14 @@ class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
     Value<String>? verseKey,
     Value<DateTime>? createdAt,
     Value<String?>? note,
+    Value<String?>? collection,
   }) {
     return BookmarkTableCompanion(
       id: id ?? this.id,
       verseKey: verseKey ?? this.verseKey,
       createdAt: createdAt ?? this.createdAt,
       note: note ?? this.note,
+      collection: collection ?? this.collection,
     );
   }
 
@@ -288,6 +342,9 @@ class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (collection.present) {
+      map['collection'] = Variable<String>(collection.value);
+    }
     return map;
   }
 
@@ -297,7 +354,8 @@ class BookmarkTableCompanion extends UpdateCompanion<BookmarkRow> {
           ..write('id: $id, ')
           ..write('verseKey: $verseKey, ')
           ..write('createdAt: $createdAt, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('collection: $collection')
           ..write(')'))
         .toString();
   }
@@ -645,6 +703,7 @@ typedef $$BookmarkTableTableCreateCompanionBuilder =
       required String verseKey,
       required DateTime createdAt,
       Value<String?> note,
+      Value<String?> collection,
     });
 typedef $$BookmarkTableTableUpdateCompanionBuilder =
     BookmarkTableCompanion Function({
@@ -652,6 +711,7 @@ typedef $$BookmarkTableTableUpdateCompanionBuilder =
       Value<String> verseKey,
       Value<DateTime> createdAt,
       Value<String?> note,
+      Value<String?> collection,
     });
 
 class $$BookmarkTableTableFilterComposer
@@ -680,6 +740,11 @@ class $$BookmarkTableTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get collection => $composableBuilder(
+    column: $table.collection,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -712,6 +777,11 @@ class $$BookmarkTableTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BookmarkTableTableAnnotationComposer
@@ -734,6 +804,11 @@ class $$BookmarkTableTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => column,
+  );
 }
 
 class $$BookmarkTableTableTableManager
@@ -771,11 +846,13 @@ class $$BookmarkTableTableTableManager
                 Value<String> verseKey = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> collection = const Value.absent(),
               }) => BookmarkTableCompanion(
                 id: id,
                 verseKey: verseKey,
                 createdAt: createdAt,
                 note: note,
+                collection: collection,
               ),
           createCompanionCallback:
               ({
@@ -783,11 +860,13 @@ class $$BookmarkTableTableTableManager
                 required String verseKey,
                 required DateTime createdAt,
                 Value<String?> note = const Value.absent(),
+                Value<String?> collection = const Value.absent(),
               }) => BookmarkTableCompanion.insert(
                 id: id,
                 verseKey: verseKey,
                 createdAt: createdAt,
                 note: note,
+                collection: collection,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

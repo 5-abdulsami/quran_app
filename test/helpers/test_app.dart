@@ -9,7 +9,6 @@ import 'package:quran_app/app.dart';
 import 'package:quran_app/core/db/content_db.dart';
 import 'package:quran_app/core/db/user_db.dart';
 import 'package:quran_app/data/daily_content_repository.dart';
-import 'package:quran_app/features/daily/daily_providers.dart';
 import 'package:quran_app/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

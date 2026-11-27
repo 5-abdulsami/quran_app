@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/calendar/hijri_date.dart';
 import '../../domain/daily/daily_content.dart';
@@ -12,15 +11,6 @@ import '../../domain/models/hadith.dart';
 import '../../domain/models/surah.dart';
 import '../../providers.dart';
 import '../settings/settings_controller.dart';
-
-/// The current time. Overridden in tests to pin the day.
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-
-/// Opens a web page outside the app. Overridden in tests.
-final externalLinkLauncherProvider = Provider<Future<bool> Function(Uri)>(
-  (ref) =>
-      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
-);
 
 /// The local calendar day. Moves forward at midnight, and when the app comes
 /// back to the foreground on a later day.

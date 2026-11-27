@@ -1,163 +1,91 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import '../../ui/widgets/app_loader.dart';
+import '../../ui/system_ui.dart';
 import '../../ui/widgets/mihrab_mark.dart';
 
 /// The in-app loading screen.
 ///
-/// It continues the native launch screen (same background, same gold mark) so
-/// start-up reads as one motion: the mark breathes inside a slowly orbiting
-/// arc while the app name rises in. The "preparing" line appears only when
-/// loading is genuinely slow (the first launch, while the Quran is installed).
-/// With "reduce motion" on, everything is still.
-class LoadingSplash extends StatefulWidget {
-  const LoadingSplash({super.key});
+/// A pixel-for-pixel continuation of the native launch screen: the same brand
+/// green in every theme, and the same gold mark at the same size, dead centre
+/// (see [MihrabMarkPainter.splashExtent]). On a normal launch nothing else
+/// appears, so the hand-over from the system splash is invisible and the app
+/// simply fades in.
+///
+/// Only while the Quran is being installed (the first launch, or an update
+/// that ships new text) does a slim gold progress line fade in below the mark,
+/// with a line saying what is happening, without moving the mark. With
+/// "reduce motion" on, nothing animates.
+class LoadingSplash extends StatelessWidget {
+  const LoadingSplash({this.installing = false, super.key});
+
+  /// The Quran is being copied into place: show progress.
+  final bool installing;
 
   /// Background shared with the native splash (flutter_native_splash.yaml).
-  static const lightBackground = MihrabMarkPainter.brandGreen;
-  static const darkBackground = Color(0xFF151412);
-
-  @override
-  State<LoadingSplash> createState() => _LoadingSplashState();
-}
-
-class _LoadingSplashState extends State<LoadingSplash>
-    with TickerProviderStateMixin {
-  late final AnimationController _intro = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..forward();
-
-  late final AnimationController _loop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-
-  late final Timer _slowTimer;
-  bool _slow = false;
+  static const background = MihrabMarkPainter.brandGreen;
 
   static const _cream = Color(0xFFF6EFDD);
 
-  @override
-  void initState() {
-    super.initState();
-    _slowTimer = Timer(const Duration(milliseconds: 1200), () {
-      if (mounted) setState(() => _slow = true);
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Respect the system's "reduce motion" setting.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _loop.stop();
-    } else if (!_loop.isAnimating) {
-      _loop.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _slowTimer.cancel();
-    _intro.dispose();
-    _loop.dispose();
-    super.dispose();
-  }
+  /// How far below the screen's centre the progress sits: clear of the mark.
+  static const double _progressOffset = 116;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final background = dark
-        ? LoadingSplash.darkBackground
-        : LoadingSplash.lightBackground;
-    final rise = CurvedAnimation(
-      parent: _intro,
-      curve: const Interval(0.35, 1, curve: Curves.easeOutCubic),
-    );
-
-    return Scaffold(
-      backgroundColor: background,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return SystemBarsRegion(
+      style: SystemBars.splash,
+      child: Scaffold(
+        backgroundColor: background,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
-            SizedBox.square(
-              dimension: 168,
-              child: AnimatedBuilder(
-                animation: _loop,
-                builder: (context, _) {
-                  final phase = _loop.value * 2 * math.pi;
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(4.5),
-                        child: CustomPaint(
-                          size: const Size.square(159),
-                          painter: OrbitArcPainter(
-                            color: MihrabMarkPainter.brandGold,
-                            angle: phase,
-                            sweep: math.pi * 0.6,
-                            strokeWidth: 3,
-                            fadingTail: true,
-                            trackWidth: 1.5,
-                            trackOpacity: 0.18,
-                          ),
-                        ),
-                      ),
-                      Transform.scale(
-                        // A slow breath: 1.0 → 1.04 → 1.0.
-                        scale: 1 + 0.02 * (1 - math.cos(phase)),
-                        child: const CustomPaint(
-                          size: Size.square(120),
-                          painter: MihrabMarkPainter(
-                            color: MihrabMarkPainter.brandGold,
-                            scale: 0.8,
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 28),
-            FadeTransition(
-              opacity: rise,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.4),
-                  end: Offset.zero,
-                ).animate(rise),
-                child: Text(
-                  l10n.appTitle,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: _cream,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
-                  ),
+            const Center(
+              child: CustomPaint(
+                key: ValueKey('splash-mark'),
+                size: Size.square(MihrabMarkPainter.splashExtent),
+                painter: MihrabMarkPainter(
+                  color: MihrabMarkPainter.brandGold,
+                  scale: MihrabMarkPainter.splashScale,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            AnimatedOpacity(
-              opacity: _slow ? 0.8 : 0,
-              duration: const Duration(milliseconds: 500),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  l10n.preparingQuran,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: _cream),
+            Center(
+              child: Transform.translate(
+                offset: const Offset(0, _progressOffset),
+                child: AnimatedOpacity(
+                  opacity: installing ? 1 : 0,
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 400),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 120,
+                          child: LinearProgressIndicator(
+                            key: const ValueKey('splash-progress'),
+                            // Still, not looping, when motion is reduced.
+                            value: installing && !reduceMotion ? null : 0,
+                            minHeight: 2,
+                            color: MihrabMarkPainter.brandGold,
+                            backgroundColor: _cream.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(1),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.preparingQuran,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: _cream.withValues(alpha: 0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

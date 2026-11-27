@@ -5,8 +5,8 @@ import '../../core/text/search_terms.dart';
 import '../../domain/models/ayah.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../ui/widgets/highlighted_text.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/translation_text.dart';
 
 /// One verse in the search results: reference, Arabic (displayText, never the
 /// folded search text) and the first translation, with matches highlighted.
@@ -60,15 +60,14 @@ class SearchResultTile extends StatelessWidget {
                 highlightTerms: terms,
               ),
               if (translation != null)
-                HighlightedText(
+                TranslationText(
                   translation.text,
+                  language: translation.language,
+                  isRtl: translation.isRtl,
+                  fontSize: theme.textTheme.bodyMedium?.fontSize ?? 14,
+                  color: theme.colorScheme.onSurface,
                   highlights: highlightRanges(translation.text, terms),
                   maxLines: 3,
-                  textDirection: translation.isRtl
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                  locale: Locale(translation.language),
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
                 ),
             ],
           ),

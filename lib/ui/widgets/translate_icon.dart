@@ -27,7 +27,7 @@ class TranslateIcon extends StatelessWidget {
               textDirection: TextDirection.rtl,
               textScaler: TextScaler.noScaling,
               style: TextStyle(
-                fontFamily: 'NotoNaskhArabic',
+                fontFamily: 'ScheherazadeNew',
                 fontSize: size * 0.78,
                 fontWeight: FontWeight.w700,
                 height: 1.2,

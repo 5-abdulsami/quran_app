@@ -4,18 +4,22 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/quran/references.dart';
 import '../../domain/models/bookmark.dart';
+import '../../domain/models/juz.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/time_ago.dart';
+import '../../ui/widgets/readable_width.dart';
 import '../bookmarks/bookmark_providers.dart';
 import '../bookmarks/bookmark_tile.dart';
 import '../daily/daily_reminder_card.dart';
+import '../juz/juz_index_screen.dart';
 
-/// Continue reading, the Ayah / Hadith of the Day, go to any verse, shortcuts
-/// and recent bookmarks.
+/// Continue reading, go to any verse, shortcuts, the Ayah / Hadith of the
+/// Day and recent bookmarks: the things used most come first.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -33,15 +37,15 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+        children: readableChildren([
           _ContinueReadingCard(surahs: surahs),
-          const SizedBox(height: 16),
-          const DailyReminderCard(),
           const SizedBox(height: 16),
           const _GoToVerseField(),
           const SizedBox(height: 24),
           _SectionTitle(l10n.quickAccess),
           _Shortcuts(surahs: surahs),
+          const SizedBox(height: 24),
+          const DailyReminderCard(),
           if (recent.isNotEmpty && surahs.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(
@@ -72,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -89,7 +93,8 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
-/// Resumes the exact ayah last read, in surah or juz mode.
+/// Resumes the exact ayah last read, in surah, juz or mushaf mode, with how
+/// long ago and how far through it was.
 class _ContinueReadingCard extends ConsumerWidget {
   const _ContinueReadingCard({required this.surahs});
 
@@ -99,7 +104,10 @@ class _ContinueReadingCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final position = ref.watch(mostRecentPositionProvider).value;
+    final juzs = ref.watch(juzsProvider).value ?? const <Juz>[];
+    final now = ref.watch(clockProvider)();
     final verse = position == null ? null : parseVerseKey(position.verseKey);
     final surah = verse == null
         ? null
@@ -107,20 +115,28 @@ class _ContinueReadingCard extends ConsumerWidget {
 
     String subtitle;
     String location;
+    double? progress;
     if (position != null && verse != null && surah != null) {
       final where = '${surah.nameSimple} · ${position.verseKey}';
-      (subtitle, location) = switch (position.mode) {
+      final ago = timeAgo(l10n, position.updatedAt, now);
+      (subtitle, location, progress) = switch (position.mode) {
         ReadingMode.surah => (
-          where,
+          '$where · $ago',
           AppRoutes.surah(verse.surah, ayah: verse.ayah),
+          verse.ayah / surah.ayahCount,
         ),
         ReadingMode.juz => (
-          '${l10n.juzNumber(position.ref)} · $where',
+          '${l10n.juzNumber(position.ref)} · $where · $ago',
           AppRoutes.juz(position.ref, verseKey: position.verseKey),
+          switch (juzs.elementAtOrNull(position.ref - 1)) {
+            final juz? => juzProgress(juz, position.verseKey),
+            null => null,
+          },
         ),
         ReadingMode.page => (
-          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $where',
+          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $ago',
           AppRoutes.mushaf(page: position.ref, verseKey: position.verseKey),
+          position.ref / mushafPageCount,
         ),
       };
     } else {
@@ -131,19 +147,59 @@ class _ContinueReadingCard extends ConsumerWidget {
 
     return Card(
       key: const ValueKey('continue-reading'),
-      color: theme.colorScheme.primaryContainer,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Icon(Icons.auto_stories, color: theme.colorScheme.primary),
-        title: Text(
-          l10n.continueReading,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+      color: scheme.primaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(location),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Icon(Icons.auto_stories, color: scheme.primary),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.continueReading,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    if (progress != null) ...[
+                      const SizedBox(height: 10),
+                      Semantics(
+                        label: l10n.progressRead(
+                          (progress.clamp(0, 1) * 100).round(),
+                        ),
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0, 1),
+                          minHeight: 4,
+                          color: scheme.primary,
+                          backgroundColor: scheme.surface.withValues(
+                            alpha: 0.6,
+                          ),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward, color: scheme.onPrimaryContainer),
+            ],
           ),
         ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward),
-        onTap: () => context.push(location),
       ),
     );
   }

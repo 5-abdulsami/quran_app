@@ -12,6 +12,8 @@ import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
+import '../../ui/system_ui.dart';
+import '../../ui/widgets/readable_width.dart';
 import '../audio/player_bar.dart';
 import '../audio/recitation_controller.dart';
 import '../reader/reader_controls.dart';
@@ -186,26 +188,14 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.pageNumber(_page)),
-            if (top != null)
-              Text(
-                '${top.sections.first.surah.nameSimple} · '
-                '${l10n.juzNumber(top.juz)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: l10n.goToPage,
-            icon: const Icon(Icons.pin_outlined),
-            onPressed: () async {
+        titleSpacing: 0,
+        // Tapping the title goes to any page.
+        title: Tooltip(
+          message: l10n.goToPage,
+          child: InkWell(
+            key: const ValueKey('mushaf-title'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: () async {
               final page = await showGoToNumberDialog(
                 context,
                 title: l10n.goToPage,
@@ -214,13 +204,44 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
               );
               if (page != null) _jumpToPage(page);
             },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.pageNumber(_page)),
+                        if (top != null)
+                          Text(
+                            '${top.sections.first.surah.nameSimple} · '
+                            '${l10n.juzNumber(top.juz)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_drop_down),
+                ],
+              ),
+            ),
           ),
+        ),
+        actions: [
           IconButton(
-            tooltip: l10n.fontSizeArabic,
-            icon: const Icon(Icons.format_size),
+            tooltip: l10n.textSize,
+            icon: const Icon(Icons.text_fields),
             onPressed: () => showTextSizeSheet(context),
           ),
           PopupMenuButton<VoidCallback>(
+            tooltip: l10n.moreOptions,
             onSelected: (action) => action(),
             itemBuilder: (_) => [
               PopupMenuItem(
@@ -250,12 +271,16 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             itemPositionsListener: _positions,
             initialScrollIndex: widget.initialPage - 1,
             itemCount: mushafPageCount,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            itemBuilder: (context, index) => MushafPageView(
-              page: index + 1,
-              markedVerseKey: reciting ?? _marked,
-              onAyahTap: (ayah, surah) =>
-                  showMushafAyahSheet(context, ayah: ayah, surah: surah),
+            padding: const EdgeInsets.symmetric(
+              vertical: 6,
+            ).withSafeBottom(context),
+            itemBuilder: (context, index) => ReadableWidth(
+              child: MushafPageView(
+                page: index + 1,
+                markedVerseKey: reciting ?? _marked,
+                onAyahTap: (ayah, surah) =>
+                    showMushafAyahSheet(context, ayah: ayah, surah: surah),
+              ),
             ),
           ),
         ),

@@ -4,22 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../domain/models/app_settings.dart';
+import '../../domain/models/translation_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../providers.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/translation_text.dart';
 import '../settings/settings_controller.dart';
-
-/// Asks for an ayah number in 1..[max]; null when cancelled.
-Future<int?> showGoToAyahDialog(BuildContext context, {required int max}) {
-  final l10n = AppLocalizations.of(context);
-  return showGoToNumberDialog(
-    context,
-    title: l10n.goToAyah,
-    label: l10n.ayahNumberRange(max),
-    max: max,
-  );
-}
 
 /// Asks for a number in 1..[max]; null when cancelled.
 Future<int?> showGoToNumberDialog(
@@ -117,6 +109,10 @@ class TextSizeControls extends ConsumerWidget {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final theme = Theme.of(context);
+    const defaults = AppSettings.defaults;
+    final isDefault =
+        settings.arabicFontSize == defaults.arabicFontSize &&
+        settings.translationFontSize == defaults.translationFontSize;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -137,13 +133,9 @@ class TextSizeControls extends ConsumerWidget {
             children: [
               QuranText.basmalah(fontSize: settings.arabicFontSize),
               const SizedBox(height: 4),
-              Text(
-                l10n.fontSizeTranslation,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: settings.translationFontSize,
-                ),
-              ),
+              // The translation line in the reader's first translation's
+              // script, so the preview shows the size that will be read.
+              _TranslationPreview(fontSize: settings.translationFontSize),
             ],
           ),
         ),
@@ -162,7 +154,47 @@ class TextSizeControls extends ConsumerWidget {
           max: AppSettings.maxTranslationFontSize,
           onChanged: controller.setTranslationFontSize,
         ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            onPressed: isDefault ? null : controller.resetTextSizes,
+            icon: const Icon(Icons.restart_alt, size: 18),
+            label: Text(l10n.resetToDefault),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _TranslationPreview extends ConsumerWidget {
+  const _TranslationPreview({required this.fontSize});
+
+  final double fontSize;
+
+  /// A sample in the translation's own language: the basmalah's meaning.
+  static const _urduSample =
+      'شروع اللہ کا نام لے کر جو بڑا مہربان نہایت رحم والا ہے';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final firstId = ref.watch(
+      settingsControllerProvider.select(
+        (s) => s.visibleTranslationIds.firstOrNull,
+      ),
+    );
+    final editions =
+        ref.watch(editionsProvider).value ?? const <TranslationEdition>[];
+    final edition = editions.where((e) => e.id == firstId).firstOrNull;
+    final urdu = edition?.language == 'ur';
+    return Center(
+      child: TranslationText(
+        urdu ? _urduSample : l10n.fontSizeTranslation,
+        language: urdu ? 'ur' : Localizations.localeOf(context).languageCode,
+        isRtl: urdu,
+        fontSize: fontSize,
+      ),
     );
   }
 }

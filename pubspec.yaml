@@ -41,6 +41,7 @@ dependencies:
   just_audio: ^0.10.6
   just_audio_background: ^0.0.1-beta.17
   url_launcher: ^6.3.2
+  connectivity_plus: ^7.3.1
 
 dev_dependencies:
   flutter_test:
@@ -64,15 +65,17 @@ flutter:
     - assets/fonts/LICENSE-indopak-nastaleeq.txt
     - assets/fonts/OFL-scheherazade-new.txt
     - assets/fonts/OFL-amiri-quran.txt
-    - assets/fonts/OFL-amiri.txt
-    - assets/fonts/OFL-noto-naskh-arabic.txt
-    - assets/fonts/OFL-lateef.txt
+    - assets/fonts/OFL-noto-nastaliq-urdu.txt
+    # Recitation artwork for the notification and lock screen.
+    - assets/icon/icon.png
 
   fonts:
     # Quran fonts (see lib/ui/theme/quran_typography.dart), bundled, never
     # fetched. KFGQPC Nastaleeq and IndoPak Nastaleeq each draw their own
-    # Indo-Pak text (bundled unmodified); the others (OFL) the Uthmani text.
-    # Amiri Quran draws every Uthmani end-of-ayah ornament.
+    # Indo-Pak text (bundled unmodified); Scheherazade New (OFL) the Uthmani
+    # text and the hadith Arabic. Amiri Quran draws every Uthmani end-of-ayah
+    # ornament. Noto Nastaliq Urdu (OFL, subset by tool/fonts/optimize_fonts.py)
+    # draws Urdu translations (lib/ui/theme/translation_typography.dart).
     - family: KFGQPCNastaleeq
       fonts:
         - asset: assets/fonts/KFGQPCNastaleeq-Regular.ttf
@@ -85,12 +88,6 @@ flutter:
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran-Regular.ttf
-    - family: Amiri
+    - family: NotoNastaliqUrdu
       fonts:
-        - asset: assets/fonts/Amiri-Regular.ttf
-    - family: NotoNaskhArabic
-      fonts:
-        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
-    - family: Lateef
-      fonts:
-        - asset: assets/fonts/Lateef-Regular.ttf
+        - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

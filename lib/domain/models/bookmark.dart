@@ -3,16 +3,28 @@ import 'package:meta/meta.dart';
 /// A bookmarked verse.
 @immutable
 class Bookmark {
-  const Bookmark({required this.verseKey, required this.createdAt, this.note});
+  const Bookmark({
+    required this.verseKey,
+    required this.createdAt,
+    this.note,
+    this.collection,
+  });
+
+  /// Longest collection name accepted.
+  static const maxCollectionLength = 40;
 
   final String verseKey;
   final DateTime createdAt;
   final String? note;
 
+  /// The collection it is filed under, or null.
+  final String? collection;
+
   Map<String, Object?> toJson() => {
     'verseKey': verseKey,
     'createdAt': createdAt.toUtc().toIso8601String(),
     if (note != null) 'note': note,
+    if (collection != null) 'collection': collection,
   };
 }
 

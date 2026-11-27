@@ -22,6 +22,9 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setQuranFont(QuranFont font) =>
       _update(state.copyWith(quranFont: font));
 
+  Future<void> setUrduFont(UrduFont font) =>
+      _update(state.copyWith(urduFont: font));
+
   Future<void> setLanguage(String? code) =>
       _update(state.copyWith(languageCode: () => code));
 
@@ -40,6 +43,14 @@ class SettingsController extends Notifier<AppSettings> {
         AppSettings.minTranslationFontSize,
         AppSettings.maxTranslationFontSize,
       ),
+    ),
+  );
+
+  /// Restores both text sizes to their defaults.
+  Future<void> resetTextSizes() => _update(
+    state.copyWith(
+      arabicFontSize: AppSettings.defaults.arabicFontSize,
+      translationFontSize: AppSettings.defaults.translationFontSize,
     ),
   );
 
@@ -78,6 +89,46 @@ class SettingsController extends Notifier<AppSettings> {
       ),
     ),
   );
+
+  Future<void> setPlaybackSpeed(double speed) => _update(
+    state.copyWith(
+      playbackSpeed: AppSettings.playbackSpeeds.contains(speed)
+          ? speed
+          : AppSettings.defaults.playbackSpeed,
+    ),
+  );
+
+  Future<void> setDownloadOnWifiOnly({required bool wifiOnly}) =>
+      _update(state.copyWith(downloadOnWifiOnly: wifiOnly));
+
+  /// Hides every translation ("Arabic only"); the selection is kept.
+  Future<void> showArabicOnly() =>
+      _update(state.copyWith(showTranslation: false));
+
+  /// Ticks or unticks one translation. Unticking the last one switches to
+  /// Arabic only; ticking one from Arabic only shows exactly that one.
+  Future<void> toggleTranslation(String id) {
+    final ids = state.translationIds;
+    if (!state.showTranslation) {
+      return _update(
+        state.copyWith(
+          translationIds: List.unmodifiable([id]),
+          showTranslation: true,
+        ),
+      );
+    }
+    if (!ids.contains(id)) {
+      return _update(
+        state.copyWith(translationIds: List.unmodifiable([...ids, id])),
+      );
+    }
+    if (ids.length == 1) return showArabicOnly();
+    return _update(
+      state.copyWith(
+        translationIds: List.unmodifiable(ids.where((e) => e != id)),
+      ),
+    );
+  }
 
   /// Replaces the ordered list of selected translation editions.
   Future<void> setTranslationIds(List<String> ids) =>

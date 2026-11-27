@@ -20,7 +20,7 @@ void main() {
 
     GoRouter.of(tester.element(find.byType(AyahTile).first)).go('/');
     await app.settle(tester);
-    expect(find.text('Al-Kahf · 18:50'), findsOneWidget);
+    expect(find.textContaining('Al-Kahf · 18:50'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('continue-reading')));
     await app.settle(tester);
@@ -48,7 +48,7 @@ void main() {
     // The saved place is untouched: Continue reading still resumes at 18:50.
     GoRouter.of(tester.element(find.byType(AyahTile).first)).go('/');
     await app.settle(tester);
-    expect(find.text('Al-Kahf · 18:50'), findsOneWidget);
+    expect(find.textContaining('Al-Kahf · 18:50'), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -64,7 +64,7 @@ void main() {
     GoRouter.of(tester.element(find.byType(AyahTile).first)).go('/');
     await app.settle(tester);
     expect(find.textContaining('Al-Kahf · 18:'), findsOneWidget);
-    expect(find.text('Al-Kahf · 18:1'), findsNothing);
+    expect(find.textContaining('Al-Kahf · 18:1'), findsNothing);
     await app.dispose(tester);
   });
 
@@ -88,7 +88,11 @@ void main() {
     final app = await TestApp.pump(tester);
     final field = find.byKey(const ValueKey('go-to-verse'));
     // Below the daily card on a phone-sized screen.
-    await tester.scrollUntilVisible(field, 200);
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     await tester.enterText(field, '2:300');
     await tester.testTextInput.receiveAction(TextInputAction.go);
@@ -112,7 +116,7 @@ void main() {
     await tester.runAsync(() => BookmarkRepository(app.user).toggle('2:255'));
     await app.settle(tester);
     expect(find.byType(BookmarkTile), findsOneWidget);
-    expect(find.text('Al-Baqara · 2:255'), findsOneWidget);
+    expect(find.textContaining('Al-Baqara · 2:255'), findsOneWidget);
 
     await tester.drag(find.byType(BookmarkTile), const Offset(-600, 0));
     await app.settle(tester);
@@ -161,7 +165,7 @@ void continueReadingAndKeyboardTests() {
     // Back to Home before the position-save delay has passed.
     GoRouter.of(tester.element(find.byType(AyahTile).first)).go('/');
     await app.settle(tester);
-    expect(find.text('Yaseen · 36:12'), findsOneWidget);
+    expect(find.textContaining('Yaseen · 36:12'), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -172,6 +176,7 @@ void continueReadingAndKeyboardTests() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('go-to-verse')),
       200,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.byKey(const ValueKey('go-to-verse')));
     await tester.pump();

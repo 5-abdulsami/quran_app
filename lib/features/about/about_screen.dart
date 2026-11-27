@@ -1,13 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/app/app_config.dart';
 import '../../core/db/content_db.dart';
 import '../../core/quran/attribution.dart';
 import '../../domain/models/reciter.dart';
 import '../../domain/models/translation_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
+import '../../ui/system_ui.dart';
+import '../../ui/toast.dart';
 import '../../ui/widgets/attribution_text.dart';
 
 final _appVersionProvider = FutureProvider.autoDispose<String>((ref) async {
@@ -39,7 +44,7 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutSources)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16).withSafeBottom(context),
         children: [
           Text(l10n.aboutBody, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 24),
@@ -138,10 +143,73 @@ class AboutScreen extends ConsumerWidget {
               ),
             ],
           ),
+          _SupportLinks(appVersion: appVersion),
         ],
       ),
     );
   }
+}
+
+/// Privacy policy and "Report a problem", each shown once configured in
+/// [AppConfig].
+class _SupportLinks extends ConsumerWidget {
+  const _SupportLinks({required this.appVersion});
+
+  final String appVersion;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    const privacy = AppConfig.privacyPolicyUrl;
+    const email = AppConfig.supportEmail;
+    if (privacy.isEmpty && email.isEmpty) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context);
+    final launch = ref.read(externalLinkLauncherProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    Future<void> open(Uri uri) async {
+      final opened = await launch(uri).catchError((_) => false);
+      if (!opened) messenger.showToast(l10n.openLinkFailed);
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          if (privacy.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l10n.privacyPolicy),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => open(Uri.parse(privacy)),
+            ),
+          if (email.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: Text(l10n.reportProblem),
+              subtitle: Text(l10n.reportProblemHint),
+              onTap: () => open(
+                Uri(
+                  scheme: 'mailto',
+                  path: email,
+                  query: _encodeQuery({
+                    'subject': '${l10n.appTitle} $appVersion',
+                    'body':
+                        '\n\n---\n${l10n.appTitle} $appVersion\n'
+                        '${Platform.operatingSystem} '
+                        '${Platform.operatingSystemVersion}',
+                  }),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// mailto: wants %20, not the + that [Uri.queryParameters] writes.
+  static String _encodeQuery(Map<String, String> params) => params.entries
+      .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+      .join('&');
 }
 
 class _Card extends StatelessWidget {

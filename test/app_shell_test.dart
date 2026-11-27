@@ -18,9 +18,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the five bottom-navigation tabs', (tester) async {
+  testWidgets('a phone shows the five tabs in a bottom bar', (tester) async {
+    tester.view.physicalSize =
+        const Size(420, 900) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
     await pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    for (final label in ['Home', 'Surahs', 'Juz', 'Search', 'Saved']) {
+      expect(find.text(label), findsWidgets);
+    }
+  });
+
+  testWidgets('a tablet shows the five tabs in a side rail', (tester) async {
+    tester.view.physicalSize =
+        const Size(1000, 800) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
     for (final label in ['Home', 'Surahs', 'Juz', 'Search', 'Saved']) {
       expect(find.text(label), findsWidgets);
     }

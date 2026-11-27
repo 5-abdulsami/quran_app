@@ -8,12 +8,16 @@ plugins {
 }
 
 // Release signing: create android/key.properties (never committed) with
-// storeFile, storePassword, keyAlias and keyPassword. Without it, release
-// builds fall back to the debug key so they still build locally.
+// storeFile, storePassword, keyAlias and keyPassword.
+//
+// Without it a release build FAILS, so a store upload can never be signed
+// with the debug key by accident. For a local, debug-signed release build
+// (e.g. `flutter run --release` to profile), set ALLOW_DEBUG_SIGNING=true.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val allowDebugSigning = System.getenv("ALLOW_DEBUG_SIGNING") == "true"
 
 android {
     namespace = "com.samionyx.quran_app"
@@ -51,7 +55,7 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
+                ?: if (allowDebugSigning) signingConfigs.getByName("debug") else null
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -64,4 +68,19 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Fail early, with the fix, instead of producing an unsigned release.
+gradle.taskGraph.whenReady {
+    val releaseTask = allTasks.any {
+        it.project == project && it.name.contains("Release") &&
+            (it.name.startsWith("assemble") || it.name.startsWith("bundle"))
+    }
+    if (releaseTask && keystoreProperties.isEmpty && !allowDebugSigning) {
+        throw GradleException(
+            "Release signing is not configured: create android/key.properties " +
+                "(see README), or set ALLOW_DEBUG_SIGNING=true for a local " +
+                "debug-signed build.",
+        )
+    }
 }

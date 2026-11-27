@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/app_settings.dart';
+import '../system_ui.dart';
 
 /// Colours with a Quran-specific meaning, kept distinct in every theme.
 ///
@@ -240,6 +241,7 @@ abstract final class AppTheme {
         centerTitle: false,
         // Keeps the last action (e.g. Settings) off the screen edge.
         actionsPadding: const EdgeInsetsDirectional.only(end: 8),
+        systemOverlayStyle: SystemBars.styleFor(p.brightness),
       ),
       cardTheme: CardThemeData(
         color: p.surface,

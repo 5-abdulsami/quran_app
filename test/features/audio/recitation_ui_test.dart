@@ -100,12 +100,15 @@ void main() {
 
   testWidgets('Settings links to the recitation screen', (tester) async {
     final app = await TestApp.pump(tester, location: '/settings');
+    final link = find.byIcon(Icons.headphones_outlined);
     await tester.scrollUntilVisible(
-      find.text('Recitation'),
+      link,
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Recitation'));
+    await tester.ensureVisible(link);
+    await app.settle(tester);
+    await tester.tap(link);
     await app.settle(tester);
     expect(find.text('Listen to'), findsOneWidget);
     await app.dispose(tester);

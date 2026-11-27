@@ -496,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fontCredit =>
-      'Quran fonts: KFGQPC Nastaleeq by King Fahd Glorious Quran Printing Complex, free to use and distribute; IndoPak Nastaleeq by QuranWBW (Ayman Siddiqui), based on Al Qalam Quran Majeed, with verse numbers from KFGQPC; Scheherazade New and Lateef by SIL Global; Noto Naskh Arabic by The Noto Project Authors; Amiri and Amiri Quran by The Amiri Project Authors. The rest are under the SIL Open Font License 1.1.';
+      'Quran fonts: KFGQPC Nastaleeq by King Fahd Glorious Quran Printing Complex, free to use and distribute; IndoPak Nastaleeq by QuranWBW (Ayman Siddiqui), based on Al Qalam Quran Majeed, with verse numbers from KFGQPC; Scheherazade New by SIL Global; Amiri Quran by The Amiri Project Authors. Urdu: Noto Nastaliq Urdu by The Noto Project Authors. The rest are under the SIL Open Font License 1.1.';
 
   @override
   String get quranFont => 'Quran font';
@@ -526,9 +526,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreDatabase => 'Restore the Quran database';
-
-  @override
-  String get pressBackAgainToExit => 'Press back again to exit';
 
   @override
   String get recitation => 'Recitation';
@@ -705,4 +702,205 @@ class AppLocalizationsEn extends AppLocalizations {
   String pageNumberRange(int max) {
     return 'Page number (1–$max)';
   }
+
+  @override
+  String get addToCollection => 'Add to collection';
+
+  @override
+  String get changeCollection => 'Change collection';
+
+  @override
+  String get collection => 'Collection';
+
+  @override
+  String get newCollection => 'New collection';
+
+  @override
+  String get newCollectionHint => 'e.g. Memorise';
+
+  @override
+  String get noCollection => 'No collection';
+
+  @override
+  String get browseSurahs => 'Browse surahs';
+
+  @override
+  String get audioStalled =>
+      'Couldn\'t play this verse. Check your connection.';
+
+  @override
+  String get display => 'Display';
+
+  @override
+  String get downloadQueued => 'Added to downloads';
+
+  @override
+  String get downloadWholeQuran => 'Download the whole Quran';
+
+  @override
+  String downloadWholeQuranConfirm(String size) {
+    return 'This saves every surah for offline listening: about $size with the current recitation settings. Downloads continue while you use the app.';
+  }
+
+  @override
+  String get downloadWifiOnly => 'Download over Wi-Fi only';
+
+  @override
+  String get downloadsPaused => 'Downloads paused. Check your connection.';
+
+  @override
+  String get waitingForWifi => 'Waiting for Wi-Fi to download';
+
+  @override
+  String downloadsInProgress(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $count items',
+      one: 'Downloading 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aboutSize(String size) {
+    return 'About $size';
+  }
+
+  @override
+  String get fromAyah => 'From ayah';
+
+  @override
+  String get toAyah => 'To ayah';
+
+  @override
+  String get goToRecitedVerse => 'Open this verse in the reader';
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: 'yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get loopSelection => 'Loop';
+
+  @override
+  String get loopSelectionHint => 'Start the selection again when it ends';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get playRange => 'Play a range';
+
+  @override
+  String get playRangeHint => 'Choose the first and last ayah';
+
+  @override
+  String get playbackSpeed => 'Speed';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get repeatEachVerse => 'Repeat each verse';
+
+  @override
+  String get repeatOff => 'Once';
+
+  @override
+  String repeatTimes(int count) {
+    return '$count×';
+  }
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get reportProblemHint => 'Opens an email with the app version';
+
+  @override
+  String get resetToDefault => 'Reset to default';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get showMore => 'Show more';
+
+  @override
+  String get sleepEndOfSurah => 'End of surah';
+
+  @override
+  String get sleepOff => 'Off';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String sleepTimeLeft(int count) {
+    return 'Pauses in $count min';
+  }
+
+  @override
+  String get sourceDetails => 'Source details';
+
+  @override
+  String get textSize => 'Text size';
+
+  @override
+  String get urduFont => 'Urdu font';
+
+  @override
+  String get urduFontHint => 'For Urdu translations and hadith';
+
+  @override
+  String get urduFontNastaliq => 'Nastaliq';
+
+  @override
+  String get urduFontNaskh => 'Naskh';
 }

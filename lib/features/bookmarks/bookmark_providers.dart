@@ -36,3 +36,8 @@ final bookmarkedVersesProvider = FutureProvider<List<BookmarkedVerse>>((
 final mostRecentPositionProvider = StreamProvider<ReadingPosition?>(
   (ref) => ref.watch(readingPositionRepositoryProvider).watchMostRecent(),
 );
+
+/// The collection names in use, alphabetically, kept live.
+final bookmarkCollectionsProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(bookmarkRepositoryProvider).watchCollections(),
+);

@@ -7,8 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../domain/models/translation_edition.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
+import '../../ui/system_ui.dart';
+import '../../ui/widgets/readable_width.dart';
 import '../audio/recitation_controller.dart';
 import '../settings/settings_controller.dart';
 import 'ayah_tile.dart';
@@ -25,6 +28,7 @@ class ReaderView extends ConsumerStatefulWidget {
   const ReaderView({
     required this.content,
     required this.onVisibleAyah,
+    this.onCurrentAyah,
     this.initialVerseKey,
     this.highlightInitial = false,
     this.footer,
@@ -35,6 +39,10 @@ class ReaderView extends ConsumerStatefulWidget {
 
   /// Called (debounced) with the first fully visible verse.
   final ValueChanged<AyahItem> onVisibleAyah;
+
+  /// Called at once (not debounced) whenever the verse at the top changes,
+  /// e.g. for a progress line or the title's position.
+  final ValueChanged<AyahItem>? onCurrentAyah;
 
   /// Where to open; the top of the content when null.
   final String? initialVerseKey;
@@ -66,6 +74,9 @@ class ReaderViewState extends ConsumerState<ReaderView> {
 
   static const _highlightDuration = Duration(milliseconds: 2500);
   static const _saveDelay = Duration(milliseconds: 600);
+
+  /// Everything the tiles read, refreshed by every build.
+  late _ViewSettings _view;
 
   /// The verse at the top of the screen right now.
   AyahItem? get currentAyah => _current;
@@ -176,6 +187,7 @@ class ReaderViewState extends ConsumerState<ReaderView> {
     final current = fullyVisible ?? partlyVisible;
     if (current == null || current.ayah.id == _current?.ayah.id) return;
     _current = current;
+    widget.onCurrentAyah?.call(current);
     if (_tracking) _scheduleSave(current);
   }
 
@@ -201,19 +213,27 @@ class ReaderViewState extends ConsumerState<ReaderView> {
         (s) => (s.arabicFontSize, s.translationFontSize, s.showMarkers),
       ),
     );
-    final bookmarked = ref.watch(bookmarkedKeysProvider).value ?? const {};
-    final editionNames = <String, String>{
-      for (final e
-          in ref.watch(editionsProvider).value ?? const <TranslationEdition>[])
-        e.id: e.name,
-    };
-    final items = widget.content.items;
-    final initial = widget.initialVerseKey;
     final (recitingKey, recitingNow) = ref.watch(
       recitationControllerProvider.select(
         (s) => (s.current?.verseKey, s.playing),
       ),
     );
+    _view = (
+      arabicFontSize: arabicFontSize,
+      translationFontSize: translationFontSize,
+      showMarkers: showMarkers,
+      bookmarked: ref.watch(bookmarkedKeysProvider).value ?? const {},
+      editionNames: {
+        for (final e
+            in ref.watch(editionsProvider).value ??
+                const <TranslationEdition>[])
+          e.id: e.name,
+      },
+      recitingKey: recitingKey,
+      recitingNow: recitingNow,
+    );
+    final items = widget.content.items;
+    final initial = widget.initialVerseKey;
     ref.listen(
       recitationControllerProvider.select((s) => s.current?.verseKey),
       (_, verseKey) {
@@ -228,58 +248,86 @@ class ReaderViewState extends ConsumerState<ReaderView> {
         itemPositionsListener: _positions,
         initialScrollIndex: initial == null ? 0 : (_indexFor(initial) ?? 0),
         itemCount: items.length + 1,
-        padding: const EdgeInsets.only(bottom: 24),
-        itemBuilder: (context, index) {
-          if (index == items.length) {
-            return widget.footer ?? const SizedBox(height: 24);
-          }
-          return switch (items[index]) {
-            SurahHeaderItem(:final surah) => SurahHeader(
-              surah: surah,
-              arabicFontSize: arabicFontSize,
-            ),
-            ContinuingSurahItem(:final surah, :final fromAyah) =>
-              ContinuingSurahCard(surah: surah, fromAyah: fromAyah),
-            final AyahItem item => Column(
-              children: [
-                AyahTile(
-                  key: AyahTile.keyFor(item.ayah.verseKey),
-                  ayah: item.ayah,
-                  surah: item.surah,
-                  arabicFontSize: arabicFontSize,
-                  translationFontSize: translationFontSize,
-                  showJuz: showMarkers && item.showJuz,
-                  showHizb: showMarkers && item.showHizb,
-                  showPage: showMarkers && item.showPage,
-                  editionNames: editionNames,
-                  highlighted: _highlighted == item.ayah.verseKey,
-                  bookmarked: bookmarked.contains(item.ayah.verseKey),
-                  recitation: recitingKey != item.ayah.verseKey
-                      ? AyahRecitation.idle
-                      : recitingNow
-                      ? AyahRecitation.playing
-                      : AyahRecitation.paused,
-                  onPlay: recitingKey == item.ayah.verseKey
-                      ? ref
-                            .read(recitationControllerProvider.notifier)
-                            .togglePlay
-                      : () => _playFrom(index),
-                  onActions: () => showVerseActions(
-                    context,
-                    ayah: item.ayah,
-                    surah: item.surah,
-                    onPlay: () => _playFrom(index),
-                  ),
-                  onOpenDetail: () => context.push(
-                    AppRoutes.ayah(item.ayah.surahNumber, item.ayah.ayahNumber),
-                  ),
-                ),
-                const Divider(indent: 16, endIndent: 16),
-              ],
-            ),
-          };
-        },
+        padding: const EdgeInsets.only(bottom: 24).withSafeBottom(context),
+        itemBuilder: (context, index) => ReadableWidth(
+          child: index == items.length
+              ? widget.footer ?? const SizedBox(height: 24)
+              : _item(context, index),
+        ),
       ),
     );
   }
+
+  Widget _item(BuildContext context, int index) {
+    final l10n = AppLocalizations.of(context);
+    final items = widget.content.items;
+    return switch (items[index]) {
+      SurahHeaderItem(:final surah) => SurahHeader(
+        surah: surah,
+        arabicFontSize: _view.arabicFontSize,
+      ),
+      ContinuingSurahItem(:final surah, :final fromAyah) => ContinuingSurahCard(
+        surah: surah,
+        fromAyah: fromAyah,
+      ),
+      final AyahItem item => Column(
+        children: [
+          if (_markersFor(l10n, item) case final markers?)
+            MarkerDivider(markers)
+          else if (index > 0 && items[index - 1] is AyahItem)
+            const Divider(indent: 16, endIndent: 16),
+          AyahTile(
+            key: AyahTile.keyFor(item.ayah.verseKey),
+            ayah: item.ayah,
+            surah: item.surah,
+            arabicFontSize: _view.arabicFontSize,
+            translationFontSize: _view.translationFontSize,
+            editionNames: _view.editionNames,
+            highlighted: _highlighted == item.ayah.verseKey,
+            bookmarked: _view.bookmarked.contains(item.ayah.verseKey),
+            recitation: _view.recitingKey != item.ayah.verseKey
+                ? AyahRecitation.idle
+                : _view.recitingNow
+                ? AyahRecitation.playing
+                : AyahRecitation.paused,
+            onPlay: _view.recitingKey == item.ayah.verseKey
+                ? ref.read(recitationControllerProvider.notifier).togglePlay
+                : () => _playFrom(index),
+            onActions: () => showVerseActions(
+              context,
+              ayah: item.ayah,
+              surah: item.surah,
+              onPlay: () => _playFrom(index),
+            ),
+            onOpenDetail: () => context.push(
+              AppRoutes.ayah(item.ayah.surahNumber, item.ayah.ayahNumber),
+            ),
+          ),
+        ],
+      ),
+    };
+  }
+
+  /// "Juz 2 · Hizb 3 · Page 22" where any of them changes, when markers are
+  /// on; null otherwise.
+  String? _markersFor(AppLocalizations l10n, AyahItem item) {
+    if (!_view.showMarkers) return null;
+    final markers = [
+      if (item.showJuz) l10n.juzNumber(item.ayah.juz),
+      if (item.showHizb) l10n.hizbNumber(item.ayah.hizb),
+      if (item.showPage) l10n.pageNumber(item.ayah.page),
+    ];
+    return markers.isEmpty ? null : markers.join(' · ');
+  }
 }
+
+/// What every verse tile on screen reads, gathered once per build.
+typedef _ViewSettings = ({
+  double arabicFontSize,
+  double translationFontSize,
+  bool showMarkers,
+  Set<String> bookmarked,
+  Map<String, String> editionNames,
+  String? recitingKey,
+  bool recitingNow,
+});

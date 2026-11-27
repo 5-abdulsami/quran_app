@@ -110,7 +110,9 @@ class _JuzTile extends StatelessWidget {
               label: l10n.progressRead((value * 100).round()),
               child: LinearProgressIndicator(
                 value: value,
-                minHeight: 3,
+                minHeight: 4,
+                color: theme.colorScheme.primary,
+                backgroundColor: theme.colorScheme.outline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

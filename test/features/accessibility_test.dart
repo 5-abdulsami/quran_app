@@ -41,7 +41,19 @@ void main() {
   testWidgets('large text (200%) lays out without overflow', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    for (final location in ['/', '/surahs', '/juz', '/surah/1', '/settings']) {
+    for (final location in [
+      '/',
+      '/surahs',
+      '/juz',
+      '/surah/1',
+      '/juz/30',
+      '/mushaf',
+      '/bookmarks',
+      '/search',
+      '/settings',
+      '/settings/recitation',
+      '/ayah/2/255',
+    ]) {
       final app = await TestApp.pump(tester, location: location);
       // A RenderFlex overflow would have been reported as an exception.
       expect(tester.takeException(), isNull, reason: location);

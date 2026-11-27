@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
+import 'ui/system_ui.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/quran_typography.dart';
+import 'ui/theme/translation_typography.dart';
 
 /// The root widget: theme, locale and router, all driven by settings.
 class QuranApp extends ConsumerStatefulWidget {
@@ -34,9 +36,9 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   @override
   Widget build(BuildContext context) {
     // Only what the root uses: other settings must not rebuild the app.
-    final (themeMode, language, quranFont) = ref.watch(
+    final (themeMode, language, quranFont, urduFont) = ref.watch(
       settingsControllerProvider.select(
-        (s) => (s.themeMode, s.languageCode, s.quranFont),
+        (s) => (s.themeMode, s.languageCode, s.quranFont, s.urduFont),
       ),
     );
 
@@ -55,10 +57,16 @@ class _QuranAppState extends ConsumerState<QuranApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
-      // Every QuranText below reads the chosen Quran font from this scope.
-      builder: (context, child) => QuranFontScope(
-        font: QuranFonts.of(quranFont),
-        child: child ?? const SizedBox.shrink(),
+      // Every QuranText and translation below reads the chosen fonts from
+      // these scopes; the system bars follow the theme.
+      builder: (context, child) => SystemBarsRegion(
+        child: QuranFontScope(
+          font: QuranFonts.of(quranFont),
+          child: TranslationFontScope(
+            urduFont: urduFont,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

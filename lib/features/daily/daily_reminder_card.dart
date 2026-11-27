@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/hadith/hadith_citation.dart';
-import '../../core/quran/attribution.dart';
 import '../../core/quran/citation.dart';
 import '../../core/quran/references.dart';
 import '../../core/text/direction.dart';
@@ -18,7 +17,10 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/attribution_text.dart';
+import '../../ui/widgets/expandable_section.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/translation_credit.dart';
+import '../../ui/widgets/translation_text.dart';
 import '../settings/settings_controller.dart';
 import 'daily_providers.dart';
 
@@ -129,22 +131,13 @@ class _AyahCard extends ConsumerWidget {
         for (final MapEntry(key: editionId, value: parts)
             in translations.entries) ...[
           const SizedBox(height: 12),
-          _TranslationText(
+          _DailyTranslation(
             text: parts.map((t) => t.text).join(' '),
             language: parts.first.language,
             isRtl: parts.first.isRtl,
           ),
-          if (editions[editionId] case final edition?) ...[
-            const SizedBox(height: 4),
-            AttributionText(
-              creditLine(
-                translatorName: edition.translator,
-                sourceName: edition.name,
-                attribution: edition.attribution,
-                translatedBy: l10n.translatedBy,
-              ),
-            ),
-          ],
+          if (editions[editionId] case final edition?)
+            TranslationCredit(edition),
         ],
       ],
       reference: Text(
@@ -227,7 +220,7 @@ class _HadithCard extends ConsumerWidget {
             ),
           ),
         ),
-        _TranslationText(
+        _DailyTranslation(
           text: translation.text,
           language: translation.language,
           isRtl: textDirectionFor(translation.language) == 'rtl',
@@ -286,14 +279,15 @@ class _HadithCard extends ConsumerWidget {
 }
 
 /// A hadith's Arabic matn. Not Quranic text, so it never uses the Quran font
-/// or the end-of-ayah ornament: it is set in Amiri, a classic naskh.
+/// or the end-of-ayah ornament: it is set in Scheherazade New, a classic
+/// naskh that is already bundled for the Uthmani text.
 class _HadithArabic extends StatelessWidget {
   const _HadithArabic(this.text, {required this.fontSize});
 
-  static const _family = 'Amiri';
+  static const _family = 'ScheherazadeNew';
 
-  /// Amiri reads larger than the Quran fonts at the same size.
-  static const _scale = 0.8;
+  /// Prose reads comfortably a little smaller than the Quran text above it.
+  static const _scale = 0.85;
 
   final String text;
   final double fontSize;
@@ -394,11 +388,15 @@ class _DailyCardFrame extends ConsumerWidget {
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
-              // The Arabic and translation can be selected and copied.
-              child: SelectionArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: body,
+              // The Arabic and translation can be selected and copied. A long
+              // entry opens on demand, so the card never buries the rest of
+              // the home screen.
+              child: ExpandableSection(
+                child: SelectionArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: body,
+                  ),
                 ),
               ),
             ),
@@ -446,9 +444,9 @@ class _SourcePaper extends StatelessWidget {
   }
 }
 
-/// A translation at the reader's chosen size, in its own direction.
-class _TranslationText extends ConsumerWidget {
-  const _TranslationText({
+/// A translation at the reader's chosen size, in its own script.
+class _DailyTranslation extends ConsumerWidget {
+  const _DailyTranslation({
     required this.text,
     required this.language,
     required this.isRtl,
@@ -459,31 +457,17 @@ class _TranslationText extends ConsumerWidget {
   final bool isRtl;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final fontSize = ref.watch(
-      settingsControllerProvider.select((s) => s.translationFontSize),
-    );
-    return Directionality(
-      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-      child: SizedBox(
-        width: double.infinity,
-        child: Text(
-          text,
-          locale: Locale(language),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontSize: isRtl
-                ? fontSize * TranslationTypography.rtlScale
-                : fontSize,
-            height: isRtl
-                ? TranslationTypography.rtlLineHeight
-                : TranslationTypography.lineHeight,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.92),
-          ),
-        ),
+  Widget build(BuildContext context, WidgetRef ref) => SizedBox(
+    width: double.infinity,
+    child: TranslationText(
+      text,
+      language: language,
+      isRtl: isRtl,
+      fontSize: ref.watch(
+        settingsControllerProvider.select((s) => s.translationFontSize),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _GradeBadge extends StatelessWidget {

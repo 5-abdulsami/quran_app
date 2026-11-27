@@ -11,13 +11,11 @@ enum AppThemeMode { system, light, dark, sepia }
 ///
 /// A saved name that is no longer listed (a font since removed) loads as the
 /// default.
-enum QuranFont {
-  kfgqpcNastaleeq,
-  indoPakNastaleeq,
-  scheherazadeNew,
-  notoNaskhArabic,
-  lateef,
-}
+enum QuranFont { kfgqpcNastaleeq, indoPakNastaleeq, scheherazadeNew }
+
+/// How Urdu translations are drawn: Nastaliq, the script Urdu readers learn
+/// and print in, or the device's Naskh font.
+enum UrduFont { nastaliq, naskh }
 
 /// The UI languages the app ships. `null` in [AppSettings.languageCode] means
 /// "follow the device".
@@ -31,6 +29,7 @@ class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.system,
     this.quranFont = QuranFont.kfgqpcNastaleeq,
+    this.urduFont = UrduFont.nastaliq,
     this.languageCode,
     this.arabicFontSize = 30,
     this.translationFontSize = 18,
@@ -45,7 +44,15 @@ class AppSettings {
     this.dailyContentMode = DailyContentMode.both,
     this.showHadithArabic = false,
     this.hijriAdjustment = 0,
+    this.playbackSpeed = 1,
+    this.downloadOnWifiOnly = false,
   });
+
+  /// The defaults, for "Reset to default".
+  static const defaults = AppSettings();
+
+  /// Recitation speeds offered in the player.
+  static const List<double> playbackSpeeds = [0.75, 1, 1.25, 1.5];
 
   /// How far the Hijri date may be moved to match local moon sighting.
   static const int maxHijriAdjustment = 2;
@@ -57,8 +64,11 @@ class AppSettings {
 
   final AppThemeMode themeMode;
 
-  /// Font for Quranic text (Scheherazade New by default).
+  /// Font for Quranic text (KFGQPC Nastaleeq by default).
   final QuranFont quranFont;
+
+  /// Font for Urdu translations and hadith.
+  final UrduFont urduFont;
 
   /// One of [AppLanguages.supported], or null to follow the device.
   final String? languageCode;
@@ -97,6 +107,12 @@ class AppSettings {
   /// +[maxHijriAdjustment], so it matches the local moon sighting.
   final int hijriAdjustment;
 
+  /// Recitation speed, one of [playbackSpeeds].
+  final double playbackSpeed;
+
+  /// Recitation downloads wait for Wi-Fi (or Ethernet) when true.
+  final bool downloadOnWifiOnly;
+
   Reciter get reciter => Reciters.arabicById(reciterId);
   Reciter get urduReciter => Reciters.urduById(urduReciterId);
 
@@ -113,6 +129,7 @@ class AppSettings {
   AppSettings copyWith({
     AppThemeMode? themeMode,
     QuranFont? quranFont,
+    UrduFont? urduFont,
     String? Function()? languageCode,
     double? arabicFontSize,
     double? translationFontSize,
@@ -127,9 +144,12 @@ class AppSettings {
     DailyContentMode? dailyContentMode,
     bool? showHadithArabic,
     int? hijriAdjustment,
+    double? playbackSpeed,
+    bool? downloadOnWifiOnly,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     quranFont: quranFont ?? this.quranFont,
+    urduFont: urduFont ?? this.urduFont,
     languageCode: languageCode != null ? languageCode() : this.languageCode,
     arabicFontSize: arabicFontSize ?? this.arabicFontSize,
     translationFontSize: translationFontSize ?? this.translationFontSize,
@@ -144,5 +164,7 @@ class AppSettings {
     dailyContentMode: dailyContentMode ?? this.dailyContentMode,
     showHadithArabic: showHadithArabic ?? this.showHadithArabic,
     hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
+    playbackSpeed: playbackSpeed ?? this.playbackSpeed,
+    downloadOnWifiOnly: downloadOnWifiOnly ?? this.downloadOnWifiOnly,
   );
 }

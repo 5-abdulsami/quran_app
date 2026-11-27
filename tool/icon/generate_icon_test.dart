@@ -61,13 +61,32 @@ void main() {
     ),
   );
 
-  // Splash logo, also used for Android 12's splash icon.
+  // Android 12+'s splash icon (and iOS's launch image): the system draws it
+  // at 288 dp whatever its pixel size.
   testWidgets(
     'splash logo',
     (tester) => _render(
       tester,
       'splash.png',
-      const MihrabMarkPainter(color: _gold, scale: 0.55),
+      const MihrabMarkPainter(
+        color: _gold,
+        scale: MihrabMarkPainter.splashScale,
+      ),
+    ),
+  );
+
+  // The launch screen before Android 12 shows its image at its own size, as
+  // xxxhdpi (4 px per dp): 1152 px is the same 288 dp as Android 12's icon.
+  testWidgets(
+    'splash logo, Android 11 and older',
+    (tester) => _render(
+      tester,
+      'splash_legacy.png',
+      const MihrabMarkPainter(
+        color: _gold,
+        scale: MihrabMarkPainter.splashScale,
+      ),
+      size: MihrabMarkPainter.splashExtent * 4,
     ),
   );
 }

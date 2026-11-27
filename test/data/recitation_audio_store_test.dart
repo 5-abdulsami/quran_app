@@ -67,6 +67,7 @@ void main() {
         name: '',
         folder: 'Alafasy_128kbps',
         language: 'ar',
+        bytesPerChar: 1,
       ),
       surah: _ikhlas,
       ayah: 1,

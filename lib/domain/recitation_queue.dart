@@ -3,6 +3,8 @@
 
 import 'package:meta/meta.dart';
 
+import '../core/quran/references.dart';
+import 'models/juz.dart';
 import 'models/reciter.dart';
 import 'models/surah.dart';
 
@@ -47,12 +49,17 @@ class RecitationTrack {
 /// (where it is verse 1 itself) and At-Tawbah (which has none), matching the
 /// reader's header rule. In [RecitationMode.arabicThenUrdu] each verse, and
 /// each basmalah, is followed by its Urdu translation.
+///
+/// [verseRepeat] plays each verse (with its translation) that many times in a
+/// row, for memorisation; the basmalah is never repeated.
 List<RecitationTrack> buildRecitationQueue(
   List<(Surah, int)> verses, {
   required RecitationMode mode,
   required Reciter arabic,
   required Reciter urdu,
+  int verseRepeat = 1,
 }) {
+  assert(verseRepeat >= 1, 'verseRepeat must be at least 1');
   final readers = [
     if (mode.includesArabic) arabic,
     if (mode.includesUrdu) urdu,
@@ -67,8 +74,9 @@ List<RecitationTrack> buildRecitationQueue(
             ayah: ayah,
             isBasmalah: true,
           ),
-      for (final reciter in readers)
-        RecitationTrack(reciter: reciter, surah: surah, ayah: ayah),
+      for (var i = 0; i < verseRepeat; i++)
+        for (final reciter in readers)
+          RecitationTrack(reciter: reciter, surah: surah, ayah: ayah),
     ],
   ];
 }
@@ -86,3 +94,25 @@ List<String> surahFileNames(Surah surah) => [
   for (var ayah = 1; ayah <= surah.ayahCount; ayah++)
     verseFileName(surah.number, ayah),
 ];
+
+/// Every file needed to play [juz] in full offline, with any reciter: its
+/// verses, plus the basmalah when a surah (other than 1 and 9) starts in it.
+///
+/// [surahs] are all 114, in mushaf order.
+List<String> juzFileNames(Juz juz, List<Surah> surahs) {
+  final first = parseVerseKey(juz.firstVerseKey)!;
+  final last = parseVerseKey(juz.lastVerseKey)!;
+  final names = <String>[];
+  for (var number = first.surah; number <= last.surah; number++) {
+    final surah = surahs[number - 1];
+    final from = number == first.surah ? first.ayah : 1;
+    final to = number == last.surah ? last.ayah : surah.ayahCount;
+    if (from == 1 && surah.rendersHeaderBismillah) {
+      if (!names.contains(basmalahFileName)) names.add(basmalahFileName);
+    }
+    for (var ayah = from; ayah <= to; ayah++) {
+      names.add(verseFileName(number, ayah));
+    }
+  }
+  return names;
+}

@@ -15,6 +15,7 @@ class SettingsRepository {
 
   static const _theme = 'settings.theme';
   static const _quranFont = 'settings.quranFont';
+  static const _urduFont = 'settings.urduFont';
   static const _language = 'settings.language';
   static const _arabicSize = 'settings.arabicFontSize';
   static const _translationSize = 'settings.translationFontSize';
@@ -29,12 +30,14 @@ class SettingsRepository {
   static const _dailyContentMode = 'settings.daily.content';
   static const _showHadithArabic = 'settings.daily.hadithArabic';
   static const _hijriAdjustment = 'settings.hijriAdjustment';
+  static const _playbackSpeed = 'settings.recitation.speed';
+  static const _wifiOnly = 'settings.recitation.wifiOnly';
   static const _recentSearches = 'search.recent';
 
   static const int maxRecentSearches = 10;
 
   AppSettings load() {
-    const defaults = AppSettings();
+    const defaults = AppSettings.defaults;
     final language = _prefs.getString(_language);
     return AppSettings(
       themeMode: AppThemeMode.values.firstWhere(
@@ -44,6 +47,10 @@ class SettingsRepository {
       quranFont: QuranFont.values.firstWhere(
         (f) => f.name == _prefs.getString(_quranFont),
         orElse: () => defaults.quranFont,
+      ),
+      urduFont: UrduFont.values.firstWhere(
+        (f) => f.name == _prefs.getString(_urduFont),
+        orElse: () => defaults.urduFont,
       ),
       languageCode: AppLanguages.supported.contains(language) ? language : null,
       arabicFontSize: (_prefs.getDouble(_arabicSize) ?? defaults.arabicFontSize)
@@ -83,6 +90,12 @@ class SettingsRepository {
             -AppSettings.maxHijriAdjustment,
             AppSettings.maxHijriAdjustment,
           ),
+      playbackSpeed:
+          AppSettings.playbackSpeeds.contains(_prefs.getDouble(_playbackSpeed))
+          ? _prefs.getDouble(_playbackSpeed)!
+          : defaults.playbackSpeed,
+      downloadOnWifiOnly:
+          _prefs.getBool(_wifiOnly) ?? defaults.downloadOnWifiOnly,
     );
   }
 
@@ -98,6 +111,9 @@ class SettingsRepository {
     }
     if (changed((s) => s.quranFont)) {
       await _prefs.setString(_quranFont, settings.quranFont.name);
+    }
+    if (changed((s) => s.urduFont)) {
+      await _prefs.setString(_urduFont, settings.urduFont.name);
     }
     if (changed((s) => s.languageCode)) {
       final language = settings.languageCode;
@@ -146,6 +162,12 @@ class SettingsRepository {
     }
     if (changed((s) => s.hijriAdjustment)) {
       await _prefs.setInt(_hijriAdjustment, settings.hijriAdjustment);
+    }
+    if (changed((s) => s.playbackSpeed)) {
+      await _prefs.setDouble(_playbackSpeed, settings.playbackSpeed);
+    }
+    if (changed((s) => s.downloadOnWifiOnly)) {
+      await _prefs.setBool(_wifiOnly, settings.downloadOnWifiOnly);
     }
   }
 

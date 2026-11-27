@@ -67,7 +67,7 @@ void main() {
     // The default font shows the QPC Nastaleeq text.
     tapVerse(tester, '1:2', QuranScript.qpcNastaleeq.verseText(fatiha2));
     await app.settle(tester);
-    expect(find.text('Al-Faatiha · 1:2'), findsOneWidget);
+    expect(find.textContaining('Al-Faatiha · 1:2'), findsOneWidget);
     expect(find.text(fatiha2.translations.single.text), findsOneWidget);
     expect(find.text('Play from this verse'), findsOneWidget);
     await app.dispose(tester);
@@ -147,7 +147,7 @@ void main() {
     await app.settle(tester);
     GoRouter.of(tester.element(find.byType(MushafScreen))).go('/');
     await app.settle(tester);
-    expect(find.text('Al-Kahf · 18:50'), findsOneWidget);
+    expect(find.textContaining('Al-Kahf · 18:50'), findsOneWidget);
     await app.dispose(tester);
   });
 

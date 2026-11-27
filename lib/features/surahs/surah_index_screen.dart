@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/models/surah.dart';
 import '../../domain/surah_filter.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
@@ -9,6 +10,7 @@ import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/widgets/async_value_view.dart';
+import '../audio/audio_downloads.dart';
 import 'surah_list_tile.dart';
 
 /// All 114 surahs, filterable by name or number and by revelation place.
@@ -20,6 +22,13 @@ class SurahIndexScreen extends ConsumerStatefulWidget {
 }
 
 class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
+  /// From this width the list shows two columns.
+  static const double _twoColumnWidth = 720;
+
+  /// A row's height, grown with the system text size.
+  static double _rowExtent(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(96);
+
   final _query = TextEditingController();
   RevelationFilter _revelation = RevelationFilter.all;
 
@@ -33,6 +42,7 @@ class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final surahs = ref.watch(surahsProvider);
+    final saved = ref.watch(downloadedSurahsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -91,15 +101,33 @@ class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
                   query: _query.text,
                   revelation: _revelation,
                 );
-                return ListView.builder(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) => SurahListTile(
-                    surah: visible[index],
-                    onTap: () =>
-                        context.push(AppRoutes.surah(visible[index].number)),
-                  ),
+                Widget tile(Surah surah) => SurahListTile(
+                  surah: surah,
+                  audioSaved: saved.contains(surah.number),
+                  onTap: () => context.push(AppRoutes.surah(surah.number)),
+                );
+                // Two columns where there is room (tablets, landscape).
+                return LayoutBuilder(
+                  builder: (context, constraints) =>
+                      constraints.maxWidth >= _twoColumnWidth
+                      ? GridView.builder(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisExtent: _rowExtent(context),
+                              ),
+                          itemCount: visible.length,
+                          itemBuilder: (context, index) => tile(visible[index]),
+                        )
+                      : ListView.builder(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          itemCount: visible.length,
+                          itemBuilder: (context, index) => tile(visible[index]),
+                        ),
                 );
               },
             ),
