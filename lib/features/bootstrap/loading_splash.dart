@@ -8,9 +8,9 @@ import '../../ui/widgets/mihrab_mark.dart';
 ///
 /// A pixel-for-pixel continuation of the native launch screen: the same brand
 /// green in every theme, and the same gold mark at the same size, dead centre
-/// (see [MihrabMarkPainter.splashExtent]). On a normal launch nothing else
-/// appears, so the hand-over from the system splash is invisible and the app
-/// simply fades in.
+/// (see [MihrabMarkPainter.splashExtent]). A normal launch never shows it:
+/// the system launch screen stays up until the app is ready (AppBootstrap).
+/// It takes over, without a visible change, only when start-up is slow.
 ///
 /// Only while the Quran is being installed (the first launch, or an update
 /// that ships new text) does a slim gold progress line fade in below the mark,

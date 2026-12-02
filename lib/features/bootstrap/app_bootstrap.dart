@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -21,13 +22,26 @@ import 'loading_splash.dart';
 
 /// Opens the databases, then hands over to [QuranApp].
 ///
-/// While opening it shows the animated splash; if opening fails it shows a recovery
-/// screen instead of crashing, with the option to restore the bundled Quran
-/// database (bookmarks live in a separate file and are never affected).
+/// On a normal launch the system's launch screen is the only splash: [main]
+/// holds Flutter's first frame, so it stays up until the app itself is ready
+/// and then gives way straight to Home. Only when something takes longer
+/// does the in-app [LoadingSplash] (drawn to match it) take over: while the
+/// Quran is installed (first launch, or an update with new text, with a
+/// progress line), or past [_slowStart]. If opening fails, a recovery screen
+/// is shown instead of crashing, with the option to restore the bundled
+/// Quran database (bookmarks live in a separate file and are never affected).
 class AppBootstrap extends StatefulWidget {
-  const AppBootstrap({required this.prefs, super.key});
+  const AppBootstrap({
+    required this.prefs,
+    this.firstFrameDeferred = false,
+    super.key,
+  });
 
   final SharedPreferences prefs;
+
+  /// [main] called WidgetsBinding.deferFirstFrame, keeping the launch screen
+  /// up; this widget allows the frame once there is something to show.
+  final bool firstFrameDeferred;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -46,24 +60,47 @@ class _AppBootstrapState extends State<AppBootstrap> {
   /// language, which cannot change before the app opens.
   late final _startupSettings = SettingsRepository(widget.prefs).load();
 
-  /// The splash stays mounted until its fade-out has finished.
-  bool _splashMounted = true;
+  /// The in-app splash is up (or fading out). Not on a normal launch.
+  bool _splashMounted = false;
 
-  /// Just long enough for the splash to read as a deliberate transition
-  /// rather than a flicker; a fast start is never held back further.
-  static const _minimumSplash = Duration(milliseconds: 350);
+  /// Still holding the system launch screen.
+  late bool _holdingLaunchScreen = widget.firstFrameDeferred;
+
+  /// Shows the in-app splash if the app is still not ready by then, so a
+  /// slow start is never just a frozen launch screen.
+  Timer? _slowStartTimer;
+
+  static const _slowStart = Duration(seconds: 2);
   static const _fadeOut = Duration(milliseconds: 300);
 
   @override
   void initState() {
     super.initState();
+    _slowStartTimer = Timer(_slowStart, () {
+      if (mounted && _databases == null) _showSplash();
+    });
     _open();
   }
 
   @override
   void dispose() {
+    _slowStartTimer?.cancel();
+    _releaseLaunchScreen();
     _databases?.close();
     super.dispose();
+  }
+
+  /// Lets Flutter draw, which takes down the system launch screen.
+  void _releaseLaunchScreen() {
+    if (!_holdingLaunchScreen) return;
+    _holdingLaunchScreen = false;
+    WidgetsBinding.instance.allowFirstFrame();
+  }
+
+  /// Replaces the launch screen with the in-app splash, which looks the same.
+  void _showSplash() {
+    setState(() => _splashMounted = true);
+    _releaseLaunchScreen();
   }
 
   Future<void> _open({bool forceContentReset = false}) async {
@@ -71,7 +108,6 @@ class _AppBootstrapState extends State<AppBootstrap> {
       _error = null;
       _installing = false;
     });
-    final minimum = Future<void>.delayed(_minimumSplash);
     try {
       final support = await getApplicationSupportDirectory();
       final dataDir = p.join(support.path, 'quran');
@@ -89,7 +125,9 @@ class _AppBootstrapState extends State<AppBootstrap> {
           ).open(
             forceContentReset: forceContentReset,
             onInstalling: () {
-              if (mounted) setState(() => _installing = true);
+              if (!mounted) return;
+              setState(() => _installing = true);
+              _showSplash();
             },
           );
 
@@ -100,12 +138,13 @@ class _AppBootstrapState extends State<AppBootstrap> {
           storeDirectory: _translationStore,
         );
       }
-      await minimum;
       if (!mounted) {
         await databases.close();
         return;
       }
+      _slowStartTimer?.cancel();
       setState(() => _databases = databases);
+      _releaseLaunchScreen();
     } on Object catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
@@ -114,7 +153,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
           library: 'bootstrap',
         ),
       );
-      if (mounted) setState(() => _error = error);
+      if (!mounted) return;
+      _slowStartTimer?.cancel();
+      setState(() => _error = error);
+      _showSplash();
     }
   }
 
@@ -123,8 +165,9 @@ class _AppBootstrapState extends State<AppBootstrap> {
     final databases = _databases;
     final ready = databases != null;
 
-    // The app is built underneath as soon as it can be, and the splash fades
-    // out on top of it: no blank frame, no abrupt cut.
+    // The app is built underneath as soon as it can be, and the in-app
+    // splash, if it was needed, fades out on top of it: no blank frame, no
+    // abrupt cut.
     return Stack(
       textDirection: TextDirection.ltr,
       children: [

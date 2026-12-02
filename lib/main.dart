@@ -12,7 +12,9 @@ import 'ui/system_ui.dart';
 import 'ui/theme/quran_typography.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // The system launch screen stays up until the app is ready to show
+  // (AppBootstrap allows the first frame): one splash, then the app.
+  WidgetsFlutterBinding.ensureInitialized().deferFirstFrame();
   AppErrorHandling.install();
   registerLicenses();
   unawaited(SystemBars.enableEdgeToEdge());
@@ -22,7 +24,7 @@ Future<void> main() async {
     _initBackgroundAudio(),
     SharedPreferences.getInstance(),
   ).wait;
-  runApp(AppBootstrap(prefs: prefs));
+  runApp(AppBootstrap(prefs: prefs, firstFrameDeferred: true));
 }
 
 /// Lets recitation keep playing in the background, with media controls in
