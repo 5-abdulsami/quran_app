@@ -16,7 +16,7 @@
 //      which sunnah.com's Muslim numbers are based on); and
 //   2. its Arabic matn has exactly the same words as ours, once diacritics,
 //      letter variants and punctuation are folded away (see
-//      [matnSimilarity]).
+//      [matnSimilarity]). Punctuation never counts.
 // Without (2), a translation of another narration of the same hadith could be
 // shown under Arabic and English that say something slightly different.
 //
@@ -27,7 +27,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:quran_app/core/text/normalize.dart';
+import 'src/matn.dart';
 
 const _api = 'https://hadeethenc.com/api/v1';
 const _cacheDir = 'tool/cache/hadeethenc';
@@ -143,38 +143,15 @@ bool citesHadith(String reference, String ref) {
   return false;
 }
 
-/// How alike two Arabic texts are, 0–1: the longest common run of words
-/// relative to their combined length, after diacritics, letter variants and
-/// punctuation are folded away. HadeethEnc quotes the Prophet's words in
-/// «guillemets», after the narrator; only the quoted words are compared when
-/// present.
-double matnSimilarity(String ours, String theirs) {
-  final a = _words(ours);
-  final b = _words(_quotedMatn(theirs));
-  if (a.isEmpty || b.isEmpty) return 0;
-  return 2 * _lcs(a, b) / (a.length + b.length);
-}
+/// How alike our matn is to a HadeethEnc text, 0–1 (see [wordSimilarity]).
+/// HadeethEnc quotes the Prophet's words in «guillemets», after the
+/// narrator; only the quoted words are compared when present.
+double matnSimilarity(String ours, String theirs) =>
+    wordSimilarity(ours, _quotedMatn(theirs));
 
 String _quotedMatn(String text) {
   final quoted = RegExp('«([^»]*)»').allMatches(text).map((m) => m.group(1));
   return quoted.isEmpty ? text : quoted.join(' ');
-}
-
-List<String> _words(String text) =>
-    normalizeForSearch(text).split(' ').where((w) => w.isNotEmpty).toList();
-
-int _lcs(List<String> a, List<String> b) {
-  var previous = List.filled(b.length + 1, 0);
-  for (final word in a) {
-    final row = List.filled(b.length + 1, 0);
-    for (var j = 0; j < b.length; j++) {
-      row[j + 1] = word == b[j]
-          ? previous[j] + 1
-          : (row[j] > previous[j + 1] ? row[j] : previous[j + 1]);
-    }
-    previous = row;
-  }
-  return previous.last;
 }
 
 /// A short, stable file name for a request path (64-bit FNV-1a, hex).

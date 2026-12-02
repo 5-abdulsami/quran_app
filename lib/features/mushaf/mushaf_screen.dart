@@ -8,6 +8,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../core/quran/references.dart';
 import '../../data/reading_position_repository.dart';
+import '../../domain/models/ayah.dart';
 import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
@@ -20,13 +21,16 @@ import '../reader/reader_controls.dart';
 import 'mushaf_ayah_sheet.dart';
 import 'mushaf_page_view.dart';
 import 'mushaf_providers.dart';
+import 'mushaf_verse_locator.dart';
 
 /// The mushaf, page after page in one vertical scroll: Arabic only, as
 /// printed, for reading without translations in the way. A tap on a verse
 /// shows its translation; the text is selectable throughout.
 ///
 /// Like the readers, it opens at the top unless sent to a verse (Continue
-/// reading), and saves the place only once the reader actually reads.
+/// reading), which it then brings to the top of the screen, and saves the
+/// place only once the reader actually reads: the verse at the top of the
+/// screen, not just its page.
 class MushafScreen extends ConsumerStatefulWidget {
   const MushafScreen({this.initialPage = 1, this.initialVerseKey, super.key});
 
@@ -44,6 +48,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     with KeepAwakeWhileReading {
   final _scroll = ItemScrollController();
   final _positions = ItemPositionsListener.create();
+  final _locator = MushafVerseLocator();
+  final _listKey = GlobalKey();
 
   /// Captured once, so the final save can run while the screen is closing,
   /// when `ref` can no longer be used.
@@ -57,6 +63,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
 
   /// The page at the top of the screen.
   late int _page = widget.initialPage;
+
+  /// The verse at the top of the screen, once known: what is saved.
+  Ayah? _top;
+
+  /// The reader has scrolled by hand, so arrival no longer moves the page.
+  var _userScrolled = false;
 
   /// See ReaderView: no saving until the reader scrolls, recites or jumps.
   late bool _tracking = widget.initialVerseKey != null;
@@ -77,6 +89,11 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     if (_marked != null) {
       _unmark = Timer(_markDuration, () => setState(() => _marked = null));
     }
+    if (widget.initialVerseKey case final verseKey?) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _bringToTop(verseKey).ignore(),
+      );
+    }
   }
 
   @override
@@ -86,9 +103,51 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     // Leaving within the save delay must not lose the reader's place.
     if (_debounce?.isActive ?? false) {
       _debounce!.cancel();
-      _save(_page);
+      _save();
     }
     super.dispose();
+  }
+
+  /// The top of the list on screen, and its height.
+  (double, double)? get _viewport {
+    final box = _listKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return (box.localToGlobal(Offset.zero).dy, box.size.height);
+  }
+
+  /// A little room above the verse brought to the top, so its line is not
+  /// flush with the app bar.
+  static const _topMargin = 12.0;
+
+  /// Scrolls so [verseKey] starts at the top of the screen, once its page
+  /// has loaded and been laid out.
+  Future<void> _bringToTop(String verseKey) async {
+    await ref.read(mushafPageProvider(widget.initialPage).future);
+    // One frame to build the page, one to lay it out.
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _userScrolled || !_scroll.isAttached) return;
+    final viewport = _viewport;
+    final verseTop = _locator.topOf(verseKey);
+    final index = widget.initialPage - 1;
+    final item = _positions.itemPositions.value
+        .where((p) => p.index == index)
+        .firstOrNull;
+    if (viewport == null || verseTop == null || item == null) return;
+    final (top, height) = viewport;
+    final shift = verseTop - top - _topMargin;
+    if (shift.abs() < 1) return;
+    _scroll.jumpTo(
+      index: index,
+      alignment: item.itemLeadingEdge - shift / height,
+    );
+  }
+
+  /// The verse at the top of the screen, if its page is laid out.
+  Ayah? _verseAtTop() {
+    final viewport = _viewport;
+    if (viewport == null) return null;
+    return _locator.verseAt(viewport.$1 + _topMargin);
   }
 
   /// The current page is the one taking up most of the screen: right as
@@ -108,27 +167,32 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     }
     if (best == null) return;
     final page = best.index + 1;
-    if (page == _page) return;
-    setState(() => _page = page);
+    if (page != _page) setState(() => _page = page);
     if (_tracking) _scheduleSave();
   }
 
   void _scheduleSave() {
+    // Found now, while the pages are laid out: the screen may be gone by
+    // the time the save runs.
+    _top = _verseAtTop() ?? _top;
     _debounce?.cancel();
-    final page = _page;
-    _debounce = Timer(_saveDelay, () => _save(page));
+    _debounce = Timer(_saveDelay, _save);
   }
 
-  /// Saves [page] by its first verse, once that page has loaded.
-  void _save(int page) {
-    final first = _container.read(mushafPageProvider(page)).value?.firstAyah;
-    if (first != null) {
-      _saved.save(ReadingMode.page, page, first.verseKey).ignore();
+  /// Saves the verse at the top of the screen, or else the first verse of
+  /// the page on screen, once that page has loaded.
+  void _save() {
+    final verse =
+        _top ?? _container.read(mushafPageProvider(_page)).value?.firstAyah;
+    if (verse != null) {
+      _saved.save(ReadingMode.page, verse.page, verse.verseKey).ignore();
     }
   }
 
   bool _onUserScroll(UserScrollNotification notification) {
-    if (!_tracking && notification.direction != ScrollDirection.idle) {
+    if (notification.direction == ScrollDirection.idle) return false;
+    _userScrolled = true;
+    if (!_tracking) {
       _tracking = true;
       _scheduleSave();
     }
@@ -137,6 +201,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
 
   void _jumpToPage(int page) {
     _tracking = true;
+    _userScrolled = true;
     _scroll.jumpTo(index: page - 1);
   }
 
@@ -238,7 +303,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           IconButton(
             tooltip: l10n.textSize,
             icon: const Icon(Icons.text_fields),
-            onPressed: () => showTextSizeSheet(context),
+            onPressed: () => showTextSizeSheet(context, mushaf: true),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.moreOptions,
@@ -267,6 +332,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         child: NotificationListener<UserScrollNotification>(
           onNotification: _onUserScroll,
           child: ScrollablePositionedList.builder(
+            key: _listKey,
             itemScrollController: _scroll,
             itemPositionsListener: _positions,
             initialScrollIndex: widget.initialPage - 1,
@@ -277,6 +343,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             itemBuilder: (context, index) => ReadableWidth(
               child: MushafPageView(
                 page: index + 1,
+                locator: _locator,
                 markedVerseKey: reciting ?? _marked,
                 onAyahTap: (ayah, surah) =>
                     showMushafAyahSheet(context, ayah: ayah, surah: surah),

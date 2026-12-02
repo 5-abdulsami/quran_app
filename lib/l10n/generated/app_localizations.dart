@@ -232,6 +232,12 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get undo;
 
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
+
   /// No description provided for @reset.
   ///
   /// In en, this message translates to:
@@ -1285,7 +1291,7 @@ abstract class AppLocalizations {
   /// No description provided for @hadithCredit.
   ///
   /// In en, this message translates to:
-  /// **'Hadith text and English translations from sunnah.com; Urdu translations from HadeethEnc.com, used unmodified. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.'**
+  /// **'Hadith text and English translations from sunnah.com. Urdu translations from HadeethEnc.com where it has the same wording, used unmodified; otherwise from the standard Urdu translations of Sahih al-Bukhari by Maulana Muhammad Dawood Raz and of Sahih Muslim by Sultan Mahmood Jalalpuri, beginning at the Companion. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.'**
   String get hadithCredit;
 
   /// No description provided for @backToStart.

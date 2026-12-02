@@ -124,7 +124,8 @@ class AboutScreen extends ConsumerWidget {
               Text(l10n.hadithCredit),
               const SizedBox(height: 4),
               Text(
-                '${l10n.sahihBukhari} · ${l10n.sahihMuslim} · sunnah.com · HadeethEnc.com',
+                '${l10n.sahihBukhari} · ${l10n.sahihMuslim} · sunnah.com · '
+                'HadeethEnc.com · Muhammad Dawood Raz · Sultan Mahmood Jalalpuri',
                 style: muted,
               ),
             ],

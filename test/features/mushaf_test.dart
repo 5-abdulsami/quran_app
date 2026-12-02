@@ -4,12 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quran_app/core/quran/references.dart';
 import 'package:quran_app/data/quran_repository.dart';
+import 'package:quran_app/data/reading_position_repository.dart';
+import 'package:quran_app/domain/models/bookmark.dart';
 import 'package:quran_app/features/mushaf/mushaf_page_view.dart';
 import 'package:quran_app/features/mushaf/mushaf_screen.dart';
 import 'package:quran_app/features/reader/ayah_tile.dart';
 import 'package:quran_app/features/surahs/surah_reader_screen.dart';
 import 'package:quran_app/ui/theme/quran_typography.dart';
 import 'package:quran_app/ui/widgets/not_found_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_databases.dart';
@@ -107,30 +110,86 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('Continue reading resumes the mushaf page', (tester) async {
-    final app = await TestApp.pump(tester, location: '/mushaf?page=50');
-    // Reading (a scroll) is what saves the place.
-    await tester.dragFrom(const Offset(200, 450), const Offset(0, -300));
+  testWidgets('Continue reading returns to the exact verse in the mushaf, '
+      'and Home shows it', (tester) async {
+    final app = await TestApp.pump(tester, location: '/mushaf?page=100');
+    Future<ReadingPosition> saved() async => (await tester.runAsync(
+      () => ReadingPositionRepository(app.user).watchMostRecent().first,
+    ))!;
+    Future<void> goHome() async {
+      GoRouter.of(tester.element(find.byType(MushafScreen))).go('/');
+      await app.settle(tester);
+    }
+
+    // Reading part-way into the page saves the verse at the top, not just
+    // the page's first verse.
+    for (var i = 0; i < 2; i++) {
+      await tester.dragFrom(const Offset(200, 800), const Offset(0, -650));
+      await tester.pump();
+    }
     await tester.pump(const Duration(seconds: 1));
     await app.settle(tester);
-    final page = int.parse(
-      RegExp(r'Page (\d+)')
-          .firstMatch(
-            tester.widgetList<Text>(find.textContaining('Page ')).first.data!,
-          )!
-          .group(1)!,
-    );
+    final first = await saved();
+    expect(first.mode, ReadingMode.page);
+    final page = (await tester.runAsync(
+      () => QuranRepository(app.content).pageAyahs(first.ref),
+    ))!;
+    expect(page.map((a) => a.verseKey), contains(first.verseKey));
+    expect(first.verseKey, isNot(page.first.verseKey));
 
-    GoRouter.of(tester.element(find.byType(MushafScreen))).go('/');
-    await app.settle(tester);
-    expect(find.textContaining('Mushaf · Page $page'), findsOneWidget);
+    await goHome();
+    final surah = page.firstWhere((a) => a.verseKey == first.verseKey);
+    expect(
+      find.textContaining('Mushaf · Page ${first.ref} · '),
+      findsOneWidget,
+    );
+    expect(find.textContaining(first.verseKey), findsOneWidget);
+    expect(surah.page, first.ref);
 
     await tester.tap(find.byKey(const ValueKey('continue-reading')));
     await app.settle(tester);
-    expect(
-      tester.widget<MushafScreen>(find.byType(MushafScreen)).initialPage,
-      page,
+    final screen = tester.widget<MushafScreen>(find.byType(MushafScreen));
+    expect(screen.initialPage, first.ref);
+    expect(screen.initialVerseKey, first.verseKey);
+
+    // Back at that verse: moving away and back again saves the same one.
+    // Slow drags, so neither flings.
+    await tester.timedDragFrom(
+      const Offset(200, 450),
+      const Offset(0, 60),
+      const Duration(seconds: 1),
     );
+    await tester.pump();
+    await tester.timedDragFrom(
+      const Offset(200, 450),
+      const Offset(0, -60),
+      const Duration(seconds: 1),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await app.settle(tester);
+    expect((await saved()).verseKey, first.verseKey);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the mushaf has its own text size, 24 by default', (
+    tester,
+  ) async {
+    final app = await TestApp.pump(tester, location: '/mushaf');
+    final prefs = await SharedPreferences.getInstance();
+    await tester.tap(find.byTooltip('Text size'));
+    await app.settle(tester);
+    expect(find.text('Arabic text size · 24'), findsOneWidget);
+
+    final slider = find.byType(Slider).first;
+    await tester.tapAt(tester.getTopRight(slider) + const Offset(-30, 24));
+    await app.settle(tester);
+    // The mushaf's size changes; the readers' does not.
+    expect(prefs.getDouble('settings.mushafFontSize'), greaterThan(24));
+    expect(prefs.getDouble('settings.arabicFontSize'), isNull);
+
+    await tester.tap(find.text('Reset to default'));
+    await app.settle(tester);
+    expect(prefs.getDouble('settings.mushafFontSize'), 24);
     await app.dispose(tester);
   });
 

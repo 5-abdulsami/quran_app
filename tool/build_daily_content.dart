@@ -8,8 +8,10 @@
 //   - sunnah.com's HadithTable dump (default: ./HadithTable.sql), the source
 //     of every hadith's Arabic text and English translation;
 //   - tool/daily/translations/*.json: further translations, each file one
-//     language from one named source (e.g. hadeethenc_ur.json, written by
-//     tool/fetch_hadeethenc.dart).
+//     language from one named source: Urdu from HadeethEnc.com
+//     (tool/fetch_hadeethenc.dart), else from the standard Urdu translations
+//     of Bukhari and Muslim (tool/fetch_sahihayn_urdu.dart). Every hadith
+//     needs Urdu ([requiredLanguages]).
 //
 // Ayat are stored as references only; their text and translations come from
 // the bundled Quran database at runtime, so the reader's chosen translation
@@ -44,6 +46,10 @@ const maxAyahsPerEntry = 5;
 
 /// Credited under every hadith translation taken from the dump.
 const sunnahSource = 'sunnah.com';
+
+/// Every hadith must have these: the card shows the Urdu
+/// (DailyReminderCard), and English is the fallback.
+const requiredLanguages = {'en', 'ur'};
 
 /// Translator's notes the dump embeds in some English texts.
 final _translatorNote = RegExp(
@@ -228,6 +234,10 @@ class DailyContentBuilder {
     }
     final arabic = arabicMatn(row.arabicText);
     if (arabic == null) problems.add('no matn marked in the Arabic');
+    final languages = {'en', for (final t in extraTranslations) t.language};
+    for (final language in requiredLanguages.difference(languages)) {
+      problems.add('no "$language" translation');
+    }
     if (problems.isNotEmpty) {
       errors.add('$ref: ${problems.join('; ')}');
       return null;

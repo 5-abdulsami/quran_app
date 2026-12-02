@@ -41,6 +41,23 @@ void main() {
       );
     });
 
+    test('punctuation does not count', () {
+      expect(
+        matnSimilarity(
+          'سُبْحَانَ اللَّهِ الْعَظِيمِ',
+          '«حبيبتان إلى الرحمن: سبحان الله العظيم»',
+        ),
+        lessThan(1),
+      );
+      expect(
+        matnSimilarity(
+          'إِلَى الرَّحْمَنِ سُبْحَانَ اللَّهِ',
+          '«إلى الرحمن: سبحان الله»',
+        ),
+        1,
+      );
+    });
+
     test('an added sentence makes it inexact', () {
       expect(
         matnSimilarity(

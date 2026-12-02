@@ -25,6 +25,7 @@
   "loading": "Loading…",
   "delete": "Delete",
   "undo": "Undo",
+  "pressBackAgainToExit": "Press back again to exit",
   "reset": "Reset",
   "tryAgain": "Try again",
   "goHome": "Go to the homepage",
@@ -228,7 +229,7 @@
   "@hijriMonth": {"placeholders": {"month": {"type": "String"}}},
   "hijriDate": "{day} {month} {year} AH",
   "@hijriDate": {"placeholders": {"day": {"type": "String"}, "month": {"type": "String"}, "year": {"type": "String"}}},
-  "hadithCredit": "Hadith text and English translations from sunnah.com; Urdu translations from HadeethEnc.com, used unmodified. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.",
+  "hadithCredit": "Hadith text and English translations from sunnah.com. Urdu translations from HadeethEnc.com where it has the same wording, used unmodified; otherwise from the standard Urdu translations of Sahih al-Bukhari by Maulana Muhammad Dawood Raz and of Sahih Muslim by Sultan Mahmood Jalalpuri, beginning at the Companion. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.",
   "backToStart": "Back to start",
 
   "mushafView": "Mushaf view",

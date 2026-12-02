@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quran_app/data/bookmark_repository.dart';
 import 'package:quran_app/features/bookmarks/bookmark_tile.dart';
 import 'package:quran_app/features/reader/ayah_tile.dart';
+import 'package:quran_app/ui/app_shell.dart';
 
 import '../helpers/test_app.dart';
 
@@ -157,6 +159,84 @@ void continueReadingAndKeyboardTests() {
     await tester.tap(find.byKey(const ValueKey('continue-reading')));
     await app.settle(tester);
     expect(find.text('1. Al-Faatiha'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('quick access is one row that scrolls sideways', (tester) async {
+    final app = await TestApp.pump(tester);
+    final row = find.byKey(const ValueKey('quick-access'));
+    expect(
+      tester.widget<SingleChildScrollView>(row).scrollDirection,
+      Axis.horizontal,
+    );
+    final chips = find.descendant(of: row, matching: find.byType(ActionChip));
+    expect(chips, findsNWidgets(8));
+    // All on one line.
+    final tops = {
+      for (final chip in chips.evaluate())
+        tester.getTopLeft(find.byWidget(chip.widget)).dy,
+    };
+    expect(tops, hasLength(1));
+
+    // The last, off screen at first, is reached by scrolling the row.
+    final mushaf = find.descendant(of: row, matching: find.text('Mushaf'));
+    await tester.dragUntilVisible(mushaf, row, const Offset(-200, 0));
+    await app.settle(tester);
+    await tester.tap(mushaf);
+    await app.settle(tester);
+    expect(find.text('Page 1'), findsWidgets);
+    await app.dispose(tester);
+  });
+
+  testWidgets('on Home, back must be pressed twice to leave the app', (
+    tester,
+  ) async {
+    final app = await TestApp.pump(tester);
+    var exits = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemNavigator.pop') exits++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    // The first press only warns.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Press back again to exit'), findsOneWidget);
+    expect(exits, 0);
+
+    // Too late: the window has passed, so this press warns again.
+    await tester.pump(AppShell.exitWindow + const Duration(milliseconds: 100));
+    await app.settle(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(exits, 0);
+
+    // A second press in time leaves.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(exits, 1);
+    await app.settle(tester);
+    await app.dispose(tester);
+  });
+
+  testWidgets('back on another tab returns to Home without leaving', (
+    tester,
+  ) async {
+    final app = await TestApp.pump(tester, location: '/bookmarks');
+    await tester.binding.handlePopRoute();
+    await app.settle(tester);
+    expect(find.byKey(const ValueKey('continue-reading')), findsOneWidget);
+    expect(find.text('Press back again to exit'), findsNothing);
     await app.dispose(tester);
   });
 

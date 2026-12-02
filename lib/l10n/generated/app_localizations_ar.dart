@@ -75,6 +75,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get undo => 'تراجع';
 
   @override
+  String get pressBackAgainToExit => 'اضغط رجوع مرة أخرى للخروج';
+
+  @override
   String get reset => 'إعادة ضبط';
 
   @override
@@ -690,7 +693,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithCredit =>
-      'نصوص الأحاديث وترجماتها الإنجليزية من sunnah.com، والترجمات الأردية من HadeethEnc.com دون تعديل. لا يُنقل إلا من صحيح البخاري وصحيح مسلم، ويرتبط كل حديث بصفحته على sunnah.com مع سنده كاملًا.';
+      'نصوص الأحاديث وترجماتها الإنجليزية من sunnah.com. والترجمات الأردية من HadeethEnc.com دون تعديل حيث يتطابق اللفظ، وإلا فمن ترجمة صحيح البخاري للشيخ محمد داود راز وترجمة صحيح مسلم لسلطان محمود جلالبوري، بدءًا من ذكر الصحابي. لا يُنقل إلا من صحيح البخاري وصحيح مسلم، ويرتبط كل حديث بصفحته على sunnah.com مع سنده كاملًا.';
 
   @override
   String get backToStart => 'العودة إلى البداية';

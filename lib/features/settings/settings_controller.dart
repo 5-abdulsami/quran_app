@@ -46,12 +46,27 @@ class SettingsController extends Notifier<AppSettings> {
     ),
   );
 
-  /// Restores both text sizes to their defaults.
-  Future<void> resetTextSizes() => _update(
+  Future<void> setMushafFontSize(double size) => _update(
     state.copyWith(
-      arabicFontSize: AppSettings.defaults.arabicFontSize,
-      translationFontSize: AppSettings.defaults.translationFontSize,
+      mushafFontSize: size.clamp(
+        AppSettings.minArabicFontSize,
+        AppSettings.maxArabicFontSize,
+      ),
     ),
+  );
+
+  /// Restores the translation size and the Arabic size of the readers, or
+  /// of the mushaf when [mushaf], to their defaults.
+  Future<void> resetTextSizes({bool mushaf = false}) => _update(
+    mushaf
+        ? state.copyWith(
+            mushafFontSize: AppSettings.defaults.mushafFontSize,
+            translationFontSize: AppSettings.defaults.translationFontSize,
+          )
+        : state.copyWith(
+            arabicFontSize: AppSettings.defaults.arabicFontSize,
+            translationFontSize: AppSettings.defaults.translationFontSize,
+          ),
   );
 
   Future<void> setShowTranslation({required bool show}) =>

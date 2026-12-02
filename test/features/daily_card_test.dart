@@ -43,18 +43,17 @@ void main() {
     throw StateError('no $T day');
   }
 
-  /// The first ordinary day whose hadith has (or lacks) an Urdu translation.
-  (DateTime, DailyHadithEntry) firstHadithDay({required bool urdu}) {
+  /// The first ordinary day whose hadith's Urdu is from [source].
+  (DateTime, DailyHadithEntry) firstHadithDay({required String source}) {
     for (var i = 0; i < 400; i++) {
       final date = DateTime(2026, 1, 5 + i, 9);
       if (entryOn(date) case final DailyHadithEntry entry
           when entry.occasion == null &&
-              entry.hadith.translations.any((t) => t.language == 'ur') ==
-                  urdu) {
+              entry.hadith.translationFor(['ur']).source == source) {
         return (date, entry);
       }
     }
-    throw StateError('no hadith day with urdu: $urdu');
+    throw StateError('no hadith day with Urdu from $source');
   }
 
   final card = find.byKey(const ValueKey('daily-hadith'));
@@ -81,8 +80,8 @@ void main() {
     expect(
       find.descendant(
         of: card,
-        // The default Quran translation is Urdu, so Urdu comes first.
-        matching: find.text(hadith.translationFor(['ur', 'en']).text),
+        // Every hadith reads in Urdu.
+        matching: find.text(hadith.translationFor(['ur']).text),
       ),
       findsOneWidget,
     );
@@ -232,61 +231,44 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('a hadith reads in the Quran translation language, credited', (
-    tester,
-  ) async {
-    final (date, entry) = firstHadithDay(urdu: true);
-    final urdu = entry.hadith.translationFor(['ur']);
-    expect(urdu.language, 'ur');
+  for (final source in const [
+    'HadeethEnc.com',
+    'Urdu translation: Maulana Muhammad Dawood Raz',
+    'Urdu translation: Sultan Mahmood Jalalpuri',
+  ]) {
+    testWidgets('a hadith reads in Urdu, credited: $source', (tester) async {
+      final (date, entry) = firstHadithDay(source: source);
+      final urdu = entry.hadith.translationFor(['ur']);
+      expect(urdu.language, 'ur');
 
-    // Urdu Quran translation (the default): the Urdu hadith translation.
-    var app = await TestApp.pump(tester, now: date);
-    expect(
-      find.descendant(of: card, matching: find.text(urdu.text)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: card, matching: find.text('HadeethEnc.com')),
-      findsOneWidget,
-    );
-    await app.dispose(tester);
-
-    // English Quran translation: the English one, from sunnah.com.
-    app = await TestApp.pump(
-      tester,
-      now: date,
-      prefs: {
-        'settings.translationIds': ['en.sahih'],
-      },
-    );
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.text(entry.hadith.translationFor(['en']).text),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: card, matching: find.text('sunnah.com')),
-      findsOneWidget,
-    );
-    await app.dispose(tester);
-  });
-
-  testWidgets('without an Urdu translation, the English one is shown', (
-    tester,
-  ) async {
-    final (date, entry) = firstHadithDay(urdu: false);
-    final app = await TestApp.pump(tester, now: date);
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.text(entry.hadith.translationFor(['en']).text),
-      ),
-      findsOneWidget,
-    );
-    await app.dispose(tester);
-  });
+      // Whatever the Quran translation and app language: the Urdu.
+      for (final prefs in [
+        <String, Object>{},
+        {
+          'settings.translationIds': ['en.sahih'],
+          'settings.language': 'en',
+        },
+      ]) {
+        final app = await TestApp.pump(tester, now: date, prefs: prefs);
+        expect(
+          find.descendant(of: card, matching: find.text(urdu.text)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text(entry.hadith.translationFor(['en']).text),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text(source)),
+          findsOneWidget,
+        );
+        await app.dispose(tester);
+      }
+    });
+  }
 
   for (final width in [320.0, 900.0]) {
     testWidgets('lays out without overflow at ${width.toInt()}px, with '

@@ -14,6 +14,9 @@ void main() {
     final repo = SettingsRepository(await SharedPreferences.getInstance());
     expect(repo.load().recitationMode, RecitationMode.arabic);
     expect(repo.load().reciter.id, Reciters.defaultArabicId);
+    // Maher Al-Muaiqly is the default, listed first.
+    expect(Reciters.defaultArabicId, 'muaiqly');
+    expect(Reciters.arabic.first.id, Reciters.defaultArabicId);
 
     await repo.save(
       const AppSettings(
@@ -30,7 +33,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({
       'settings.recitationMode': 'nonsense',
-      'settings.reciter': 'removed-reciter',
+      'settings.reciter': 'alafasy', // no longer offered
       'settings.urduReciter': 'ur.farhathashmi', // no longer offered
     });
     final fallback = SettingsRepository(
@@ -67,7 +70,7 @@ void main() {
 
   testWidgets('choosing what to listen to and the reciter', (tester) async {
     final app = await TestApp.pump(tester, location: '/settings/recitation');
-    expect(find.text('Mishary Rashid Alafasy'), findsOneWidget);
+    expect(find.text('Maher Al-Muaiqly'), findsOneWidget);
     // Urdu reciters appear only when Urdu is played.
     expect(find.text('Shamshad Ali Khan'), findsNothing);
 

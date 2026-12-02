@@ -144,18 +144,40 @@ void main() {
       }
     });
 
-    test('Urdu translations come from HadeethEnc.com, unmodified', () {
-      final urdu = [
-        for (final e in catalogue.hadiths)
-          for (final t in e.hadith.translations)
+    test('every hadith has one Urdu translation, from a named source', () {
+      const sources = {
+        'HadeethEnc.com',
+        'Urdu translation: Maulana Muhammad Dawood Raz',
+        'Urdu translation: Sultan Mahmood Jalalpuri',
+      };
+      // Neither invisible marks nor stray spacing in shown text.
+      final invisible = RegExp('[\u200B-\u200F\u202A-\u202E\u2060-\u2069]');
+      for (final e in catalogue.hadiths) {
+        final h = e.hadith;
+        final urdu = [
+          for (final t in h.translations)
             if (t.language == 'ur') t,
-      ];
-      expect(urdu.length, greaterThanOrEqualTo(25));
-      for (final t in urdu) {
-        expect(t.source, 'HadeethEnc.com');
-        expect(t.text.trim(), t.text);
-        expect(t.text, isNot(contains('<')));
+        ];
+        expect(urdu, hasLength(1), reason: h.citation);
+        final t = urdu.single;
+        expect(sources, contains(t.source), reason: h.citation);
+        expect(t.text.trim(), t.text, reason: h.citation);
+        expect(t.text, isNot(contains('<')), reason: h.citation);
+        // HadeethEnc's own text is kept exactly; the rest is typeset.
+        if (t.source != 'HadeethEnc.com') {
+          expect(t.text, isNot(contains('  ')), reason: h.citation);
+        }
+        expect(t.text, isNot(matches(invisible)), reason: h.citation);
+        // Bukhari is shown from the Companion on, without the chain.
+        expect(t.text, isNot(startsWith('ہم سے')), reason: h.citation);
       }
+      // HadeethEnc, where it has the same wording, comes first.
+      expect(
+        catalogue.hadiths.where(
+          (e) => e.hadith.translationFor(['ur']).source == 'HadeethEnc.com',
+        ),
+        hasLength(greaterThanOrEqualTo(25)),
+      );
     });
   });
 }

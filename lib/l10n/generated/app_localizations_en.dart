@@ -75,6 +75,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get pressBackAgainToExit => 'Press back again to exit';
+
+  @override
   String get reset => 'Reset';
 
   @override
@@ -681,7 +684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithCredit =>
-      'Hadith text and English translations from sunnah.com; Urdu translations from HadeethEnc.com, used unmodified. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.';
+      'Hadith text and English translations from sunnah.com. Urdu translations from HadeethEnc.com where it has the same wording, used unmodified; otherwise from the standard Urdu translations of Sahih al-Bukhari by Maulana Muhammad Dawood Raz and of Sahih Muslim by Sultan Mahmood Jalalpuri, beginning at the Companion. Only Sahih al-Bukhari and Sahih Muslim are quoted, and each hadith links to its sunnah.com page with its full chain of narrators.';
 
   @override
   String get backToStart => 'Back to start';

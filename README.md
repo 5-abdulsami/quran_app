@@ -62,9 +62,11 @@ flutter gen-l10n
 # Rebuild the Ayah / Hadith of the Day from tool/daily/curation.json and
 # sunnah.com's HadithTable dump (not committed; ~100 MB)
 dart run tool/build_daily_content.dart path/to/HadithTable.sql
-# Refresh the Urdu hadith translations from HadeethEnc.com first (cached in
-# tool/cache/, so re-runs are offline)
+# Refresh the Urdu hadith translations first, in this order (both cached in
+# tool/cache/, so re-runs are offline): HadeethEnc.com, then the standard
+# Bukhari / Muslim translations for the rest
 dart run tool/fetch_hadeethenc.dart ur
+dart run tool/fetch_sahihayn_urdu.dart
 
 # Fail if any source file contains an invisible / bidi-control character
 dart run tool/check_invisible_chars.dart
@@ -155,6 +157,8 @@ tool/
   build_quran_db.dart   builds and validates assets/db/quran.db
   build_daily_content.dart  builds assets/daily/daily_content.json
   fetch_hadeethenc.dart  fetches matching hadith translations (Urdu)
+  fetch_sahihayn_urdu.dart  Urdu for the rest, from Dawood Raz / Jalalpuri
+  daily/urdu_excerpts.json  where each Bukhari Urdu text starts (and ends)
   daily/curation.json   the hand-picked daily ayat and hadith (references only)
   daily/translations/   generated translation files, bundled by the build
   check_invisible_chars.dart
@@ -254,9 +258,16 @@ everyone sees the same entry on the same day, with no state stored.
   and credited as its terms require. A HadeethEnc entry is taken only if its
   reference cites the same Bukhari / Muslim number AND its Arabic matn has
   exactly the same words as ours, so the Urdu never translates a different
-  narration from the Arabic above it. Hadith without an exact match stay in
-  English. A hadith reads in the reader's Quran translation language first
-  (as the daily ayah does), then the UI language, then English.
+  narration from the Arabic above it. Every other hadith takes the standard
+  Urdu translation of its book (`dart run tool/fetch_sahihayn_urdu.dart`):
+  Bukhari by Maulana Muhammad Dawood Raz, Muslim by Sultan Mahmood
+  Jalalpuri, from the hadith-api dataset pinned to one commit. Each is taken
+  only if the dataset's Arabic under that number contains every word of our
+  matn. Dawood Raz translates the whole chain, so the card begins at the
+  Companion (`tool/daily/urdu_excerpts.json`); otherwise only spacing and
+  quotation marks are typeset, and the tool checks no letter changed. The
+  build fails if any hadith lacks Urdu, and the card always shows the Urdu
+  (Arabic on request); the English stays as the fallback.
 
 ## Accuracy safeguards
 

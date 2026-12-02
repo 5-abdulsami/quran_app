@@ -173,9 +173,7 @@ class _HadithCard extends ConsumerWidget {
         (s) => (s.showHadithArabic, s.arabicFontSize),
       ),
     );
-    final translation = hadith.translationFor(
-      _preferredLanguages(context, ref),
-    );
+    final translation = hadith.translationFor(_languages);
     final messenger = ScaffoldMessenger.of(context);
     final launch = ref.read(externalLinkLauncherProvider);
 
@@ -258,24 +256,9 @@ class _HadithCard extends ConsumerWidget {
     );
   }
 
-  /// The languages of the reader's chosen Quran translations (so the hadith
-  /// reads in the same language as the daily ayah), then the UI language,
-  /// then English (which every hadith has).
-  static List<String> _preferredLanguages(BuildContext context, WidgetRef ref) {
-    final editions = {
-      for (final e
-          in ref.watch(editionsProvider).value ?? const <TranslationEdition>[])
-        e.id: e.language,
-    };
-    final selected = ref.watch(
-      settingsControllerProvider.select((s) => s.translationIds),
-    );
-    return [
-      for (final id in selected) ?editions[id],
-      Localizations.localeOf(context).languageCode,
-      'en',
-    ];
-  }
+  /// Every hadith is read in Urdu (the build guarantees one,
+  /// tool/build_daily_content.dart); the Arabic is a tap away.
+  static const _languages = ['ur', 'en'];
 }
 
 /// A hadith's Arabic matn. Not Quranic text, so it never uses the Quran font

@@ -44,15 +44,18 @@ class Reciter {
   final double bytesPerChar;
 }
 
-/// The recitations the app offers. Each was checked to have every verse.
+/// The recitations the app offers, the default first. Each was checked to
+/// have every verse. A reciter removed from here falls back to the default
+/// for anyone who chose it (arabicById), and its downloads are deleted on the
+/// next launch (RecitationAudioStore.removeUnknownReciters).
 abstract final class Reciters {
   static const arabic = [
     Reciter(
-      id: 'alafasy',
-      name: 'Mishary Rashid Alafasy',
-      folder: 'Alafasy_128kbps',
+      id: 'muaiqly',
+      name: 'Maher Al-Muaiqly',
+      folder: 'MaherAlMuaiqly128kbps',
       language: 'ar',
-      bytesPerChar: 2382,
+      bytesPerChar: 1714,
     ),
     Reciter(
       id: 'husary',
@@ -89,13 +92,6 @@ abstract final class Reciters {
       language: 'ar',
       bytesPerChar: 1473,
     ),
-    Reciter(
-      id: 'muaiqly',
-      name: 'Maher Al-Muaiqly',
-      folder: 'MaherAlMuaiqly128kbps',
-      language: 'ar',
-      bytesPerChar: 1714,
-    ),
   ];
 
   static const urdu = [
@@ -108,7 +104,7 @@ abstract final class Reciters {
     ),
   ];
 
-  static const defaultArabicId = 'alafasy';
+  static const defaultArabicId = 'muaiqly';
   static const defaultUrduId = 'ur.shamshad';
 
   /// The Arabic reciter with [id], or the default for an unknown id.

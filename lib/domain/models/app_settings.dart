@@ -33,6 +33,7 @@ class AppSettings {
     this.languageCode,
     this.arabicFontSize = 30,
     this.translationFontSize = 18,
+    this.mushafFontSize = 24,
     this.showTranslation = true,
     this.showMarkers = true,
     this.keepScreenAwake = false,
@@ -75,6 +76,10 @@ class AppSettings {
 
   final double arabicFontSize;
   final double translationFontSize;
+
+  /// The mushaf view's Arabic, set apart from the readers': a page reads
+  /// best smaller, as printed. Same range as [arabicFontSize].
+  final double mushafFontSize;
 
   /// False is "Arabic only" mode.
   final bool showTranslation;
@@ -133,6 +138,7 @@ class AppSettings {
     String? Function()? languageCode,
     double? arabicFontSize,
     double? translationFontSize,
+    double? mushafFontSize,
     bool? showTranslation,
     bool? showMarkers,
     bool? keepScreenAwake,
@@ -153,6 +159,7 @@ class AppSettings {
     languageCode: languageCode != null ? languageCode() : this.languageCode,
     arabicFontSize: arabicFontSize ?? this.arabicFontSize,
     translationFontSize: translationFontSize ?? this.translationFontSize,
+    mushafFontSize: mushafFontSize ?? this.mushafFontSize,
     showTranslation: showTranslation ?? this.showTranslation,
     showMarkers: showMarkers ?? this.showMarkers,
     keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,

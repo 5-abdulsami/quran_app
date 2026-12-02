@@ -85,23 +85,28 @@ class _GoToNumberDialogState extends State<_GoToNumberDialog> {
 }
 
 /// Arabic and translation size sliders with a live preview.
-Future<void> showTextSizeSheet(BuildContext context) =>
+/// Text sizes for the readers, or for the mushaf when [mushaf] (which has
+/// its own Arabic size).
+Future<void> showTextSizeSheet(BuildContext context, {bool mushaf = false}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const SafeArea(
+      builder: (_) => SafeArea(
         // Scrolls when it is taller than the screen (a small phone held
         // sideways).
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: TextSizeControls(),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: TextSizeControls(mushaf: mushaf),
         ),
       ),
     );
 
 /// Shared by the reader's sheet and the Settings screen.
 class TextSizeControls extends ConsumerWidget {
-  const TextSizeControls({super.key});
+  const TextSizeControls({this.mushaf = false, super.key});
+
+  /// Sizes the mushaf's Arabic instead of the readers'.
+  final bool mushaf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,8 +115,19 @@ class TextSizeControls extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider.notifier);
     final theme = Theme.of(context);
     const defaults = AppSettings.defaults;
+    final (arabicSize, defaultArabicSize, setArabicSize) = mushaf
+        ? (
+            settings.mushafFontSize,
+            defaults.mushafFontSize,
+            controller.setMushafFontSize,
+          )
+        : (
+            settings.arabicFontSize,
+            defaults.arabicFontSize,
+            controller.setArabicFontSize,
+          );
     final isDefault =
-        settings.arabicFontSize == defaults.arabicFontSize &&
+        arabicSize == defaultArabicSize &&
         settings.translationFontSize == defaults.translationFontSize;
 
     return Column(
@@ -131,7 +147,7 @@ class TextSizeControls extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              QuranText.basmalah(fontSize: settings.arabicFontSize),
+              QuranText.basmalah(fontSize: arabicSize),
               const SizedBox(height: 4),
               // The translation line in the reader's first translation's
               // script, so the preview shows the size that will be read.
@@ -142,10 +158,10 @@ class TextSizeControls extends ConsumerWidget {
         const SizedBox(height: 16),
         _SizeSlider(
           label: l10n.fontSizeArabic,
-          value: settings.arabicFontSize,
+          value: arabicSize,
           min: AppSettings.minArabicFontSize,
           max: AppSettings.maxArabicFontSize,
-          onChanged: controller.setArabicFontSize,
+          onChanged: setArabicSize,
         ),
         _SizeSlider(
           label: l10n.fontSizeTranslation,
@@ -157,7 +173,9 @@ class TextSizeControls extends ConsumerWidget {
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton.icon(
-            onPressed: isDefault ? null : controller.resetTextSizes,
+            onPressed: isDefault
+                ? null
+                : () => controller.resetTextSizes(mushaf: mushaf),
             icon: const Icon(Icons.restart_alt, size: 18),
             label: Text(l10n.resetToDefault),
           ),

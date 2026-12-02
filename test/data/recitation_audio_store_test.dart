@@ -63,9 +63,9 @@ void main() {
     final store = storeWith((_) => http.Response.bytes(_mp3, 200));
     const track = RecitationTrack(
       reciter: Reciter(
-        id: 'alafasy',
+        id: 'muaiqly',
         name: '',
-        folder: 'Alafasy_128kbps',
+        folder: 'MaherAlMuaiqly128kbps',
         language: 'ar',
         bytesPerChar: 1,
       ),
@@ -74,7 +74,7 @@ void main() {
     );
     expect(
       store.sourceFor(track).toString(),
-      'https://everyayah.com/data/Alafasy_128kbps/112001.mp3',
+      'https://everyayah.com/data/MaherAlMuaiqly128kbps/112001.mp3',
     );
     await store.downloadSurah(reciter, _ikhlas);
     expect(store.sourceFor(track).scheme, 'file');

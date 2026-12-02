@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../features/audio/audio_downloads.dart';
 import '../features/audio/player_bar.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'keyboard.dart';
+import 'toast.dart';
 
 /// One top-level tab, shared by the bottom bar and the side rail.
 typedef _Destination = ({
@@ -45,8 +48,9 @@ final List<_Destination> _destinations = [
 /// The frame around the five top-level tabs: a bottom bar on phones, a side
 /// rail on tablets and wide screens.
 ///
-/// Back on a tab's first page returns to Home; on Home it leaves the app
-/// (with the system's predictive-back animation).
+/// Back on a tab's first page returns to Home. On Home the first press shows
+/// "Press back again to exit", and a second within [exitWindow] leaves the
+/// app (with the system's predictive-back animation).
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.shell, super.key});
 
@@ -54,6 +58,9 @@ class AppShell extends ConsumerStatefulWidget {
 
   /// From this width the tabs move to a side rail.
   static const double railBreakpoint = 600;
+
+  /// How long a second back press on Home has to follow the first.
+  static const exitWindow = Duration(seconds: 2);
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -71,10 +78,32 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
+  /// Set by a back press on Home: until it lapses, the next one leaves.
+  Timer? _exitArmed;
+
+  @override
+  void dispose() {
+    _exitArmed?.cancel();
+    super.dispose();
+  }
+
   void _onBack(bool didPop, Object? _) {
     if (didPop) return;
     dismissKeyboard();
-    shell.goBranch(0);
+    if (shell.currentIndex != 0) {
+      shell.goBranch(0);
+      return;
+    }
+    // On Home: the first press only warns, and lets the next one through.
+    ScaffoldMessenger.of(context).showToast(
+      AppLocalizations.of(context).pressBackAgainToExit,
+      showFor: AppShell.exitWindow,
+    );
+    setState(() {
+      _exitArmed = Timer(AppShell.exitWindow, () {
+        if (mounted) setState(() => _exitArmed = null);
+      });
+    });
   }
 
   /// Re-tapping the current tab returns it to its first page. The keyboard
@@ -89,7 +118,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= AppShell.railBreakpoint;
     return PopScope(
-      canPop: shell.currentIndex == 0,
+      canPop: shell.currentIndex == 0 && _exitArmed != null,
       onPopInvokedWithResult: _onBack,
       child: wide ? _withRail(l10n) : _withBottomBar(l10n),
     );

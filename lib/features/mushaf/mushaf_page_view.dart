@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/text/arabic_digits.dart';
@@ -11,6 +12,7 @@ import '../../ui/theme/quran_typography.dart';
 import '../reader/surah_header.dart';
 import '../settings/settings_controller.dart';
 import 'mushaf_providers.dart';
+import 'mushaf_verse_locator.dart';
 
 /// One mushaf page: a sheet of paper with the surah and juz at its head,
 /// each surah opening (name and basmalah) where it begins, the Arabic text
@@ -20,10 +22,14 @@ class MushafPageView extends ConsumerWidget {
     required this.page,
     required this.onAyahTap,
     this.markedVerseKey,
+    this.locator,
     super.key,
   });
 
   final int page;
+
+  /// Told where this page's verses are, while it is on screen.
+  final MushafVerseLocator? locator;
   final void Function(Ayah ayah, Surah surah) onAyahTap;
 
   /// Tinted: the verse being recited, or the one the reader was sent to.
@@ -39,7 +45,7 @@ class MushafPageView extends ConsumerWidget {
     final data = ref.watch(mushafPageProvider(page)).value;
     final colors = context.quranColors;
     final fontSize = ref.watch(
-      settingsControllerProvider.select((s) => s.arabicFontSize),
+      settingsControllerProvider.select((s) => s.mushafFontSize),
     );
 
     return Padding(
@@ -71,6 +77,7 @@ class MushafPageView extends ConsumerWidget {
                         fontSize: fontSize,
                         markedVerseKey: markedVerseKey,
                         onAyahTap: onAyahTap,
+                        locator: locator,
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -148,9 +155,11 @@ class _MushafText extends StatefulWidget {
     required this.fontSize,
     required this.onAyahTap,
     this.markedVerseKey,
+    this.locator,
   });
 
   final MushafSection section;
+  final MushafVerseLocator? locator;
   final double fontSize;
   final String? markedVerseKey;
   final void Function(Ayah ayah, Surah surah) onAyahTap;
@@ -159,8 +168,47 @@ class _MushafText extends StatefulWidget {
   State<_MushafText> createState() => _MushafTextState();
 }
 
-class _MushafTextState extends State<_MushafText> {
+class _MushafTextState extends State<_MushafText> implements MushafTextLayout {
   final _taps = <int, TapGestureRecognizer>{};
+  final _textKey = GlobalKey();
+
+  @override
+  List<Ayah> get ayahs => widget.section.ayahs;
+
+  @override
+  List<int> verseStarts = const [];
+
+  @override
+  RenderParagraph? get paragraph {
+    RenderParagraph? found;
+    void visit(RenderObject node) {
+      if (found != null) return;
+      if (node is RenderParagraph) {
+        found = node;
+      } else {
+        node.visitChildren(visit);
+      }
+    }
+
+    final root = _textKey.currentContext?.findRenderObject();
+    if (root != null) visit(root);
+    return found;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.locator?.register(this);
+  }
+
+  @override
+  void didUpdateWidget(_MushafText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.locator != widget.locator) {
+      oldWidget.locator?.unregister(this);
+      widget.locator?.register(this);
+    }
+  }
 
   TapGestureRecognizer _tapFor(Ayah ayah) =>
       _taps.putIfAbsent(ayah.id, TapGestureRecognizer.new)
@@ -168,6 +216,7 @@ class _MushafTextState extends State<_MushafText> {
 
   @override
   void dispose() {
+    widget.locator?.unregister(this);
     for (final tap in _taps.values) {
       tap.dispose();
     }
@@ -189,37 +238,42 @@ class _MushafTextState extends State<_MushafText> {
       fontFamily: QuranTypography.ornamentFamily,
     );
 
+    // Each verse, then its end: the IndoPak Nastaleeq text ends with its own
+    // verse numbers; otherwise the ornament follows, kept on its verse's line
+    // by a no-break space, with the QPC Nastaleeq signs that sit on it.
+    final spans = <InlineSpan>[];
+    final starts = <int>[];
+    var length = 0;
+    for (final ayah in widget.section.ayahs) {
+      final verse = TextSpan(
+        text: font.script.verseText(ayah),
+        recognizer: _tapFor(ayah),
+        style: ayah.verseKey == widget.markedVerseKey
+            ? TextStyle(backgroundColor: colors.highlight)
+            : null,
+      );
+      final end = ownVerseEnds
+          ? const TextSpan(text: ' ')
+          : TextSpan(
+              children: [
+                TextSpan(
+                  text: '\u00A0${endOfAyahMarker(ayah.ayahNumber)}',
+                  style: ornament,
+                ),
+                TextSpan(text: '${font.script.verseEndSigns(ayah)} '),
+              ],
+            );
+      starts.add(length);
+      length += verse.toPlainText().length + end.toPlainText().length;
+      spans.addAll([verse, end]);
+    }
+    verseStarts = starts;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Text.rich(
-        TextSpan(
-          children: [
-            for (final ayah in widget.section.ayahs) ...[
-              TextSpan(
-                // The IndoPak Nastaleeq text ends with its own verse numbers.
-                text: font.script.verseText(ayah),
-                recognizer: _tapFor(ayah),
-                style: ayah.verseKey == widget.markedVerseKey
-                    ? TextStyle(backgroundColor: colors.highlight)
-                    : null,
-              ),
-              if (ownVerseEnds)
-                const TextSpan(text: ' ')
-              else
-                // A no-break space keeps the ornament on its verse's line.
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '\u00A0${endOfAyahMarker(ayah.ayahNumber)}',
-                      style: ornament,
-                    ),
-                    // The QPC Nastaleeq signs that sit on the circle.
-                    TextSpan(text: '${font.script.verseEndSigns(ayah)} '),
-                  ],
-                ),
-            ],
-          ],
-        ),
+        key: _textKey,
+        TextSpan(children: spans),
         style: style,
         textAlign: TextAlign.start,
         textDirection: TextDirection.rtl,

@@ -89,7 +89,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.textContaining('Mishary Rashid Alafasy'), findsOneWidget);
+    expect(find.textContaining('Maher Al-Muaiqly'), findsOneWidget);
     await app.dispose(tester);
   });
 

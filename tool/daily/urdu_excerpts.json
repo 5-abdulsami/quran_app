@@ -1,0 +1,89 @@
+{
+  "$comment": [
+    "Where each Urdu hadith translation from Sahih al-Bukhari (Maulana",
+    "Muhammad Dawood Raz) begins and ends in the daily card. Read by",
+    "tool/fetch_sahihayn_urdu.dart.",
+    "",
+    "Dawood Raz translates Bukhari's whole chain of narrators. As the English",
+    "begins at 'Narrated Abu Huraira:', the card begins where the Companion",
+    "(or the narrator who heard him) is named: 'from' is the first words",
+    "kept. 'to', when given, is the last words kept, dropping Bukhari's",
+    "closing notes on other chains. Both must occur exactly once. Nothing",
+    "between them is changed; the full text is on sunnah.com, one tap away.",
+    "",
+    "Sahih Muslim (Sultan Mahmood Jalalpuri) is shown whole: that",
+    "translation already gives only the last link of the chain.",
+    "",
+    "'spacing' respaces words the digital edition splits or runs together",
+    "(\"فر ما یا\" -> \"فرمایا\"); only spaces may change. Each must occur once."
+  ],
+  "bukhari:1": { "from": "میں نے مسجد نبوی" },
+  "bukhari:33": { "from": "وہ ابوہریرہ رضی اللہ عنہ سے روایت کرتے ہیں" },
+  "bukhari:37": { "from": "ابوہریرہ رضی اللہ عنہ سے کہ" },
+  "bukhari:56": { "from": "عامر بن سعد نے سعد بن ابی وقاص سے" },
+  "bukhari:528": { "from": "ابوہریرہ رضی اللہ عنہ سے کہ" },
+  "bukhari:645": { "from": "عبداللہ بن عمر رضی اللہ عنہما سے کہ" },
+  "bukhari:887": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:935": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:969": { "from": "عبداللہ بن عباس رضی اللہ عنہما نے کہ" },
+  "bukhari:1302": { "from": "میں نے انس رضی اللہ عنہ سے سنا" },
+  "bukhari:1417": { "from": "میں نے عدی بن حاتم" },
+  "bukhari:1773": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:1899": { "from": "انہوں نے ابوہریرہ رضی اللہ عنہ کو کہتے سنا" },
+  "bukhari:1903": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:2072": { "from": "مقدام رضی اللہ عنہ نے کہ" },
+  "bukhari:2320": {
+    "from": "انس بن مالک رضی اللہ عنہ نے کہ",
+    "to": "وہ اس کی طرف سے صدقہ ہے"
+  },
+  "bukhari:2444": { "from": "انس رضی اللہ عنہ نے کہ" },
+  "bukhari:2446": { "from": "ابوموسیٰ رضی اللہ عنہ نے،" },
+  "bukhari:2447": { "from": "عبداللہ بن عمر رضی اللہ عنہما نے کہ" },
+  "bukhari:3194": { "from": "ابوہریرہ رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:4937": { "from": "عائشہ رضی اللہ عنہا نے کہ" },
+  "bukhari:5376": { "from": "انہوں نے عمر بن ابی سلمہ" },
+  "bukhari:5649": { "from": "ابوموسیٰ اشعری رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:5671": { "from": "انس بن مالک رضی اللہ عنہ نے کہ" },
+  "bukhari:6000": { "from": "ابوہریرہ رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6014": { "from": "عائشہ رضی اللہ عنہا نے کہ" },
+  "bukhari:6016": {
+    "from": "ابوشریح نے بیان کیا",
+    "to": "اس کا پڑوسی محفوظ نہ ہو۔"
+  },
+  "bukhari:6018": { "from": "ابوہریرہ رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6029": { "from": "مسروق نے بیان کیا کہ جب" },
+  "bukhari:6065": { "from": "انس مالک رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6094": { "from": "عبداللہ بن مسعود رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6116": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:6309": { "from": "انس بن مالک رضی اللہ عنہ نے بیان کیا کہ رسول" },
+  "bukhari:6340": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:6407": { "from": "ابوموسیٰ رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6439": { "from": "انس بن مالک رضی اللہ عنہ نے خبر دی" },
+  "bukhari:6446": { "from": "ابوہریرہ رضی اللہ عنہ نے بیان کیا کہ" },
+  "bukhari:6464": { "from": "عائشہ رضی اللہ عنہا نے کہ" },
+  "bukhari:6490": { "from": "ابوہریرہ رضی اللہ عنہ نے کہ" },
+  "bukhari:7376": { "from": "جریر بن عبداللہ رضی اللہ عنہ نے بیان کیا کہ" },
+  "muslim:82a": {
+    "spacing": { "سےروایت": "سے روایت", "اورشرک": "اور شرک" }
+  },
+  "muslim:145": { "spacing": { "رسو ل": "رسول" } },
+  "muslim:233b": {
+    "spacing": {
+      "نےحضرت": "نے حضرت",
+      "انہو ں": "انہوں",
+      "کاکفارہ": "کا کفارہ"
+    }
+  },
+  "muslim:408": { "spacing": { "نےفرمایا": "نے فرمایا" } },
+  "muslim:854a": {
+    "spacing": {
+      "فر ما یا": "فرمایا",
+      "ہو تا": "ہوتا",
+      "ؑپیدا": "ؑ پیدا",
+      "نکا لے": "نکالے"
+    }
+  },
+  "muslim:1151a": { "spacing": { "ہوتو": "ہو تو" } },
+  "muslim:2702a": { "spacing": { "اغرمزنی": "اغر مزنی" } },
+  "muslim:2822": { "spacing": { "حضر ت": "حضرت" } }
+}

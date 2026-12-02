@@ -19,6 +19,7 @@ class SettingsRepository {
   static const _language = 'settings.language';
   static const _arabicSize = 'settings.arabicFontSize';
   static const _translationSize = 'settings.translationFontSize';
+  static const _mushafSize = 'settings.mushafFontSize';
   static const _showTranslation = 'settings.showTranslation';
   static const _showMarkers = 'settings.showMarkers';
   static const _keepAwake = 'settings.keepScreenAwake';
@@ -61,6 +62,8 @@ class SettingsRepository {
                 AppSettings.minTranslationFontSize,
                 AppSettings.maxTranslationFontSize,
               ),
+      mushafFontSize: (_prefs.getDouble(_mushafSize) ?? defaults.mushafFontSize)
+          .clamp(AppSettings.minArabicFontSize, AppSettings.maxArabicFontSize),
       showTranslation:
           _prefs.getBool(_showTranslation) ?? defaults.showTranslation,
       showMarkers: _prefs.getBool(_showMarkers) ?? defaults.showMarkers,
@@ -128,6 +131,9 @@ class SettingsRepository {
     }
     if (changed((s) => s.translationFontSize)) {
       await _prefs.setDouble(_translationSize, settings.translationFontSize);
+    }
+    if (changed((s) => s.mushafFontSize)) {
+      await _prefs.setDouble(_mushafSize, settings.mushafFontSize);
     }
     if (changed((s) => s.showTranslation)) {
       await _prefs.setBool(_showTranslation, settings.showTranslation);

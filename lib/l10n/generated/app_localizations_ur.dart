@@ -75,6 +75,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get undo => 'واپس لیں';
 
   @override
+  String get pressBackAgainToExit => 'باہر نکلنے کے لیے دوبارہ واپس دبائیں';
+
+  @override
   String get reset => 'ری سیٹ';
 
   @override
@@ -681,7 +684,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get hadithCredit =>
-      'احادیث کا متن اور انگریزی ترجمہ sunnah.com سے، اور اردو ترجمہ HadeethEnc.com سے بغیر کسی تبدیلی کے لیا گیا ہے۔ صرف صحیح بخاری اور صحیح مسلم کی احادیث شامل ہیں؛ ہر حدیث sunnah.com پر اپنے صفحے سے منسلک ہے، جہاں مکمل سند موجود ہے۔';
+      'احادیث کا متن اور انگریزی ترجمہ sunnah.com سے لیا گیا ہے۔ اردو ترجمہ، جہاں الفاظ یکساں ہوں، HadeethEnc.com سے بغیر کسی تبدیلی کے؛ ورنہ صحیح بخاری کا ترجمہ مولانا محمد داؤد راز اور صحیح مسلم کا ترجمہ سلطان محمود جلالپوری کا ہے، صحابی کے ذکر سے شروع۔ صرف صحیح بخاری اور صحیح مسلم کی احادیث شامل ہیں؛ ہر حدیث sunnah.com پر اپنے صفحے سے منسلک ہے، جہاں مکمل سند موجود ہے۔';
 
   @override
   String get backToStart => 'شروع پر جائیں';

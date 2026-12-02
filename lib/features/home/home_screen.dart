@@ -134,7 +134,7 @@ class _ContinueReadingCard extends ConsumerWidget {
           },
         ),
         ReadingMode.page => (
-          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $ago',
+          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $where · $ago',
           AppRoutes.mushaf(page: position.ref, verseKey: position.verseKey),
           position.ref / mushafPageCount,
         ),
@@ -285,16 +285,23 @@ class _Shortcuts extends StatelessWidget {
       (l10n.mushaf, AppRoutes.mushaf()),
     ];
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final (label, location) in shortcuts)
-          ActionChip(
-            label: Text(label),
-            onPressed: () => context.push(location),
-          ),
-      ],
+    // One row that scrolls sideways, so the shortcuts never push the rest
+    // of the home screen down.
+    return SingleChildScrollView(
+      key: const ValueKey('quick-access'),
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (final (i, (label, location)) in shortcuts.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            ActionChip(
+              label: Text(label),
+              onPressed: () => context.push(location),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
