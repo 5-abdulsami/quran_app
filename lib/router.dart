@@ -58,158 +58,163 @@ abstract final class AppRoutes {
   };
 }
 
-final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
 int? _int(String? value) => value == null ? null : int.tryParse(value);
 
 /// Builds the app's router. Invalid parameters render [NotFoundScreen].
-GoRouter buildRouter({String initialLocation = AppRoutes.home}) => GoRouter(
-  navigatorKey: _rootKey,
-  initialLocation: initialLocation,
-  errorBuilder: (context, state) => const NotFoundScreen(),
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AppShell(shell: shell),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.home,
-              builder: (context, state) => const HomeScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.surahs,
-              builder: (context, state) => const SurahIndexScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.juzIndex,
-              builder: (context, state) => const JuzIndexScreen(),
-              routes: [
-                GoRoute(
-                  path: ':n',
-                  parentNavigatorKey: _rootKey,
-                  builder: (context, state) {
-                    final juz = _int(state.pathParameters['n']);
-                    if (juz == null || juz < 1 || juz > juzCount) {
-                      return const NotFoundScreen();
-                    }
-                    final verse = state.uri.queryParameters['verse'];
-                    final valid = verse != null && parseVerseKey(verse) != null;
-                    return JuzReaderScreen(
-                      key: ValueKey('juz-$juz-$verse'),
-                      juz: juz,
-                      initialVerseKey: valid ? verse : null,
-                    );
-                  },
-                ),
-              ],
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.search,
-              builder: (context, state) => SearchScreen(
-                initialQuery: state.uri.queryParameters['q'] ?? '',
+///
+/// Each router has its own root navigator key, so two copies of the app
+/// (as in the store screenshots) never share one.
+GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
+  final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+  return GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: initialLocation,
+    errorBuilder: (context, state) => const NotFoundScreen(),
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (context, state) => const HomeScreen(),
               ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: AppRoutes.bookmarks,
-              builder: (context, state) => const BookmarksScreen(),
-            ),
-          ],
-        ),
-      ],
-    ),
-    GoRoute(
-      path: '/surah/:n',
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) {
-        final surah = _int(state.pathParameters['n']);
-        if (surah == null || ayahCount(surah) == null) {
-          return const NotFoundScreen();
-        }
-        final ayahParam = state.uri.queryParameters['ayah'];
-        final ayah = _int(ayahParam);
-        if (ayahParam != null &&
-            (ayah == null || !isValidVerseKey(surah, ayah))) {
-          return const NotFoundScreen();
-        }
-        return SurahReaderScreen(
-          key: ValueKey('surah-$surah-$ayah'),
-          surah: surah,
-          initialAyah: ayah,
-        );
-      },
-    ),
-    GoRoute(
-      path: '/mushaf',
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) {
-        final pageParam = state.uri.queryParameters['page'];
-        final page = pageParam == null ? 1 : _int(pageParam);
-        if (page == null || page < 1 || page > mushafPageCount) {
-          return const NotFoundScreen();
-        }
-        final verse = state.uri.queryParameters['verse'];
-        final valid = verse != null && parseVerseKey(verse) != null;
-        return MushafScreen(
-          key: ValueKey('mushaf-$page-$verse'),
-          initialPage: page,
-          initialVerseKey: valid ? verse : null,
-        );
-      },
-    ),
-    GoRoute(
-      path: '/ayah/:surah/:ayah',
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) {
-        final surah = _int(state.pathParameters['surah']);
-        final ayah = _int(state.pathParameters['ayah']);
-        if (surah == null || ayah == null || !isValidVerseKey(surah, ayah)) {
-          return const NotFoundScreen();
-        }
-        return AyahDetailScreen(
-          key: ValueKey('ayah-$surah:$ayah'),
-          surah: surah,
-          ayah: ayah,
-        );
-      },
-    ),
-    GoRoute(
-      path: AppRoutes.settings,
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) => const SettingsScreen(),
-      routes: [
-        GoRoute(
-          path: 'translations',
-          parentNavigatorKey: _rootKey,
-          builder: (context, state) => const TranslationsScreen(),
-        ),
-        GoRoute(
-          path: 'recitation',
-          parentNavigatorKey: _rootKey,
-          builder: (context, state) => const RecitationSettingsScreen(),
-        ),
-      ],
-    ),
-    GoRoute(
-      path: AppRoutes.about,
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) => const AboutScreen(),
-    ),
-  ],
-);
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.surahs,
+                builder: (context, state) => const SurahIndexScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.juzIndex,
+                builder: (context, state) => const JuzIndexScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':n',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) {
+                      final juz = _int(state.pathParameters['n']);
+                      if (juz == null || juz < 1 || juz > juzCount) {
+                        return const NotFoundScreen();
+                      }
+                      final verse = state.uri.queryParameters['verse'];
+                      final valid =
+                          verse != null && parseVerseKey(verse) != null;
+                      return JuzReaderScreen(
+                        key: ValueKey('juz-$juz-$verse'),
+                        juz: juz,
+                        initialVerseKey: valid ? verse : null,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.search,
+                builder: (context, state) => SearchScreen(
+                  initialQuery: state.uri.queryParameters['q'] ?? '',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.bookmarks,
+                builder: (context, state) => const BookmarksScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/surah/:n',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) {
+          final surah = _int(state.pathParameters['n']);
+          if (surah == null || ayahCount(surah) == null) {
+            return const NotFoundScreen();
+          }
+          final ayahParam = state.uri.queryParameters['ayah'];
+          final ayah = _int(ayahParam);
+          if (ayahParam != null &&
+              (ayah == null || !isValidVerseKey(surah, ayah))) {
+            return const NotFoundScreen();
+          }
+          return SurahReaderScreen(
+            key: ValueKey('surah-$surah-$ayah'),
+            surah: surah,
+            initialAyah: ayah,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/mushaf',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) {
+          final pageParam = state.uri.queryParameters['page'];
+          final page = pageParam == null ? 1 : _int(pageParam);
+          if (page == null || page < 1 || page > mushafPageCount) {
+            return const NotFoundScreen();
+          }
+          final verse = state.uri.queryParameters['verse'];
+          final valid = verse != null && parseVerseKey(verse) != null;
+          return MushafScreen(
+            key: ValueKey('mushaf-$page-$verse'),
+            initialPage: page,
+            initialVerseKey: valid ? verse : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/ayah/:surah/:ayah',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) {
+          final surah = _int(state.pathParameters['surah']);
+          final ayah = _int(state.pathParameters['ayah']);
+          if (surah == null || ayah == null || !isValidVerseKey(surah, ayah)) {
+            return const NotFoundScreen();
+          }
+          return AyahDetailScreen(
+            key: ValueKey('ayah-$surah:$ayah'),
+            surah: surah,
+            ayah: ayah,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'translations',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const TranslationsScreen(),
+          ),
+          GoRoute(
+            path: 'recitation',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const RecitationSettingsScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.about,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const AboutScreen(),
+      ),
+    ],
+  );
+}
