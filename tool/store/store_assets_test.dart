@@ -33,6 +33,7 @@ import 'package:quran_app/domain/recitation_queue.dart';
 import 'package:quran_app/features/audio/player_sheet.dart';
 import 'package:quran_app/features/audio/recitation_controller.dart';
 import 'package:quran_app/features/audio/recitation_player.dart';
+import 'package:quran_app/features/home_widget/home_widget_sync.dart';
 import 'package:quran_app/features/reminder/daily_reminders.dart';
 import 'package:quran_app/providers.dart';
 import 'package:quran_app/ui/widgets/mihrab_mark.dart';
@@ -40,7 +41,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/features/audio/recitation_controller_test.dart'
     show FakePlayer;
-import '../../test/helpers/test_app.dart' show FakeReminderScheduler;
+import '../../test/helpers/test_app.dart' show FakeHomeWidget, FakeReminderScheduler;
 import '../../test/helpers/test_databases.dart';
 
 // --- Brand ----------------------------------------------------------------
@@ -163,6 +164,7 @@ class _Phone {
       recitationPlayerFactoryProvider.overrideWithValue(() => player),
       recitationArtworkProvider.overrideWith((ref) async => null),
       reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
+      homeWidgetBridgeProvider.overrideWithValue(FakeHomeWidget()),
     ];
     return _phoneFrame(
       dark: dark,

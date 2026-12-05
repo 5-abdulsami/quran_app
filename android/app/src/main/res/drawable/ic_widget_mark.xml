@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's mark: the app mark (as ic_stat_recitation), in the
+     widget accent colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24.00dp"
+    android:height="24.00dp"
+    android:viewportWidth="24.00"
+    android:viewportHeight="24.00">
+    <path
+        android:fillColor="@color/widget_accent"
+        android:fillType="evenOdd"
+        android:pathData="M5.07,21.87 L5.07,10.82 C5.07,6.47 9.64,3.35 12.00,2.13 C14.36,3.35 18.93,6.47 18.93,10.82 L18.93,21.87 Z M11.58,18.30 Q9.69,18.51 7.38,17.21 L7.38,12.84 Q9.69,12.29 11.58,13.71 Z M12.42,18.30 Q14.31,18.51 16.62,17.21 L16.62,12.84 Q14.31,12.29 12.42,13.71 Z" />
+</vector>

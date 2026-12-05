@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:quran_app/app.dart';
 import 'package:quran_app/core/db/content_db.dart';
 import 'package:quran_app/core/db/user_db.dart';
 import 'package:quran_app/data/daily_content_repository.dart';
+import 'package:quran_app/features/home_widget/home_widget_sync.dart';
 import 'package:quran_app/features/reminder/daily_reminders.dart';
 import 'package:quran_app/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,13 +26,16 @@ class TestApp {
   /// An ordinary weekday: not a Friday, and not in Ramadan or Dhu al-Hijjah.
   static final defaultNow = DateTime(2026, 1, 5, 9);
 
-  TestApp._(this.content, this.user, this.reminders);
+  TestApp._(this.content, this.user, this.reminders, this.homeWidget);
 
   final ContentDatabase content;
   final UserDatabase user;
 
   /// What the daily reminder scheduled.
   final FakeReminderScheduler reminders;
+
+  /// What the home screen widget was given, and taps on it.
+  final FakeHomeWidget homeWidget;
 
   /// Pumps the app at [location] and waits until it has finished loading.
   static Future<TestApp> pump(
@@ -43,6 +48,7 @@ class TestApp {
     FakeReminderScheduler? reminders,
   }) async {
     final scheduler = reminders ?? FakeReminderScheduler();
+    final homeWidget = FakeHomeWidget();
     tester.view.physicalSize = size * tester.view.devicePixelRatio;
     addTearDown(tester.view.reset);
 
@@ -71,12 +77,13 @@ class TestApp {
             DailyContentRepository(PlatformAssetBundle()),
           ),
           reminderSchedulerProvider.overrideWithValue(scheduler),
+          homeWidgetBridgeProvider.overrideWithValue(homeWidget),
           ...overrides,
         ],
         child: QuranApp(initialLocation: location),
       ),
     );
-    final app = TestApp._(content, user, scheduler);
+    final app = TestApp._(content, user, scheduler, homeWidget);
     await app.settle(tester);
     return app;
   }
@@ -132,3 +139,27 @@ class FakeReminderScheduler implements ReminderScheduler {
   Future<void> cancel() async => scheduled = const [];
 }
 
+/// Records what the home screen widget is given; taps are sent by the test.
+class FakeHomeWidget implements HomeWidgetBridge {
+  Map<String, String> data = const {};
+  List<DateTime> refreshAt = const [];
+  Uri? launchedWith;
+  final _taps = StreamController<Uri?>.broadcast();
+
+  void tap(Uri uri) => _taps.add(uri);
+
+  @override
+  Future<void> publish(
+    Map<String, String> data, {
+    required List<DateTime> refreshAt,
+  }) async {
+    this.data = data;
+    this.refreshAt = refreshAt;
+  }
+
+  @override
+  Future<Uri?> initialLaunch() async => launchedWith;
+
+  @override
+  Stream<Uri?> get taps => _taps.stream;
+}

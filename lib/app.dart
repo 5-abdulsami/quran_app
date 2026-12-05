@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/home_widget/home_widget_sync.dart';
 import 'features/reminder/daily_reminders.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/generated/app_localizations.dart';
@@ -27,9 +30,26 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   late final GoRouter _router = buildRouter(
     initialLocation: widget.initialLocation,
   );
+  StreamSubscription<Uri?>? _widgetTaps;
+
+  @override
+  void initState() {
+    super.initState();
+    // The home screen widget's "Continue reading" opens the place last read,
+    // whether it started the app or found it running.
+    final bridge = ref.read(homeWidgetBridgeProvider);
+    bridge.initialLaunch().then(_openFromWidget, onError: (_) {});
+    _widgetTaps = bridge.taps.listen(_openFromWidget, onError: (_) {});
+  }
+
+  void _openFromWidget(Uri? uri) {
+    final target = homeWidgetTarget(uri);
+    if (target != null && mounted) _router.push(target).ignore();
+  }
 
   @override
   void dispose() {
+    _widgetTaps?.cancel();
     _router.dispose();
     super.dispose();
   }
@@ -38,7 +58,10 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   Widget build(BuildContext context) {
     // Keeps the daily reminder notifications in step with the settings,
     // without rebuilding the app.
-    ref.listen(reminderSyncProvider, (_, _) {});
+    ref
+      ..listen(reminderSyncProvider, (_, _) {})
+      // And the home screen widget in step with the daily card.
+      ..listen(homeWidgetSyncProvider, (_, _) {});
     // Only what the root uses: other settings must not rebuild the app.
     final (themeMode, language, quranFont, urduFont) = ref.watch(
       settingsControllerProvider.select(
