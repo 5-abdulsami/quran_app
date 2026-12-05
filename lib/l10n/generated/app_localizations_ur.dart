@@ -640,6 +640,24 @@ class AppLocalizationsUr extends AppLocalizations {
       'ہر روز باری باری ایک آیت اور بخاری و مسلم سے ایک صحیح حدیث۔';
 
   @override
+  String get dailyReminder => 'روزانہ یاد دہانی';
+
+  @override
+  String get dailyReminderHint => 'ہر روز آیت یا حدیث کی اطلاع';
+
+  @override
+  String get reminderTime => 'یاد دہانی کا وقت';
+
+  @override
+  String get notificationsBlocked =>
+      'اس ایپ کی اطلاعات بند ہیں۔ فون کی سیٹنگز میں انہیں آن کریں۔';
+
+  @override
+  String minutesShort(int count) {
+    return '$count منٹ';
+  }
+
+  @override
   String get hadithArabicSetting => 'حدیث کا عربی متن';
 
   @override
@@ -820,11 +838,6 @@ class AppLocalizationsUr extends AppLocalizations {
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString';
-  }
-
-  @override
-  String minutesShort(int count) {
-    return '$count منٹ';
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/reminder/daily_reminders.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'router.dart';
@@ -35,6 +36,9 @@ class _QuranAppState extends ConsumerState<QuranApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the daily reminder notifications in step with the settings,
+    // without rebuilding the app.
+    ref.listen(reminderSyncProvider, (_, _) {});
     // Only what the root uses: other settings must not rebuild the app.
     final (themeMode, language, quranFont, urduFont) = ref.watch(
       settingsControllerProvider.select(

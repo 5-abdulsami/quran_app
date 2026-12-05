@@ -33,6 +33,8 @@ class SettingsRepository {
   static const _hijriAdjustment = 'settings.hijriAdjustment';
   static const _playbackSpeed = 'settings.recitation.speed';
   static const _wifiOnly = 'settings.recitation.wifiOnly';
+  static const _reminder = 'settings.daily.reminder';
+  static const _reminderMinutes = 'settings.daily.reminderMinutes';
   static const _recentSearches = 'search.recent';
 
   static const int maxRecentSearches = 10;
@@ -99,6 +101,12 @@ class SettingsRepository {
           : defaults.playbackSpeed,
       downloadOnWifiOnly:
           _prefs.getBool(_wifiOnly) ?? defaults.downloadOnWifiOnly,
+      dailyReminder: _prefs.getBool(_reminder) ?? defaults.dailyReminder,
+      reminderMinutes:
+          (_prefs.getInt(_reminderMinutes) ?? defaults.reminderMinutes).clamp(
+            0,
+            24 * 60 - 1,
+          ),
     );
   }
 
@@ -174,6 +182,12 @@ class SettingsRepository {
     }
     if (changed((s) => s.downloadOnWifiOnly)) {
       await _prefs.setBool(_wifiOnly, settings.downloadOnWifiOnly);
+    }
+    if (changed((s) => s.dailyReminder)) {
+      await _prefs.setBool(_reminder, settings.dailyReminder);
+    }
+    if (changed((s) => s.reminderMinutes)) {
+      await _prefs.setInt(_reminderMinutes, settings.reminderMinutes);
     }
   }
 

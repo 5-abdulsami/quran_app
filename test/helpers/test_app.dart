@@ -9,6 +9,7 @@ import 'package:quran_app/app.dart';
 import 'package:quran_app/core/db/content_db.dart';
 import 'package:quran_app/core/db/user_db.dart';
 import 'package:quran_app/data/daily_content_repository.dart';
+import 'package:quran_app/features/reminder/daily_reminders.dart';
 import 'package:quran_app/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,10 +24,13 @@ class TestApp {
   /// An ordinary weekday: not a Friday, and not in Ramadan or Dhu al-Hijjah.
   static final defaultNow = DateTime(2026, 1, 5, 9);
 
-  TestApp._(this.content, this.user);
+  TestApp._(this.content, this.user, this.reminders);
 
   final ContentDatabase content;
   final UserDatabase user;
+
+  /// What the daily reminder scheduled.
+  final FakeReminderScheduler reminders;
 
   /// Pumps the app at [location] and waits until it has finished loading.
   static Future<TestApp> pump(
@@ -36,7 +40,9 @@ class TestApp {
     Size size = const Size(420, 900),
     DateTime? now,
     List<Override> overrides = const [],
+    FakeReminderScheduler? reminders,
   }) async {
+    final scheduler = reminders ?? FakeReminderScheduler();
     tester.view.physicalSize = size * tester.view.devicePixelRatio;
     addTearDown(tester.view.reset);
 
@@ -64,12 +70,13 @@ class TestApp {
           dailyContentRepositoryProvider.overrideWithValue(
             DailyContentRepository(PlatformAssetBundle()),
           ),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
           ...overrides,
         ],
         child: QuranApp(initialLocation: location),
       ),
     );
-    final app = TestApp._(content, user);
+    final app = TestApp._(content, user, scheduler);
     await app.settle(tester);
     return app;
   }
@@ -95,3 +102,33 @@ class TestApp {
     });
   }
 }
+
+/// Records what would be scheduled, with no platform plugin.
+class FakeReminderScheduler implements ReminderScheduler {
+  FakeReminderScheduler({this.allowed = true});
+
+  /// What the user answers when asked to allow notifications.
+  bool allowed;
+  List<PlannedReminder> scheduled = const [];
+  String? channelName;
+  int permissionRequests = 0;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return allowed;
+  }
+
+  @override
+  Future<void> replace(
+    List<PlannedReminder> reminders, {
+    required String channelName,
+  }) async {
+    scheduled = reminders;
+    this.channelName = channelName;
+  }
+
+  @override
+  Future<void> cancel() async => scheduled = const [];
+}
+

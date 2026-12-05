@@ -5,6 +5,8 @@ import '../../domain/daily/daily_content.dart';
 import '../../domain/models/app_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/l10n_labels.dart';
+import '../../ui/toast.dart';
+import '../reminder/daily_reminders.dart';
 import '../settings/settings_controller.dart';
 import 'daily_providers.dart';
 
@@ -62,6 +64,73 @@ class DailyCardSettings extends ConsumerWidget {
               : null,
         ),
         const _HijriAdjustmentTile(),
+        const _ReminderTiles(),
+      ],
+    );
+  }
+}
+
+/// The daily notification: on or off, and when it comes. Turning it on
+/// asks for permission to notify first.
+class _ReminderTiles extends ConsumerWidget {
+  const _ReminderTiles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final (on, minutes) = ref.watch(
+      settingsControllerProvider.select(
+        (s) => (s.dailyReminder, s.reminderMinutes),
+      ),
+    );
+    final controller = ref.read(settingsControllerProvider.notifier);
+    final time = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+
+    Future<void> toggle(bool turnOn) async {
+      if (turnOn &&
+          !await ref.read(reminderSchedulerProvider).requestPermission()) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showToast(l10n.notificationsBlocked);
+        }
+        return;
+      }
+      await controller.setDailyReminder(on: turnOn);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          key: const ValueKey('daily-reminder'),
+          secondary: const Icon(Icons.notifications_active_outlined),
+          title: Text(l10n.dailyReminder),
+          subtitle: Text(l10n.dailyReminderHint),
+          value: on,
+          onChanged: toggle,
+        ),
+        ListTile(
+          key: const ValueKey('reminder-time'),
+          enabled: on,
+          leading: const Icon(Icons.schedule),
+          title: Text(l10n.reminderTime),
+          trailing: Text(
+            time.format(context),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: on ? null : Theme.of(context).disabledColor,
+            ),
+          ),
+          onTap: () async {
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: time,
+            );
+            if (picked != null) {
+              await controller.setReminderMinutes(
+                picked.hour * 60 + picked.minute,
+              );
+            }
+          },
+        ),
       ],
     );
   }

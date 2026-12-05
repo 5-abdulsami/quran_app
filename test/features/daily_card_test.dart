@@ -301,12 +301,17 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
 
     await tester.scrollUntilVisible(
-      find.text('Hijri date adjustment'),
+      find.text('Ayah & Hadith of the Day'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await app.settle(tester);
     expect(find.text('Ayah & Hadith of the Day'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Hijri date adjustment'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await app.settle(tester);
 
     // 5 Jan 2026 is 16 Rajab 1447 by calculation.
     expect(find.textContaining('16 Rajab 1447 AH'), findsOneWidget);

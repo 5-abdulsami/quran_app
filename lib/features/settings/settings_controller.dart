@@ -116,6 +116,13 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDownloadOnWifiOnly({required bool wifiOnly}) =>
       _update(state.copyWith(downloadOnWifiOnly: wifiOnly));
 
+  Future<void> setDailyReminder({required bool on}) =>
+      _update(state.copyWith(dailyReminder: on));
+
+  /// [minutes] after midnight.
+  Future<void> setReminderMinutes(int minutes) =>
+      _update(state.copyWith(reminderMinutes: minutes.clamp(0, 24 * 60 - 1)));
+
   /// Hides every translation ("Arabic only"); the selection is kept.
   Future<void> showArabicOnly() =>
       _update(state.copyWith(showTranslation: false));

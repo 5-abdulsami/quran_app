@@ -640,6 +640,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Alternates daily between an ayah and a sahih hadith from Bukhari and Muslim.';
 
   @override
+  String get dailyReminder => 'Daily reminder';
+
+  @override
+  String get dailyReminderHint =>
+      'A notification each day with the Ayah or Hadith of the Day';
+
+  @override
+  String get reminderTime => 'Reminder time';
+
+  @override
+  String get notificationsBlocked =>
+      'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.';
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
   String get hadithArabicSetting => 'Arabic text of the hadith';
 
   @override
@@ -821,11 +840,6 @@ class AppLocalizationsEn extends AppLocalizations {
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString';
-  }
-
-  @override
-  String minutesShort(int count) {
-    return '$count min';
   }
 
   @override

@@ -1240,6 +1240,36 @@ abstract class AppLocalizations {
   /// **'Alternates daily between an ayah and a sahih hadith from Bukhari and Muslim.'**
   String get dailyContentHint;
 
+  /// No description provided for @dailyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get dailyReminder;
+
+  /// No description provided for @dailyReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification each day with the Ayah or Hadith of the Day'**
+  String get dailyReminderHint;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.'**
+  String get notificationsBlocked;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
   /// No description provided for @hadithArabicSetting.
   ///
   /// In en, this message translates to:
@@ -1479,12 +1509,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date}'**
   String onDate(DateTime date);
-
-  /// No description provided for @minutesShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min'**
-  String minutesShort(int count);
 
   /// No description provided for @loopSelection.
   ///

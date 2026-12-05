@@ -47,6 +47,8 @@ class AppSettings {
     this.hijriAdjustment = 0,
     this.playbackSpeed = 1,
     this.downloadOnWifiOnly = false,
+    this.dailyReminder = false,
+    this.reminderMinutes = 8 * 60,
   });
 
   /// The defaults, for "Reset to default".
@@ -118,6 +120,12 @@ class AppSettings {
   /// Recitation downloads wait for Wi-Fi (or Ethernet) when true.
   final bool downloadOnWifiOnly;
 
+  /// A notification each day with the Ayah / Hadith of the Day.
+  final bool dailyReminder;
+
+  /// When it comes, in minutes after midnight, local time.
+  final int reminderMinutes;
+
   Reciter get reciter => Reciters.arabicById(reciterId);
   Reciter get urduReciter => Reciters.urduById(urduReciterId);
 
@@ -152,6 +160,8 @@ class AppSettings {
     int? hijriAdjustment,
     double? playbackSpeed,
     bool? downloadOnWifiOnly,
+    bool? dailyReminder,
+    int? reminderMinutes,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     quranFont: quranFont ?? this.quranFont,
@@ -173,5 +183,7 @@ class AppSettings {
     hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
     playbackSpeed: playbackSpeed ?? this.playbackSpeed,
     downloadOnWifiOnly: downloadOnWifiOnly ?? this.downloadOnWifiOnly,
+    dailyReminder: dailyReminder ?? this.dailyReminder,
+    reminderMinutes: reminderMinutes ?? this.reminderMinutes,
   );
 }
