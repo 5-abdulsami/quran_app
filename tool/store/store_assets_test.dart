@@ -9,7 +9,6 @@
 //   python tool/store/finalize.py      (flattens to RGB, no alpha, for Play)
 
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,6 +36,7 @@ import 'package:quran_app/features/home_widget/home_widget_sync.dart';
 import 'package:quran_app/features/reminder/daily_reminders.dart';
 import 'package:quran_app/providers.dart';
 import 'package:quran_app/ui/widgets/mihrab_mark.dart';
+import 'package:quran_app/ui/widgets/star_lattice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/features/audio/recitation_controller_test.dart'
@@ -271,63 +271,6 @@ Widget _phoneFrame({required Widget app, required bool dark}) {
 
 // --- Graphics ---------------------------------------------------------------
 
-/// A lattice of eight-pointed stars, fading out downwards.
-class _StarLattice extends CustomPainter {
-  const _StarLattice(this.color, {this.cell = 64, this.fade = 0.62});
-  final Color color;
-  final double cell;
-
-  /// Where (as a fraction of the height) the pattern has faded away.
-  final double fade;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [color, color.withValues(alpha: 0)],
-        stops: [0, fade],
-      ).createShader(Offset.zero & size);
-    final r = cell * 0.30;
-    Path square(Offset c, double angle) {
-      final path = Path();
-      for (var i = 0; i < 4; i++) {
-        final a = angle + i * math.pi / 2 + math.pi / 4;
-        final p = c + Offset(math.cos(a), math.sin(a)) * r * math.sqrt2;
-        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      return path..close();
-    }
-
-    for (var y = cell / 2; y < size.height + cell; y += cell) {
-      for (var x = cell / 2; x < size.width + cell; x += cell) {
-        final c = Offset(x, y);
-        canvas
-          ..drawPath(square(c, 0), paint)
-          ..drawPath(square(c, math.pi / 4), paint);
-        // Tie each star to its neighbours, as the tiles of a real lattice.
-        canvas
-          ..drawLine(
-            c + Offset(r * 1.42, 0),
-            c + Offset(cell - r * 1.42, 0),
-            paint,
-          )
-          ..drawLine(
-            c + Offset(0, r * 1.42),
-            c + Offset(0, cell - r * 1.42),
-            paint,
-          );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StarLattice oldDelegate) => false;
-}
-
 /// A soft round glow.
 Widget _glow(Color color, double size) => IgnorePointer(
   child: Container(
@@ -501,7 +444,7 @@ Widget _canvas({required _Shot shot, required List<Widget> phones}) {
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: _StarLattice(
+              painter: StarLatticePainter(
                 (onGreen ? _gold : _green).withValues(
                   alpha: onGreen ? 0.16 : 0.09,
                 ),
@@ -1088,7 +1031,7 @@ class _FeatureGraphic extends StatelessWidget {
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: _StarLattice(
+                painter: StarLatticePainter(
                   _gold.withValues(alpha: 0.13),
                   cell: 70,
                   fade: 1.1,

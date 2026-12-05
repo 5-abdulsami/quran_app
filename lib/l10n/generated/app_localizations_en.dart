@@ -54,6 +54,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
+  String get shareAsImage => 'Share as image';
+
+  @override
+  String get imageStyleGreen => 'Green';
+
+  @override
+  String get imageStyleCream => 'Cream';
+
+  @override
+  String get imageStyleNight => 'Night';
+
+  @override
+  String get shareImageFailed => 'Could not make the image. Please try again.';
+
+  @override
   String get back => 'Back';
 
   @override

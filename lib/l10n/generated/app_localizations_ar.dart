@@ -54,6 +54,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get share => 'مشاركة';
 
   @override
+  String get shareAsImage => 'مشاركة كصورة';
+
+  @override
+  String get imageStyleGreen => 'أخضر';
+
+  @override
+  String get imageStyleCream => 'كريمي';
+
+  @override
+  String get imageStyleNight => 'ليلي';
+
+  @override
+  String get shareImageFailed => 'تعذّر إنشاء الصورة. حاول مرة أخرى.';
+
+  @override
   String get back => 'رجوع';
 
   @override

@@ -54,6 +54,21 @@ class AppLocalizationsUr extends AppLocalizations {
   String get share => 'شیئر کریں';
 
   @override
+  String get shareAsImage => 'تصویر کے طور پر شیئر کریں';
+
+  @override
+  String get imageStyleGreen => 'سبز';
+
+  @override
+  String get imageStyleCream => 'کریم';
+
+  @override
+  String get imageStyleNight => 'رات';
+
+  @override
+  String get shareImageFailed => 'تصویر نہیں بن سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
   String get back => 'واپس';
 
   @override

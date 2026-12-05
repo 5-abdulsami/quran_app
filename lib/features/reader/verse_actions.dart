@@ -13,6 +13,7 @@ import '../../router.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/translate_icon.dart';
 import '../audio/recitation_controller.dart';
+import '../share_image/verse_image.dart';
 import '../word_by_word/word_by_word_sheet.dart';
 
 /// Opens the per-verse actions sheet: play, copy, share, bookmark, navigate.
@@ -168,6 +169,15 @@ class _VerseActionsSheet extends ConsumerWidget {
                     subject: "Qur'an ${ayah.verseKey}",
                   ),
                 );
+              },
+            ),
+            _Action(
+              icon: Icons.image_outlined,
+              label: l10n.shareAsImage,
+              onTap: () {
+                final host = Navigator.of(context).context;
+                Navigator.of(context).pop();
+                showVerseImage(host, ayah: ayah, surah: surah);
               },
             ),
             _Action(

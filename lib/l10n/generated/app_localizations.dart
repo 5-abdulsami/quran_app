@@ -190,6 +190,36 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get share;
 
+  /// No description provided for @shareAsImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get shareAsImage;
+
+  /// No description provided for @imageStyleGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get imageStyleGreen;
+
+  /// No description provided for @imageStyleCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get imageStyleCream;
+
+  /// No description provided for @imageStyleNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get imageStyleNight;
+
+  /// No description provided for @shareImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the image. Please try again.'**
+  String get shareImageFailed;
+
   /// No description provided for @back.
   ///
   /// In en, this message translates to:
