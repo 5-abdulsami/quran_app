@@ -1306,6 +1306,36 @@ abstract class AppLocalizations {
   /// **'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.'**
   String get notificationsBlocked;
 
+  /// No description provided for @jumuahMubarak.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu‘ah Mubarak'**
+  String get jumuahMubarak;
+
+  /// No description provided for @fridayKahfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Surah Al-Kahf on Friday is a Sunnah.'**
+  String get fridayKahfHint;
+
+  /// No description provided for @readKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Al-Kahf'**
+  String get readKahf;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @kahfProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Kahf · {verseKey} · continue'**
+  String kahfProgress(String verseKey);
+
   /// No description provided for @minutesShort.
   ///
   /// In en, this message translates to:

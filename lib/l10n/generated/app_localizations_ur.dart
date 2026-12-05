@@ -674,6 +674,23 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس ایپ کی اطلاعات بند ہیں۔ فون کی سیٹنگز میں انہیں آن کریں۔';
 
   @override
+  String get jumuahMubarak => 'جمعہ مبارک';
+
+  @override
+  String get fridayKahfHint => 'جمعہ کے دن سورۂ کہف پڑھنا سنت ہے۔';
+
+  @override
+  String get readKahf => 'سورۂ کہف پڑھیں';
+
+  @override
+  String get listen => 'سنیں';
+
+  @override
+  String kahfProgress(String verseKey) {
+    return 'سورۂ کہف · $verseKey · جاری رکھیں';
+  }
+
+  @override
   String minutesShort(int count) {
     return '$count منٹ';
   }

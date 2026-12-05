@@ -675,6 +675,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.';
 
   @override
+  String get jumuahMubarak => 'Jumu‘ah Mubarak';
+
+  @override
+  String get fridayKahfHint => 'Reading Surah Al-Kahf on Friday is a Sunnah.';
+
+  @override
+  String get readKahf => 'Read Al-Kahf';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String kahfProgress(String verseKey) {
+    return 'Al-Kahf · $verseKey · continue';
+  }
+
+  @override
   String minutesShort(int count) {
     return '$count min';
   }

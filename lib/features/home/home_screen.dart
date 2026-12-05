@@ -18,6 +18,7 @@ import '../bookmarks/bookmark_tile.dart';
 import '../daily/daily_reminder_card.dart';
 import '../juz/juz_index_screen.dart';
 import '../khatam/khatam_card.dart';
+import 'friday_kahf_card.dart';
 
 /// Continue reading, go to any verse, shortcuts, the Ayah / Hadith of the
 /// Day and recent bookmarks: the things used most come first.
@@ -40,6 +41,8 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: readableChildren([
           _ContinueReadingCard(surahs: surahs),
+          // Fridays only.
+          const FridayKahfCard(),
           const SizedBox(height: 16),
           const _GoToVerseField(),
           const SizedBox(height: 24),

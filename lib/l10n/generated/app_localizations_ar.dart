@@ -683,6 +683,23 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإشعارات متوقفة لهذا التطبيق. فعّلها من إعدادات الهاتف.';
 
   @override
+  String get jumuahMubarak => 'جمعة مباركة';
+
+  @override
+  String get fridayKahfHint => 'قراءة سورة الكهف يوم الجمعة سنة.';
+
+  @override
+  String get readKahf => 'اقرأ سورة الكهف';
+
+  @override
+  String get listen => 'استمع';
+
+  @override
+  String kahfProgress(String verseKey) {
+    return 'الكهف · $verseKey · تابع';
+  }
+
+  @override
   String minutesShort(int count) {
     return '$count د';
   }
