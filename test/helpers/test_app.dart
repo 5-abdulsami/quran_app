@@ -44,6 +44,9 @@ class TestApp {
     Map<String, Object> prefs = const {},
     Size size = const Size(420, 900),
     DateTime? now,
+
+    /// A clock the test moves on; overrides [now].
+    DateTime Function()? clock,
     List<Override> overrides = const [],
     FakeReminderScheduler? reminders,
   }) async {
@@ -69,7 +72,7 @@ class TestApp {
           audioStoreDirectoryProvider.overrideWithValue(
             Directory.systemTemp.createTempSync('quran_audio_'),
           ),
-          clockProvider.overrideWithValue(() => now ?? defaultNow),
+          clockProvider.overrideWithValue(clock ?? () => now ?? defaultNow),
           // A bundle per app: rootBundle caches each asset's Future, and one
           // completed inside an earlier test's zone never resolves in a later
           // test.

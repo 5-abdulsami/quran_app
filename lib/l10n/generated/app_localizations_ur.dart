@@ -691,9 +691,47 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String minutesShort(int count) {
-    return '$count منٹ';
+  String get yourReading => 'آپ کی تلاوت';
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مسلسل $count دن',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get noStreak => 'سلسلہ شروع کرنے کے لیے آج تلاوت کریں';
+
+  @override
+  String minutesThisWeek(int minutes) {
+    return 'اس ہفتے $minutes منٹ';
+  }
+
+  @override
+  String get bestStreak => 'سب سے طویل سلسلہ';
+
+  @override
+  String get currentStreak => 'موجودہ سلسلہ';
+
+  @override
+  String get daysRead => 'تلاوت کے دن';
+
+  @override
+  String get khatamsCompleted => 'مکمل ختم';
+
+  @override
+  String get thisWeek => 'اس ہفتے';
+
+  @override
+  String get last30Days => 'پچھلے 30 دن';
+
+  @override
+  String get readingStatsHint =>
+      'ایک منٹ تلاوت کرنے، یا ختم کی کوئی تلاوت مکمل کرنے سے دن شمار ہوتا ہے۔';
 
   @override
   String get khatamPlanner => 'ختمِ قرآن پلان';
@@ -990,6 +1028,11 @@ class AppLocalizationsUr extends AppLocalizations {
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count منٹ';
   }
 
   @override

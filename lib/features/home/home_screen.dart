@@ -18,6 +18,7 @@ import '../bookmarks/bookmark_tile.dart';
 import '../daily/daily_reminder_card.dart';
 import '../juz/juz_index_screen.dart';
 import '../khatam/khatam_card.dart';
+import '../stats/stats_screen.dart';
 import 'friday_kahf_card.dart';
 
 /// Continue reading, go to any verse, shortcuts, the Ayah / Hadith of the
@@ -52,6 +53,8 @@ class HomeScreen extends ConsumerWidget {
           const DailyReminderCard(),
           const SizedBox(height: 24),
           const KhatamCard(),
+          // Once there is reading to show.
+          const ReadingStatsCard(),
           if (recent.isNotEmpty && surahs.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(

@@ -7,6 +7,7 @@ import '../../domain/khatam/khatam_plan.dart';
 import '../../domain/models/ayah.dart';
 import '../../providers.dart';
 import '../daily/daily_providers.dart';
+import '../stats/reading_stats.dart';
 
 /// Keeps the Khatam plan in SharedPreferences, as JSON.
 class KhatamRepository {
@@ -55,7 +56,15 @@ class KhatamController extends Notifier<KhatamPlan?> {
 
   Future<void> toggle(int index) async {
     final plan = state;
-    if (plan != null) await _set(plan.toggled(index));
+    if (plan == null) return;
+    final next = plan.toggled(index);
+    await _set(next);
+    final log = ref.read(readingLogProvider.notifier);
+    // A reading ticked off is a day read; the last one, a Khatam.
+    if (next.done.contains(index)) await log.markReadToday();
+    if (next.finished != plan.finished) {
+      await log.countKhatam(next.finished ? 1 : -1);
+    }
   }
 
   /// Ticks off the next reading.

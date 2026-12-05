@@ -19,6 +19,7 @@ import '../audio/player_bar.dart';
 import '../audio/recitation_controller.dart';
 import '../audio/recitation_follow.dart';
 import '../reader/reader_controls.dart';
+import '../stats/reading_stats.dart';
 import 'mushaf_ayah_sheet.dart';
 import 'mushaf_page_view.dart';
 import 'mushaf_providers.dart';
@@ -46,7 +47,7 @@ class MushafScreen extends ConsumerStatefulWidget {
 }
 
 class _MushafScreenState extends ConsumerState<MushafScreen>
-    with KeepAwakeWhileReading {
+    with KeepAwakeWhileReading, TimesReading {
   final _scroll = ItemScrollController();
   final _positions = ItemPositionsListener.create();
   final _locator = MushafVerseLocator();

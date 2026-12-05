@@ -11,6 +11,7 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/widgets/async_value_view.dart';
 import '../audio/player_bar.dart';
+import '../stats/reading_stats.dart';
 import 'reader_controls.dart';
 import 'reader_display_sheet.dart';
 import 'reader_items.dart';
@@ -72,7 +73,7 @@ class ReaderScaffold extends ConsumerStatefulWidget {
 }
 
 class _ReaderScaffoldState extends ConsumerState<ReaderScaffold>
-    with KeepAwakeWhileReading {
+    with KeepAwakeWhileReading, TimesReading {
   final _readerKey = GlobalKey<ReaderViewState>();
 
   /// The verse at the top of the screen, for the subtitle and progress line.

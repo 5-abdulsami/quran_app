@@ -1336,11 +1336,71 @@ abstract class AppLocalizations {
   /// **'Al-Kahf · {verseKey} · continue'**
   String kahfProgress(String verseKey);
 
-  /// No description provided for @minutesShort.
+  /// No description provided for @yourReading.
   ///
   /// In en, this message translates to:
-  /// **'{count} min'**
-  String minutesShort(int count);
+  /// **'Your reading'**
+  String get yourReading;
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day streak} other{{count} day streak}}'**
+  String streakDays(int count);
+
+  /// No description provided for @noStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Read today to start a streak'**
+  String get noStreak;
+
+  /// No description provided for @minutesThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min this week'**
+  String minutesThisWeek(int minutes);
+
+  /// No description provided for @bestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak'**
+  String get bestStreak;
+
+  /// No description provided for @currentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get currentStreak;
+
+  /// No description provided for @daysRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Days read'**
+  String get daysRead;
+
+  /// No description provided for @khatamsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatams completed'**
+  String get khatamsCompleted;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @last30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get last30Days;
+
+  /// No description provided for @readingStatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A day counts once you read for a minute, or tick off a Khatam reading.'**
+  String get readingStatsHint;
 
   /// No description provided for @khatamPlanner.
   ///
@@ -1731,6 +1791,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date}'**
   String onDate(DateTime date);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
 
   /// No description provided for @loopSelection.
   ///

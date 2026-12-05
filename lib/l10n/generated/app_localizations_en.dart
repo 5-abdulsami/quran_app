@@ -692,9 +692,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String minutesShort(int count) {
-    return '$count min';
+  String get yourReading => 'Your reading';
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count day streak',
+      one: '1 day streak',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get noStreak => 'Read today to start a streak';
+
+  @override
+  String minutesThisWeek(int minutes) {
+    return '$minutes min this week';
+  }
+
+  @override
+  String get bestStreak => 'Best streak';
+
+  @override
+  String get currentStreak => 'Current streak';
+
+  @override
+  String get daysRead => 'Days read';
+
+  @override
+  String get khatamsCompleted => 'Khatams completed';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get last30Days => 'Last 30 days';
+
+  @override
+  String get readingStatsHint =>
+      'A day counts once you read for a minute, or tick off a Khatam reading.';
 
   @override
   String get khatamPlanner => 'Khatam planner';
@@ -995,6 +1034,11 @@ class AppLocalizationsEn extends AppLocalizations {
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
   }
 
   @override

@@ -700,9 +700,50 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String minutesShort(int count) {
-    return '$count د';
+  String get yourReading => 'قراءتك';
+
+  @override
+  String streakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا متتاليًا',
+      few: '$count أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم واحد متتالٍ',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get noStreak => 'اقرأ اليوم لتبدأ سلسلتك';
+
+  @override
+  String minutesThisWeek(int minutes) {
+    return '$minutes دقيقة هذا الأسبوع';
+  }
+
+  @override
+  String get bestStreak => 'أطول سلسلة';
+
+  @override
+  String get currentStreak => 'السلسلة الحالية';
+
+  @override
+  String get daysRead => 'أيام القراءة';
+
+  @override
+  String get khatamsCompleted => 'الختمات المكتملة';
+
+  @override
+  String get thisWeek => 'هذا الأسبوع';
+
+  @override
+  String get last30Days => 'آخر 30 يومًا';
+
+  @override
+  String get readingStatsHint =>
+      'يُحسب اليوم بقراءة دقيقة، أو بإتمام ورد من خطة الختم.';
 
   @override
   String get khatamPlanner => 'خطة ختم القرآن';
@@ -1016,6 +1057,11 @@ class AppLocalizationsAr extends AppLocalizations {
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count د';
   }
 
   @override
