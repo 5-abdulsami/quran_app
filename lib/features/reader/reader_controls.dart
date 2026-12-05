@@ -250,20 +250,37 @@ class _SizeSlider extends StatelessWidget {
   );
 }
 
-/// Keeps the screen on while a reader is open, when the setting asks for it.
+/// Keeps the screen on while a reader is open, when the setting asks for it
+/// (on by default), following the setting if it changes meanwhile.
 mixin KeepAwakeWhileReading<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
   @override
   void initState() {
     super.initState();
-    if (ref.read(settingsControllerProvider).keepScreenAwake) {
-      WakelockPlus.enable().ignore();
-    }
+    _container; // Resolved now: in dispose it can no longer be looked up.
+    ref.listenManual(
+      settingsControllerProvider.select((s) => s.keepScreenAwake),
+      (_, keepAwake) => ref.read(screenWakeProvider)(on: keepAwake),
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
-    WakelockPlus.disable().ignore();
+    _container.read(screenWakeProvider)(on: false);
     super.dispose();
   }
+
+  /// Read once: `ref` can no longer be used in dispose.
+  late final ProviderContainer _container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
 }
+
+/// Turns the screen's keep-awake on or off. Overridden in tests.
+final screenWakeProvider = Provider<void Function({required bool on})>(
+  (ref) =>
+      ({required on}) =>
+          (on ? WakelockPlus.enable() : WakelockPlus.disable()).ignore(),
+);
