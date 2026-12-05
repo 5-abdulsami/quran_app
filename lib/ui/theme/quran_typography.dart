@@ -128,9 +128,9 @@ abstract final class QuranFonts {
   static QuranFontSpec of(QuranFont font) =>
       all.firstWhere((spec) => spec.font == font);
 
-  /// The default (the first entry): KFGQPC Nastaleeq, the King Fahd Complex's
-  /// Indo-Pak script, the one most of the app's readers learned from.
-  static QuranFontSpec get standard => all.first;
+  /// The default font ([AppSettings.defaults]): IndoPak Nastaleeq, the
+  /// Indo-Pak script most of the app's readers learned from.
+  static QuranFontSpec get standard => of(AppSettings.defaults.quranFont);
 }
 
 /// Bundled fonts that are not Quran-font choices but still ship, with their

@@ -27,8 +27,8 @@ abstract final class AppLanguages {
 @immutable
 class AppSettings {
   const AppSettings({
-    this.themeMode = AppThemeMode.system,
-    this.quranFont = QuranFont.kfgqpcNastaleeq,
+    this.themeMode = AppThemeMode.sepia,
+    this.quranFont = QuranFont.indoPakNastaleeq,
     this.urduFont = UrduFont.nastaliq,
     this.languageCode,
     this.arabicFontSize = 30,
@@ -67,7 +67,7 @@ class AppSettings {
 
   final AppThemeMode themeMode;
 
-  /// Font for Quranic text (KFGQPC Nastaleeq by default).
+  /// Font for Quranic text (IndoPak Nastaleeq by default).
   final QuranFont quranFont;
 
   /// Font for Urdu translations and hadith.

@@ -12,12 +12,14 @@ import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/time_ago.dart';
+import '../../ui/widgets/mihrab_mark.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../bookmarks/bookmark_providers.dart';
 import '../bookmarks/bookmark_tile.dart';
 import '../daily/daily_reminder_card.dart';
 import '../juz/juz_index_screen.dart';
 import '../khatam/khatam_card.dart';
+import '../settings/settings_controller.dart';
 import '../stats/stats_screen.dart';
 import 'friday_kahf_card.dart';
 
@@ -31,10 +33,30 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
     final recent = ref.watch(bookmarkedVersesProvider).value ?? const [];
+    final showDailyCard = ref.watch(
+      settingsControllerProvider.select((s) => s.showDailyCard),
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The app's mark, in the theme's primary colour.
+            ExcludeSemantics(
+              child: SizedBox.square(
+                dimension: 28,
+                child: CustomPaint(
+                  painter: MihrabMarkPainter(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(child: Text(l10n.appTitle)),
+          ],
+        ),
         actions: const [SettingsAction()],
       ),
       body: ListView(
@@ -51,7 +73,8 @@ class HomeScreen extends ConsumerWidget {
           _Shortcuts(surahs: surahs),
           const SizedBox(height: 24),
           const DailyReminderCard(),
-          const SizedBox(height: 24),
+          // The card can be turned off in Settings: no gap is left for it.
+          if (showDailyCard) const SizedBox(height: 24),
           const KhatamCard(),
           // Once there is reading to show.
           const ReadingStatsCard(),
