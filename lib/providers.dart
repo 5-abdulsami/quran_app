@@ -22,6 +22,7 @@ import 'data/reading_position_repository.dart';
 import 'data/recitation_audio_store.dart';
 import 'data/settings_repository.dart';
 import 'data/translation_download_service.dart';
+import 'data/word_meanings_repository.dart';
 import 'domain/models/juz.dart';
 import 'domain/models/surah.dart';
 import 'domain/models/translation_edition.dart';
@@ -58,6 +59,11 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 
 final quranRepositoryProvider = Provider<QuranRepository>(
   (ref) => QuranRepository(ref.watch(contentDatabaseProvider)),
+);
+
+/// The bundled Urdu word-by-word meanings.
+final wordMeaningsRepositoryProvider = Provider<WordMeaningsRepository>(
+  (ref) => WordMeaningsRepository(rootBundle),
 );
 
 /// The bundled Ayah / Hadith of the Day catalogue.

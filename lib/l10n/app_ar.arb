@@ -92,6 +92,8 @@
   "filterSurahs": "ابحث بالرقم أو الاسم",
   "filterAll": "الكل",
 
+  "wordByWord": "كلمة بكلمة",
+  "wordMeaningsCredit": "المعاني الأردية للكلمات: Quran.com",
   "copyArabic": "نسخ النص العربي",
   "copyTranslation": "نسخ الترجمة",
   "copyBoth": "نسخ النص والترجمة",

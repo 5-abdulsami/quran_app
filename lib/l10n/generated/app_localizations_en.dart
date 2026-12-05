@@ -294,6 +294,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
+  String get wordByWord => 'Word by word';
+
+  @override
+  String get wordMeaningsCredit => 'Urdu word meanings: Quran.com';
+
+  @override
   String get copyArabic => 'Copy Arabic';
 
   @override

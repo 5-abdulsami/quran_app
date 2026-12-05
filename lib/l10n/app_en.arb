@@ -102,6 +102,8 @@
   "filterSurahs": "Filter by number or name",
   "filterAll": "All",
 
+  "wordByWord": "Word by word",
+  "wordMeaningsCredit": "Urdu word meanings: Quran.com",
   "copyArabic": "Copy Arabic",
   "copyTranslation": "Copy translation",
   "copyBoth": "Copy Arabic and translation",

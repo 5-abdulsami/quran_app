@@ -297,6 +297,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filterAll => 'الكل';
 
   @override
+  String get wordByWord => 'كلمة بكلمة';
+
+  @override
+  String get wordMeaningsCredit => 'المعاني الأردية للكلمات: Quran.com';
+
+  @override
   String get copyArabic => 'نسخ النص العربي';
 
   @override

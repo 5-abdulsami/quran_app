@@ -616,6 +616,18 @@ abstract class AppLocalizations {
   /// **'All'**
   String get filterAll;
 
+  /// No description provided for @wordByWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word by word'**
+  String get wordByWord;
+
+  /// No description provided for @wordMeaningsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu word meanings: Quran.com'**
+  String get wordMeaningsCredit;
+
   /// No description provided for @copyArabic.
   ///
   /// In en, this message translates to:

@@ -13,6 +13,7 @@ import '../../router.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/translate_icon.dart';
 import '../audio/recitation_controller.dart';
+import '../word_by_word/word_by_word_sheet.dart';
 
 /// Opens the per-verse actions sheet: play, copy, share, bookmark, navigate.
 ///
@@ -103,6 +104,16 @@ class _VerseActionsSheet extends ConsumerWidget {
                 ref
                     .read(recitationControllerProvider.notifier)
                     .playSurah(surah, fromAyah: ayah.ayahNumber);
+              },
+            ),
+            _Action(
+              icon: Icons.view_module_outlined,
+              label: l10n.wordByWord,
+              onTap: () {
+                // The screen underneath opens it: this sheet is closing.
+                final host = Navigator.of(context).context;
+                Navigator.of(context).pop();
+                showWordByWord(host, ayah: ayah, surah: surah);
               },
             ),
             _Action(

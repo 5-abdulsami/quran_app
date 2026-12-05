@@ -65,6 +65,8 @@ flutter:
   assets:
     - assets/db/
     - assets/daily/
+    # Urdu word-by-word meanings, one file per surah.
+    - assets/wbw/ur/
     - assets/fonts/LICENSE-kfgqpc-nastaleeq.txt
     - assets/fonts/LICENSE-indopak-nastaleeq.txt
     - assets/fonts/OFL-scheherazade-new.txt

@@ -294,6 +294,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get filterAll => 'تمام';
 
   @override
+  String get wordByWord => 'لفظ بہ لفظ';
+
+  @override
+  String get wordMeaningsCredit => 'اردو لفظی معانی: Quran.com';
+
+  @override
   String get copyArabic => 'عربی نقل کریں';
 
   @override

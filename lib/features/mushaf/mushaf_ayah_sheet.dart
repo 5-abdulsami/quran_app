@@ -13,6 +13,7 @@ import '../../ui/widgets/translation_text.dart';
 import '../audio/recitation_controller.dart';
 import '../reader/verse_actions.dart';
 import '../settings/settings_controller.dart';
+import '../word_by_word/word_by_word_sheet.dart';
 
 /// What a tap on a verse in the mushaf opens: its translations, and the
 /// everyday actions. Everything else (copy, share, detail) is one tap further,
@@ -136,6 +137,15 @@ class _MushafAyahSheet extends ConsumerWidget {
                       label: Text(
                         bookmarked ? l10n.removeBookmark : l10n.bookmarkVerse,
                       ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('mushaf-word-by-word'),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        showWordByWord(host, ayah: ayah, surah: surah);
+                      },
+                      icon: const Icon(Icons.view_module_outlined),
+                      label: Text(l10n.wordByWord),
                     ),
                     OutlinedButton.icon(
                       onPressed: translated == null

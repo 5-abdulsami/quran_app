@@ -85,6 +85,8 @@ class AboutScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+              Text(l10n.wordByWord, style: theme.textTheme.titleSmall),
+              Text(l10n.wordMeaningsCredit),
             ],
           ),
           _Card(
