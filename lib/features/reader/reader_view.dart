@@ -13,6 +13,7 @@ import '../../router.dart';
 import '../../ui/system_ui.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../audio/recitation_controller.dart';
+import '../audio/recitation_follow.dart';
 import '../settings/settings_controller.dart';
 import 'ayah_tile.dart';
 import 'reader_items.dart';
@@ -147,19 +148,25 @@ class ReaderViewState extends ConsumerState<ReaderView> {
   }
 
   /// Keeps the verse being recited on screen.
+  /// Keeps the verse being recited in view, in the upper part of the
+  /// screen so the verses after it show too. A verse already there stays
+  /// put; and a reader who has just scrolled away is not pulled back.
   void _follow(String verseKey) {
     final index = _indexFor(verseKey);
     if (index == null || !_scroll.isAttached) return;
+    if (recitationFollowPaused(_lastUserScroll)) return;
     final target = widget.content.indexOf(verseKey);
-    final onScreen = _positions.itemPositions.value.any(
+    final comfortable = _positions.itemPositions.value.any(
       (p) =>
           p.index == target &&
-          p.itemLeadingEdge >= 0 &&
-          p.itemTrailingEdge <= 1,
+          p.itemLeadingEdge >= -0.001 &&
+          p.itemLeadingEdge <= recitationFollowBand,
     );
-    if (onScreen) return;
+    if (comfortable) return;
+    _tracking = true;
     _scroll.scrollTo(
       index: index,
+      alignment: index == target ? recitationFollowAlignment : 0,
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeInOut,
     );
@@ -197,7 +204,13 @@ class ReaderViewState extends ConsumerState<ReaderView> {
   }
 
   /// The reader's own drag or fling (not a programmatic scroll).
+  /// When the reader last scrolled by hand.
+  DateTime? _lastUserScroll;
+
   bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.direction != ScrollDirection.idle) {
+      _lastUserScroll = DateTime.now();
+    }
     if (!_tracking && notification.direction != ScrollDirection.idle) {
       _tracking = true;
       _onPositionsChanged();

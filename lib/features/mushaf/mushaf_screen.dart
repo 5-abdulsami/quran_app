@@ -17,6 +17,7 @@ import '../../ui/system_ui.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../audio/player_bar.dart';
 import '../audio/recitation_controller.dart';
+import '../audio/recitation_follow.dart';
 import '../reader/reader_controls.dart';
 import 'mushaf_ayah_sheet.dart';
 import 'mushaf_page_view.dart';
@@ -182,6 +183,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// Saves the verse at the top of the screen, or else the first verse of
   /// the page on screen, once that page has loaded.
   void _save() {
+    // Found again now if the screen is still up: a page that was still
+    // loading when the save was scheduled has been laid out since.
+    if (mounted) _top = _verseAtTop() ?? _top;
     final verse =
         _top ?? _container.read(mushafPageProvider(_page)).value?.firstAyah;
     if (verse != null) {
@@ -189,9 +193,13 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     }
   }
 
+  /// When the reader last scrolled by hand.
+  DateTime? _lastUserScroll;
+
   bool _onUserScroll(UserScrollNotification notification) {
     if (notification.direction == ScrollDirection.idle) return false;
     _userScrolled = true;
+    _lastUserScroll = DateTime.now();
     if (!_tracking) {
       _tracking = true;
       _scheduleSave();
@@ -211,20 +219,59 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     curve: Curves.easeInOutCubic,
   );
 
-  /// Keeps the page of the verse being recited on screen.
+  /// Keeps the verse being recited in view, verse by verse (a page is
+  /// several screens long): in the upper part of the screen, so the verses
+  /// after it show too. A verse already there stays put; and a reader who
+  /// has just scrolled away is not pulled back.
   Future<void> _follow(String verseKey) async {
+    if (recitationFollowPaused(_lastUserScroll)) return;
     final ayah = await ref.read(quranRepositoryProvider).ayah(verseKey);
     if (ayah == null || !mounted || !_scroll.isAttached) return;
-    final onScreen = _positions.itemPositions.value.any(
-      (p) => p.index == ayah.page - 1 && p.itemTrailingEdge > 0.1,
-    );
-    if (onScreen) return;
+    final index = ayah.page - 1;
+    const duration = Duration(milliseconds: 450);
+
+    if (!_alignVerse(verseKey, index, duration)) {
+      // Its page is not laid out: bring the page, then the verse.
+      _tracking = true;
+      await _scroll.scrollTo(
+        index: index,
+        duration: duration,
+        curve: Curves.easeInOut,
+      );
+      await ref.read(mushafPageProvider(ayah.page).future);
+      await WidgetsBinding.instance.endOfFrame;
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted && _scroll.isAttached) {
+        _alignVerse(verseKey, index, duration);
+        // The page loaded after the scroll: note the place now.
+        _scheduleSave();
+      }
+    }
+  }
+
+  /// Scrolls [verseKey] (on the page at list [index]) near the top of the
+  /// screen unless it is already in view. False when it is not laid out.
+  bool _alignVerse(String verseKey, int index, Duration duration) {
+    final viewport = _viewport;
+    final verseTop = _locator.topOf(verseKey);
+    final item = _positions.itemPositions.value
+        .where((p) => p.index == index)
+        .firstOrNull;
+    if (viewport == null || verseTop == null || item == null) return false;
+    final (top, height) = viewport;
+    final from = (verseTop - top) / height;
+    if (from >= 0 && from <= recitationFollowBand) return true;
     _tracking = true;
-    await _scroll.scrollTo(
-      index: ayah.page - 1,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeInOut,
-    );
+    final shift = from - recitationFollowAlignment;
+    _scroll
+        .scrollTo(
+          index: index,
+          alignment: item.itemLeadingEdge - shift,
+          duration: duration,
+          curve: Curves.easeInOut,
+        )
+        .ignore();
+    return true;
   }
 
   /// The surah reader, at the first verse of the page on screen.
