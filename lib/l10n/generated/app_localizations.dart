@@ -1270,6 +1270,156 @@ abstract class AppLocalizations {
   /// **'{count} min'**
   String minutesShort(int count);
 
+  /// No description provided for @khatamPlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatam planner'**
+  String get khatamPlanner;
+
+  /// No description provided for @khatamPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the whole Quran in 30 days, or in as many days as you like.'**
+  String get khatamPromo;
+
+  /// No description provided for @khatamSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the Quran in'**
+  String get khatamSetupTitle;
+
+  /// No description provided for @khatamDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String khatamDays(int count);
+
+  /// No description provided for @khatamPagesPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'About {pages} pages a day'**
+  String khatamPagesPerDay(int pages);
+
+  /// No description provided for @khatamStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start plan'**
+  String get khatamStart;
+
+  /// No description provided for @khatamStartsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today, ends {date}'**
+  String khatamStartsToday(String date);
+
+  /// No description provided for @khatamDayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {days}'**
+  String khatamDayOf(int day, int days);
+
+  /// No description provided for @khatamOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get khatamOnTrack;
+
+  /// No description provided for @khatamBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day behind} other{{count} days behind}}'**
+  String khatamBehind(int count);
+
+  /// No description provided for @khatamAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ahead} other{{count} days ahead}}'**
+  String khatamAhead(int count);
+
+  /// No description provided for @khatamNextReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reading'**
+  String get khatamNextReading;
+
+  /// No description provided for @khatamDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String khatamDayLabel(int day);
+
+  /// No description provided for @khatamPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {from}–{to}'**
+  String khatamPages(int from, int to);
+
+  /// No description provided for @khatamOnePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String khatamOnePage(int page);
+
+  /// No description provided for @khatamRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get khatamRead;
+
+  /// No description provided for @khatamMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get khatamMarkRead;
+
+  /// No description provided for @khatamReadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} readings done'**
+  String khatamReadCount(int done, int total);
+
+  /// No description provided for @khatamFinishBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String khatamFinishBy(String date);
+
+  /// No description provided for @khatamComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatam complete'**
+  String get khatamComplete;
+
+  /// No description provided for @khatamCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'MashaAllah! You have read the whole Quran. May Allah accept it from you.'**
+  String get khatamCompleteBody;
+
+  /// No description provided for @khatamNewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new plan'**
+  String get khatamNewPlan;
+
+  /// No description provided for @khatamEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End plan'**
+  String get khatamEnd;
+
+  /// No description provided for @khatamEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End this plan? Its progress will be cleared.'**
+  String get khatamEndConfirm;
+
+  /// No description provided for @khatamAllReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'All readings'**
+  String get khatamAllReadings;
+
   /// No description provided for @hadithArabicSetting.
   ///
   /// In en, this message translates to:

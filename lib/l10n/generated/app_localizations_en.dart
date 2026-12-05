@@ -659,6 +659,123 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get khatamPlanner => 'Khatam planner';
+
+  @override
+  String get khatamPromo =>
+      'Finish the whole Quran in 30 days, or in as many days as you like.';
+
+  @override
+  String get khatamSetupTitle => 'Finish the Quran in';
+
+  @override
+  String khatamDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamPagesPerDay(int pages) {
+    return 'About $pages pages a day';
+  }
+
+  @override
+  String get khatamStart => 'Start plan';
+
+  @override
+  String khatamStartsToday(String date) {
+    return 'Starts today, ends $date';
+  }
+
+  @override
+  String khatamDayOf(int day, int days) {
+    return 'Day $day of $days';
+  }
+
+  @override
+  String get khatamOnTrack => 'On track';
+
+  @override
+  String khatamBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days behind',
+      one: '1 day behind',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ahead',
+      one: '1 day ahead',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatamNextReading => 'Next reading';
+
+  @override
+  String khatamDayLabel(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String khatamPages(int from, int to) {
+    return 'Pages $from–$to';
+  }
+
+  @override
+  String khatamOnePage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get khatamRead => 'Read';
+
+  @override
+  String get khatamMarkRead => 'Mark as read';
+
+  @override
+  String khatamReadCount(int done, int total) {
+    return '$done of $total readings done';
+  }
+
+  @override
+  String khatamFinishBy(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get khatamComplete => 'Khatam complete';
+
+  @override
+  String get khatamCompleteBody =>
+      'MashaAllah! You have read the whole Quran. May Allah accept it from you.';
+
+  @override
+  String get khatamNewPlan => 'Start a new plan';
+
+  @override
+  String get khatamEnd => 'End plan';
+
+  @override
+  String get khatamEndConfirm => 'End this plan? Its progress will be cleared.';
+
+  @override
+  String get khatamAllReadings => 'All readings';
+
+  @override
   String get hadithArabicSetting => 'Arabic text of the hadith';
 
   @override

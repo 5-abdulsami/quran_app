@@ -9,6 +9,7 @@ import 'features/bookmarks/bookmarks_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/juz/juz_index_screen.dart';
 import 'features/juz/juz_reader_screen.dart';
+import 'features/khatam/khatam_screen.dart';
 import 'features/mushaf/mushaf_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -29,6 +30,7 @@ abstract final class AppRoutes {
   static const translations = '/settings/translations';
   static const recitation = '/settings/recitation';
   static const about = '/about';
+  static const khatam = '/khatam';
 
   static String surah(int number, {int? ayah}) =>
       ayah == null ? '/surah/$number' : '/surah/$number?ayah=$ayah';
@@ -214,6 +216,11 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
         path: AppRoutes.about,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.khatam,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const KhatamScreen(),
       ),
     ],
   );

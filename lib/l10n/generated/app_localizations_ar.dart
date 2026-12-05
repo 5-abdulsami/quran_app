@@ -667,6 +667,129 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get khatamPlanner => 'خطة ختم القرآن';
+
+  @override
+  String get khatamPromo =>
+      'اختم القرآن كاملًا في 30 يومًا، أو في أي عدد من الأيام تختاره.';
+
+  @override
+  String get khatamSetupTitle => 'اختم القرآن في';
+
+  @override
+  String khatamDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamPagesPerDay(int pages) {
+    return 'نحو $pages صفحة يوميًا';
+  }
+
+  @override
+  String get khatamStart => 'ابدأ الخطة';
+
+  @override
+  String khatamStartsToday(String date) {
+    return 'تبدأ اليوم وتنتهي في $date';
+  }
+
+  @override
+  String khatamDayOf(int day, int days) {
+    return 'اليوم $day من $days';
+  }
+
+  @override
+  String get khatamOnTrack => 'على الموعد';
+
+  @override
+  String khatamBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متأخر $count يومًا',
+      few: 'متأخر $count أيام',
+      two: 'متأخر يومين',
+      one: 'متأخر يومًا واحدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متقدم $count يومًا',
+      few: 'متقدم $count أيام',
+      two: 'متقدم يومين',
+      one: 'متقدم يومًا واحدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatamNextReading => 'الورد التالي';
+
+  @override
+  String khatamDayLabel(int day) {
+    return 'اليوم $day';
+  }
+
+  @override
+  String khatamPages(int from, int to) {
+    return 'الصفحات $from–$to';
+  }
+
+  @override
+  String khatamOnePage(int page) {
+    return 'الصفحة $page';
+  }
+
+  @override
+  String get khatamRead => 'اقرأ';
+
+  @override
+  String get khatamMarkRead => 'تمت القراءة';
+
+  @override
+  String khatamReadCount(int done, int total) {
+    return '$done من $total مكتمل';
+  }
+
+  @override
+  String khatamFinishBy(String date) {
+    return 'تنتهي $date';
+  }
+
+  @override
+  String get khatamComplete => 'تم ختم القرآن';
+
+  @override
+  String get khatamCompleteBody =>
+      'ما شاء الله! لقد قرأت القرآن كاملًا. تقبّل الله منك.';
+
+  @override
+  String get khatamNewPlan => 'ابدأ خطة جديدة';
+
+  @override
+  String get khatamEnd => 'إنهاء الخطة';
+
+  @override
+  String get khatamEndConfirm => 'إنهاء هذه الخطة؟ سيُمحى تقدّمها.';
+
+  @override
+  String get khatamAllReadings => 'كل الأوراد';
+
+  @override
   String get hadithArabicSetting => 'النص العربي للحديث';
 
   @override

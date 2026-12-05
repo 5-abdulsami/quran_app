@@ -17,6 +17,7 @@ import '../bookmarks/bookmark_providers.dart';
 import '../bookmarks/bookmark_tile.dart';
 import '../daily/daily_reminder_card.dart';
 import '../juz/juz_index_screen.dart';
+import '../khatam/khatam_card.dart';
 
 /// Continue reading, go to any verse, shortcuts, the Ayah / Hadith of the
 /// Day and recent bookmarks: the things used most come first.
@@ -46,6 +47,8 @@ class HomeScreen extends ConsumerWidget {
           _Shortcuts(surahs: surahs),
           const SizedBox(height: 24),
           const DailyReminderCard(),
+          const SizedBox(height: 24),
+          const KhatamCard(),
           if (recent.isNotEmpty && surahs.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(

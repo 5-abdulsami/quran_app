@@ -658,6 +658,120 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get khatamPlanner => 'ختمِ قرآن پلان';
+
+  @override
+  String get khatamPromo =>
+      'پورا قرآن 30 دن میں، یا جتنے دن آپ چاہیں، مکمل کریں۔';
+
+  @override
+  String get khatamSetupTitle => 'قرآن مکمل کریں';
+
+  @override
+  String khatamDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamPagesPerDay(int pages) {
+    return 'روزانہ تقریباً $pages صفحات';
+  }
+
+  @override
+  String get khatamStart => 'پلان شروع کریں';
+
+  @override
+  String khatamStartsToday(String date) {
+    return 'آج سے شروع، $date کو مکمل';
+  }
+
+  @override
+  String khatamDayOf(int day, int days) {
+    return '$days میں سے دن $day';
+  }
+
+  @override
+  String get khatamOnTrack => 'شیڈول کے مطابق';
+
+  @override
+  String khatamBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن پیچھے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatamAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن آگے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatamNextReading => 'اگلی تلاوت';
+
+  @override
+  String khatamDayLabel(int day) {
+    return 'دن $day';
+  }
+
+  @override
+  String khatamPages(int from, int to) {
+    return 'صفحات $from–$to';
+  }
+
+  @override
+  String khatamOnePage(int page) {
+    return 'صفحہ $page';
+  }
+
+  @override
+  String get khatamRead => 'پڑھیں';
+
+  @override
+  String get khatamMarkRead => 'پڑھ لیا';
+
+  @override
+  String khatamReadCount(int done, int total) {
+    return '$total میں سے $done مکمل';
+  }
+
+  @override
+  String khatamFinishBy(String date) {
+    return 'اختتام $date';
+  }
+
+  @override
+  String get khatamComplete => 'ختمِ قرآن مکمل';
+
+  @override
+  String get khatamCompleteBody =>
+      'ماشاءاللہ! آپ نے پورا قرآن پڑھ لیا۔ اللہ تعالیٰ قبول فرمائے۔';
+
+  @override
+  String get khatamNewPlan => 'نیا پلان شروع کریں';
+
+  @override
+  String get khatamEnd => 'پلان ختم کریں';
+
+  @override
+  String get khatamEndConfirm => 'یہ پلان ختم کریں؟ اس کی پیش رفت مٹ جائے گی۔';
+
+  @override
+  String get khatamAllReadings => 'تمام دن';
+
+  @override
   String get hadithArabicSetting => 'حدیث کا عربی متن';
 
   @override
