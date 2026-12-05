@@ -219,9 +219,9 @@ class SearchRepository {
     final where = <String>[];
     final args = <Object>[];
     for (final term in terms) {
-      final (sql, arg) = term.sql(column);
+      final (sql, termArgs) = term.sql(column);
       where.add(sql);
-      args.add(arg);
+      args.addAll(termArgs);
     }
     if (filters.surah case final surah?) {
       where.add('a.surah_number = ?');
