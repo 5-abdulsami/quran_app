@@ -21,6 +21,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navJuz => 'Juz';
 
   @override
+  String get navQuran => 'Quran';
+
+  @override
+  String get navHadith => 'Hadith';
+
+  @override
+  String get compilerBukhari => 'Imam Muhammad ibn Ismail al-Bukhari';
+
+  @override
+  String get compilerMuslim => 'Imam Muslim ibn al-Hajjaj';
+
+  @override
+  String hadithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hadith',
+      one: '1 hadith',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hadithDownloadSize(String size) {
+    return 'Download · $size';
+  }
+
+  @override
+  String hadithDownloading(int percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String get hadithPreparing => 'Preparing…';
+
+  @override
+  String get hadithDownloadOffline =>
+      'No internet connection. Connect and try again.';
+
+  @override
+  String get hadithDownloadUnavailable =>
+      'This collection is not available to download right now. Please try again later.';
+
+  @override
+  String get hadithDownloadDamaged =>
+      'The download did not complete. Please try again.';
+
+  @override
+  String get hadithRemove => 'Remove download';
+
+  @override
+  String hadithRemoveConfirm(String name) {
+    return 'Remove $name from this device? You can download it again any time.';
+  }
+
+  @override
+  String hadithBookNumber(int number) {
+    return 'Book $number';
+  }
+
+  @override
+  String get goToHadith => 'Go to hadith';
+
+  @override
+  String get goToHadithHint => 'Hadith number, e.g. 1 or 8a';
+
+  @override
+  String hadithNotFound(String name) {
+    return 'No hadith with that number in $name.';
+  }
+
+  @override
+  String get hadithSearchHint => 'Bukhari 2812, Muslim 812a, or words';
+
+  @override
+  String get hadithSearchEmpty => 'No hadith found.';
+
+  @override
+  String get hadithSearchNeedsDownload =>
+      'Download a collection to search its hadith.';
+
+  @override
+  String get hadithNoUrdu =>
+      'An Urdu translation of this narration is not available yet.';
+
+  @override
+  String hadithNotDownloaded(String name) {
+    return 'Download $name to read it here.';
+  }
+
+  @override
+  String get hadithTexts => 'Texts';
+
+  @override
+  String get gradeSahih => 'Sahih';
+
+  @override
+  String get gradeHasan => 'Hasan';
+
+  @override
+  String get gradeDaif => 'Da‘if';
+
+  @override
+  String hadithTranslationCredit(String english, String urdu) {
+    return 'Arabic text and English translation ($english): sunnah.com. Urdu translation: $urdu.';
+  }
+
+  @override
+  String get bookmarkHadith => 'Bookmark hadith';
+
+  @override
+  String get noHadithBookmarks =>
+      'No bookmarked hadith yet. Tap the bookmark on any hadith to keep it here.';
+
+  @override
+  String get readInCollection => 'Read in collection';
+
+  @override
+  String get hadithChapter => 'Chapter';
+
+  @override
+  String get hadithCollectionsCredit =>
+      'Sahih al-Bukhari and Sahih Muslim: Arabic text and English translations (Muhammad Muhsin Khan; Abdul Hamid Siddiqui) from sunnah.com; Urdu translations (Maulana Muhammad Dawood Raz; Sultan Mahmood Jalalpuri) via hadith-api. Downloaded on request.';
+
+  @override
   String get navSearch => 'Search';
 
   @override
@@ -255,6 +380,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToVerseHint => 'e.g. 2:255, Yaseen, juz 30';
+
+  @override
+  String get goToVerseOrHadith => 'Go to verse or hadith';
+
+  @override
+  String get goToVerseOrHadithHint => 'e.g. 2:255, Yaseen, juz 30, Bukhari 733';
 
   @override
   String get goToAyah => 'Go to ayah';

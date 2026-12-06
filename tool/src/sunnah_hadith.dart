@@ -45,6 +45,22 @@ class SunnahHadithRow {
   String get arabicText => _values['arabicText'] ?? '';
   String get englishText => _values['englishText'] ?? '';
   String get englishGrade => _values['englishgrade1'] ?? '';
+  String get arabicGrade => _values['arabicgrade1'] ?? '';
+
+  /// The book: "1", "97", or "introduction" (Muslim's).
+  String get bookNumber => _values['bookNumber']!;
+
+  /// The chapter (bab) within the book; orders the chapters.
+  double get babId => double.parse(_values['babID']!);
+  String get englishBabNumber => _values['englishBabNumber'] ?? '';
+  String get arabicBabName => _values['arabicBabName'] ?? '';
+  String get englishBabName => _values['englishBabName'] ?? '';
+
+  /// sunnah.com's running number within the collection; orders the hadith.
+  int get ourHadithNumber => int.parse(_values['ourHadithNumber']!);
+
+  /// sunnah.com's permanent id for the Arabic record (its permalink).
+  int get arabicUrn => int.parse(_values['arabicURN']!);
 
   /// The number as sunnah.com writes it in a URL: "2564 c" -> "2564c".
   String get urlNumber => urlHadithNumber(hadithNumber);
@@ -57,8 +73,16 @@ String urlHadithNumber(String number) => number.replaceAll(' ', '');
 Map<String, SunnahHadithRow> readSunnahDump(
   String sql, {
   Set<String>? collections,
-}) {
-  final rows = <String, SunnahHadithRow>{};
+}) => {
+  for (final row in sunnahDumpRows(sql, collections: collections))
+    '${row.collection}:${row.urlNumber}': row,
+};
+
+/// Every row of the dump, in its order.
+Iterable<SunnahHadithRow> sunnahDumpRows(
+  String sql, {
+  Set<String>? collections,
+}) sync* {
   for (final values in mysqlInsertRows(sql, 'HadithTable')) {
     if (values.length != _columns.length) {
       throw FormatException(
@@ -67,12 +91,10 @@ Map<String, SunnahHadithRow> readSunnahDump(
       );
     }
     final row = SunnahHadithRow._(Map.fromIterables(_columns, values));
-    if (collections != null && !collections.contains(row.collection)) {
-      continue;
+    if (collections == null || collections.contains(row.collection)) {
+      yield row;
     }
-    rows['${row.collection}:${row.urlNumber}'] = row;
   }
-  return rows;
 }
 
 final _htmlTag = RegExp('<[^>]+>');
@@ -86,6 +108,16 @@ const _rlm = '\u200F';
 /// The English translation as plain text: tags removed, whitespace collapsed.
 String cleanEnglishText(String html) =>
     html.replaceAll(_htmlTag, ' ').replaceAll(_whitespace, ' ').trim();
+
+/// The whole Arabic narration, chain and matn, as plain text: the narrator
+/// and place markup, HTML and right-to-left marks removed, whitespace
+/// collapsed. The words are never changed.
+String cleanArabicText(String arabic) => arabic
+    .replaceAll(_markupTag, '')
+    .replaceAll(_htmlTag, ' ')
+    .replaceAll(_rlm, '')
+    .replaceAll(_whitespace, ' ')
+    .trim();
 
 /// The Arabic matn, without markup, or null when the dump marks none.
 ///

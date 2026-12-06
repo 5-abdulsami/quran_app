@@ -29,7 +29,10 @@ double? juzProgress(Juz juz, String? lastVerseKey) {
 
 /// The 30 juz with their traditional names and boundaries.
 class JuzIndexScreen extends ConsumerWidget {
-  const JuzIndexScreen({super.key});
+  const JuzIndexScreen({this.embedded = false, super.key});
+
+  /// Inside the Quran tab, which brings its own app bar: the list only.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,24 +41,26 @@ class JuzIndexScreen extends ConsumerWidget {
     final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
     final positions = ref.watch(_juzPositionsProvider).value ?? const {};
 
+    final body = AsyncValueView(
+      value: juzs,
+      onRetry: () => ref.invalidate(juzsProvider),
+      data: (all) => ListView.separated(
+        itemCount: all.length,
+        separatorBuilder: (_, _) => const Divider(indent: 72),
+        itemBuilder: (context, index) => _JuzTile(
+          juz: all[index],
+          surahs: surahs,
+          progress: juzProgress(all[index], positions[all[index].number]),
+        ),
+      ),
+    );
+    if (embedded) return body;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navJuz),
         actions: const [SettingsAction()],
       ),
-      body: AsyncValueView(
-        value: juzs,
-        onRetry: () => ref.invalidate(juzsProvider),
-        data: (all) => ListView.separated(
-          itemCount: all.length,
-          separatorBuilder: (_, _) => const Divider(indent: 72),
-          itemBuilder: (context, index) => _JuzTile(
-            juz: all[index],
-            surahs: surahs,
-            progress: juzProgress(all[index], positions[all[index].number]),
-          ),
-        ),
-      ),
+      body: body,
     );
   }
 }

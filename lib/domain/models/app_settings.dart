@@ -49,6 +49,9 @@ class AppSettings {
     this.downloadOnWifiOnly = false,
     this.dailyReminder = false,
     this.reminderMinutes = 8 * 60,
+    this.hadithArabic = true,
+    this.hadithUrdu = true,
+    this.hadithEnglish = false,
   });
 
   /// The defaults, for "Reset to default".
@@ -126,6 +129,11 @@ class AppSettings {
   /// When it comes, in minutes after midnight, local time.
   final int reminderMinutes;
 
+  /// Which texts of a hadith the Hadith tab shows. At least one is on.
+  final bool hadithArabic;
+  final bool hadithUrdu;
+  final bool hadithEnglish;
+
   Reciter get reciter => Reciters.arabicById(reciterId);
   Reciter get urduReciter => Reciters.urduById(urduReciterId);
 
@@ -162,6 +170,9 @@ class AppSettings {
     bool? downloadOnWifiOnly,
     bool? dailyReminder,
     int? reminderMinutes,
+    bool? hadithArabic,
+    bool? hadithUrdu,
+    bool? hadithEnglish,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     quranFont: quranFont ?? this.quranFont,
@@ -185,5 +196,8 @@ class AppSettings {
     downloadOnWifiOnly: downloadOnWifiOnly ?? this.downloadOnWifiOnly,
     dailyReminder: dailyReminder ?? this.dailyReminder,
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+    hadithArabic: hadithArabic ?? this.hadithArabic,
+    hadithUrdu: hadithUrdu ?? this.hadithUrdu,
+    hadithEnglish: hadithEnglish ?? this.hadithEnglish,
   );
 }

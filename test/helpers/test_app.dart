@@ -69,6 +69,9 @@ class TestApp {
           translationStoreDirectoryProvider.overrideWithValue(
             Directory.systemTemp.createTempSync('quran_translations_'),
           ),
+          hadithStoreDirectoryProvider.overrideWithValue(
+            Directory.systemTemp.createTempSync('quran_hadith_'),
+          ),
           audioStoreDirectoryProvider.overrideWithValue(
             Directory.systemTemp.createTempSync('quran_audio_'),
           ),

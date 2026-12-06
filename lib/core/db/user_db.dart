@@ -1,4 +1,5 @@
-// The user's own data: bookmarks and reading positions.
+// The user's own data: bookmarks (of verses and of hadith) and reading
+// positions.
 //
 // Deliberately a separate SQLite file from the Quran content, so replacing the
 // content database on a data upgrade can never touch anything the user made.
@@ -48,12 +49,31 @@ class ReadingPositionTable extends Table {
   Set<Column<Object>> get primaryKey => {mode, ref};
 }
 
-@DriftDatabase(tables: [BookmarkTable, ReadingPositionTable])
+/// A bookmarked hadith. Added in schema version 3.
+@DataClassName('HadithBookmarkRow')
+class HadithBookmarkTable extends Table {
+  @override
+  String get tableName => 'hadith_bookmark';
+
+  /// sunnah.com's id for the collection ("bukhari").
+  TextColumn get collection => text()();
+
+  /// The hadith's number in it ("1", "8a").
+  TextColumn get number => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {collection, number};
+}
+
+@DriftDatabase(
+  tables: [BookmarkTable, ReadingPositionTable, HadithBookmarkTable],
+)
 class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +81,7 @@ class UserDatabase extends _$UserDatabase {
     onUpgrade: (m, from, to) async {
       // Each step only adds: nothing the user made is ever dropped.
       if (from < 2) await m.addColumn(bookmarkTable, bookmarkTable.collection);
+      if (from < 3) await m.createTable(hadithBookmarkTable);
     },
   );
 }

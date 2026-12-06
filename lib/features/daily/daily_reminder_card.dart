@@ -21,6 +21,7 @@ import '../../ui/widgets/expandable_section.dart';
 import '../../ui/widgets/quran_text.dart';
 import '../../ui/widgets/translation_credit.dart';
 import '../../ui/widgets/translation_text.dart';
+import '../hadith/hadith_providers.dart';
 import '../settings/settings_controller.dart';
 import 'daily_providers.dart';
 
@@ -251,6 +252,18 @@ class _HadithCard extends ConsumerWidget {
           onPressed: openSource,
           icon: const Icon(Icons.open_in_new, size: 18),
           label: Text(l10n.verifySource),
+        ),
+        // In the Hadith tab: the hadith itself once its collection is on
+        // the device, else the tab, to download it.
+        TextButton.icon(
+          key: const ValueKey('daily-hadith-in-collection'),
+          onPressed: () => context.push(
+            ref.read(installedHadithProvider).contains(hadith.collection)
+                ? AppRoutes.hadithEntry(hadith.collection, hadith.number)
+                : AppRoutes.hadith,
+          ),
+          icon: const Icon(Icons.menu_book_outlined, size: 18),
+          label: Text(l10n.readInCollection),
         ),
       ],
     );

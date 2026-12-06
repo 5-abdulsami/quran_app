@@ -26,12 +26,12 @@ final List<_Destination> _destinations = [
   (
     icon: Icons.menu_book_outlined,
     selectedIcon: Icons.menu_book,
-    label: (l10n) => l10n.navSurahs,
+    label: (l10n) => l10n.navQuran,
   ),
   (
-    icon: Icons.auto_stories_outlined,
-    selectedIcon: Icons.auto_stories,
-    label: (l10n) => l10n.navJuz,
+    icon: Icons.format_quote_outlined,
+    selectedIcon: Icons.format_quote,
+    label: (l10n) => l10n.navHadith,
   ),
   (
     icon: Icons.search,

@@ -126,6 +126,8 @@ String normalizeForSearchWithFullNfkc(String input) =>
 ///     so NFKC's reordering of marks cannot matter.
 ///   - NFKC composes alef/waw/yeh with maddah or hamza (آ أ إ ؤ ئ); those fold
 ///     to the same letter as the base with the mark stripped.
+///   - The quotation marks and dashes translations use (« » ‘ ’ “ ” – —)
+///     have no decomposition, so NFKC leaves them as they are.
 ///   - Exceptions, which take the full path: U+0675–0678 (compatibility
 ///     decompositions), and hamza above U+0654 together with heh/heh goal/
 ///     yeh barree, which compose into letters the fold does not map.
@@ -134,6 +136,7 @@ bool _nfkcCannotMatter(String input) {
   var composableBase = false;
   for (final unit in input.codeUnits) {
     if (unit < 0x80) continue;
+    if (_nfkcStable.contains(unit)) continue;
     if (unit < 0x0600 || unit > 0x06FF) return false;
     if (unit >= 0x0675 && unit <= 0x0678) return false;
     if (unit == 0x0654) hamzaAbove = true;
@@ -144,14 +147,51 @@ bool _nfkcCannotMatter(String input) {
   return !(hamzaAbove && composableBase);
 }
 
+/// Characters outside ASCII and the Arabic block that NFKC never changes
+/// (no decomposition, not combining).
+const _nfkcStable = {
+  0x00AB, 0x00BB, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, //
+};
+
 String _foldAfterNfkc(String nfkc) {
   final folded = foldArabicLetters(stripArabicDiacritics(nfkc));
-  return folded
-      .toLowerCase()
-      .replaceAll(_invisibleControls, '')
-      .replaceAll(_nonWord, ' ')
-      .replaceAll(_whitespace, ' ')
-      .trim();
+  return _wordsOnly(
+    folded.toLowerCase().replaceAll(_invisibleControls, ''),
+  ).replaceAll(_whitespace, ' ').trim();
+}
+
+/// [text] with every character that is not a letter, number, whitespace or
+/// ":" turned into a space: what `replaceAll(_nonWord, ' ')` gives, but each
+/// distinct character is classified once (a Unicode-property regex run over
+/// long Arabic-script text is very slow).
+String _wordsOnly(String text) {
+  final out = StringBuffer();
+  var changed = false;
+  for (final rune in text.runes) {
+    if (_isWordRune(rune)) {
+      out.writeCharCode(rune);
+    } else {
+      out.write(' ');
+      changed = true;
+    }
+  }
+  return changed ? out.toString() : text;
+}
+
+final _runeIsWord = <int, bool>{};
+
+bool _isWordRune(int rune) {
+  // ASCII, the common case, without a lookup.
+  if (rune < 0x80) {
+    return (rune >= 0x30 && rune <= 0x39) ||
+        (rune >= 0x41 && rune <= 0x5A) ||
+        (rune >= 0x61 && rune <= 0x7A) ||
+        rune == 0x3A ||
+        rune == 0x20 ||
+        (rune >= 0x09 && rune <= 0x0D) ||
+        !_nonWord.hasMatch(String.fromCharCode(rune));
+  }
+  return _runeIsWord[rune] ??= !_nonWord.hasMatch(String.fromCharCode(rune));
 }
 
 // BOM, zero-width characters, bidi controls and invisible operators.

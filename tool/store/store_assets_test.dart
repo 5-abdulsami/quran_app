@@ -41,7 +41,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/features/audio/recitation_controller_test.dart'
     show FakePlayer;
-import '../../test/helpers/test_app.dart' show FakeHomeWidget, FakeReminderScheduler;
+import '../../test/helpers/test_app.dart'
+    show FakeHomeWidget, FakeReminderScheduler;
 import '../../test/helpers/test_databases.dart';
 
 // --- Brand ----------------------------------------------------------------
@@ -157,6 +158,9 @@ class _Phone {
         Directory.systemTemp.createTempSync('store_translations_'),
       ),
       audioStoreDirectoryProvider.overrideWithValue(audioDir),
+      hadithStoreDirectoryProvider.overrideWithValue(
+        Directory.systemTemp.createTempSync('store_hadith_'),
+      ),
       clockProvider.overrideWithValue(() => spec.now ?? DateTime.now()),
       dailyContentRepositoryProvider.overrideWithValue(
         DailyContentRepository(PlatformAssetBundle()),

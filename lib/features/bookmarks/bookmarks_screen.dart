@@ -12,6 +12,7 @@ import '../../ui/keyboard.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/async_value_view.dart';
 import '../../ui/widgets/readable_width.dart';
+import '../hadith/hadith_bookmark_list.dart';
 import 'bookmark_providers.dart';
 import 'bookmark_tile.dart';
 
@@ -30,6 +31,9 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
 
   /// Shows only this collection; null shows every bookmark.
   String? _collection;
+
+  /// The hadith bookmarks instead of the verses.
+  var _hadith = false;
 
   Future<void> _onAction(Bookmark bookmark, BookmarkAction action) =>
       switch (action) {
@@ -63,125 +67,152 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final verses = ref.watch(bookmarkedVersesProvider);
-    final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
-    final collections =
-        ref.watch(bookmarkCollectionsProvider).value ?? const <String>[];
-    // A filter whose last bookmark left it falls back to everything.
-    final filter = collections.contains(_collection) ? _collection : null;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navBookmarks),
         actions: [
-          PopupMenuButton<BookmarkSort>(
-            tooltip: l10n.sort,
-            icon: const Icon(Icons.sort),
-            initialValue: _sort,
-            onSelected: (sort) => setState(() => _sort = sort),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: BookmarkSort.newest,
-                child: Text(l10n.sortNewest),
-              ),
-              PopupMenuItem(
-                value: BookmarkSort.mushaf,
-                child: Text(l10n.sortMushaf),
-              ),
-            ],
-          ),
+          if (!_hadith)
+            PopupMenuButton<BookmarkSort>(
+              tooltip: l10n.sort,
+              icon: const Icon(Icons.sort),
+              initialValue: _sort,
+              onSelected: (sort) => setState(() => _sort = sort),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: BookmarkSort.newest,
+                  child: Text(l10n.sortNewest),
+                ),
+                PopupMenuItem(
+                  value: BookmarkSort.mushaf,
+                  child: Text(l10n.sortMushaf),
+                ),
+              ],
+            ),
           const SettingsAction(),
         ],
       ),
-      body: AsyncValueView(
-        value: verses,
-        onRetry: () => ref.invalidate(bookmarkedVersesProvider),
-        data: (all) {
-          if (all.isEmpty || surahs.isEmpty) {
-            return const _EmptyBookmarks();
-          }
-          final filtered = filter == null
-              ? all
-              : all.where((v) => v.bookmark.collection == filter).toList();
-          final sorted = _sort == BookmarkSort.newest
-              ? filtered
-              : ([...filtered]..sort((a, b) => a.ayah.id.compareTo(b.ayah.id)));
-          return Column(
-            children: [
-              if (collections.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(
-                    spacing: 8,
-                    children: [
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                key: const ValueKey('saved-kind'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: false, label: Text(l10n.navQuran)),
+                  ButtonSegment(value: true, label: Text(l10n.navHadith)),
+                ],
+                selected: {_hadith},
+                onSelectionChanged: (s) => setState(() => _hadith = s.single),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _hadith ? const HadithBookmarkList() : _verses(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _verses(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final verses = ref.watch(bookmarkedVersesProvider);
+    final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
+    final collections =
+        ref.watch(bookmarkCollectionsProvider).value ?? const <String>[];
+    final filter = collections.contains(_collection) ? _collection : null;
+    return AsyncValueView(
+      value: verses,
+      onRetry: () => ref.invalidate(bookmarkedVersesProvider),
+      data: (all) {
+        if (all.isEmpty || surahs.isEmpty) {
+          return const _EmptyBookmarks();
+        }
+        final filtered = filter == null
+            ? all
+            : all.where((v) => v.bookmark.collection == filter).toList();
+        final sorted = _sort == BookmarkSort.newest
+            ? filtered
+            : ([...filtered]..sort((a, b) => a.ayah.id.compareTo(b.ayah.id)));
+        return Column(
+          children: [
+            if (collections.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: Text(l10n.filterAll),
+                      selected: filter == null,
+                      onSelected: (_) => setState(() => _collection = null),
+                    ),
+                    for (final name in collections)
                       ChoiceChip(
-                        label: Text(l10n.filterAll),
-                        selected: filter == null,
-                        onSelected: (_) => setState(() => _collection = null),
+                        label: Text(name),
+                        selected: filter == name,
+                        onSelected: (_) => setState(() => _collection = name),
                       ),
-                      for (final name in collections)
-                        ChoiceChip(
-                          label: Text(name),
-                          selected: filter == name,
-                          onSelected: (_) => setState(() => _collection = name),
-                        ),
-                    ],
-                  ),
-                ),
-              Expanded(
-                child: ListView.separated(
-                  itemCount: sorted.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(indent: 16, endIndent: 16),
-                  itemBuilder: (context, index) {
-                    final (:bookmark, :ayah) = sorted[index];
-                    return ReadableWidth(
-                      child: Dismissible(
-                        key: ValueKey('bookmark-${bookmark.verseKey}'),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: AlignmentDirectional.centerEnd,
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          color: Theme.of(context).colorScheme.errorContainer,
-                          child: Icon(
-                            Icons.delete_outline,
-                            semanticLabel: l10n.delete,
-                          ),
-                        ),
-                        onDismissed: (_) async {
-                          final repo = ref.read(bookmarkRepositoryProvider);
-                          final messenger = ScaffoldMessenger.of(context);
-                          await repo.remove(bookmark.verseKey);
-                          messenger.showToast(
-                            l10n.bookmarkRemoved,
-                            action: SnackBarAction(
-                              label: l10n.undo,
-                              onPressed: () => repo.add(bookmark),
-                            ),
-                          );
-                        },
-                        child: BookmarkTile(
-                          bookmark: bookmark,
-                          ayah: ayah,
-                          surah: surahs[ayah.surahNumber - 1],
-                          onTap: () => context.push(
-                            AppRoutes.surah(
-                              ayah.surahNumber,
-                              ayah: ayah.ayahNumber,
-                            ),
-                          ),
-                          onAction: (action) => _onAction(bookmark, action),
-                        ),
-                      ),
-                    );
-                  },
+                  ],
                 ),
               ),
-            ],
-          );
-        },
-      ),
+            Expanded(
+              child: ListView.separated(
+                itemCount: sorted.length,
+                separatorBuilder: (_, _) =>
+                    const Divider(indent: 16, endIndent: 16),
+                itemBuilder: (context, index) {
+                  final (:bookmark, :ayah) = sorted[index];
+                  return ReadableWidth(
+                    child: Dismissible(
+                      key: ValueKey('bookmark-${bookmark.verseKey}'),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: AlignmentDirectional.centerEnd,
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        color: Theme.of(context).colorScheme.errorContainer,
+                        child: Icon(
+                          Icons.delete_outline,
+                          semanticLabel: l10n.delete,
+                        ),
+                      ),
+                      onDismissed: (_) async {
+                        final repo = ref.read(bookmarkRepositoryProvider);
+                        final messenger = ScaffoldMessenger.of(context);
+                        await repo.remove(bookmark.verseKey);
+                        messenger.showToast(
+                          l10n.bookmarkRemoved,
+                          action: SnackBarAction(
+                            label: l10n.undo,
+                            onPressed: () => repo.add(bookmark),
+                          ),
+                        );
+                      },
+                      child: BookmarkTile(
+                        bookmark: bookmark,
+                        ayah: ayah,
+                        surah: surahs[ayah.surahNumber - 1],
+                        onTap: () => context.push(
+                          AppRoutes.surah(
+                            ayah.surahNumber,
+                            ayah: ayah.ayahNumber,
+                          ),
+                        ),
+                        onAction: (action) => _onAction(bookmark, action),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

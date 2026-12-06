@@ -2,20 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/quran/references.dart';
+import 'domain/models/hadith.dart';
 import 'features/about/about_screen.dart';
 import 'features/audio/recitation_settings_screen.dart';
 import 'features/ayah_detail/ayah_detail_screen.dart';
 import 'features/bookmarks/bookmarks_screen.dart';
+import 'features/hadith/hadith_book_screen.dart';
+import 'features/hadith/hadith_books_screen.dart';
+import 'features/hadith/hadith_detail_screen.dart';
+import 'features/hadith/hadith_screen.dart';
+import 'features/hadith/hadith_search_screen.dart';
 import 'features/home/home_screen.dart';
-import 'features/juz/juz_index_screen.dart';
 import 'features/juz/juz_reader_screen.dart';
 import 'features/khatam/khatam_screen.dart';
 import 'features/mushaf/mushaf_screen.dart';
+import 'features/quran/quran_index_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/translations_screen.dart';
 import 'features/stats/stats_screen.dart';
-import 'features/surahs/surah_index_screen.dart';
 import 'features/surahs/surah_reader_screen.dart';
 import 'ui/app_shell.dart';
 import 'ui/widgets/not_found_screen.dart';
@@ -33,6 +38,20 @@ abstract final class AppRoutes {
   static const about = '/about';
   static const khatam = '/khatam';
   static const stats = '/stats';
+  static const hadith = '/hadith';
+  static const hadithSearch = '/hadith/search';
+
+  /// A collection's books.
+  static String hadithCollection(HadithCollection collection) =>
+      '/hadith/${collection.id}';
+
+  /// One book's hadith.
+  static String hadithBook(HadithCollection collection, int book) =>
+      '/hadith/${collection.id}/book/$book';
+
+  /// One hadith ("1", "8a").
+  static String hadithEntry(HadithCollection collection, String number) =>
+      '/hadith/${collection.id}/${Uri.encodeComponent(number)}';
 
   static String surah(int number, {int? ayah}) =>
       ayah == null ? '/surah/$number' : '/surah/$number?ayah=$ayah';
@@ -64,6 +83,9 @@ abstract final class AppRoutes {
 
 int? _int(String? value) => value == null ? null : int.tryParse(value);
 
+HadithCollection? _collection(GoRouterState state) =>
+    HadithCollection.byId(state.pathParameters['collection'] ?? '');
+
 /// Builds the app's router. Invalid parameters render [NotFoundScreen].
 ///
 /// Each router has its own root navigator key, so two copies of the app
@@ -86,19 +108,17 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
               ),
             ],
           ),
+          // The Quran tab: the surahs, or the juz.
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.surahs,
-                builder: (context, state) => const SurahIndexScreen(),
+                builder: (context, state) => const QuranIndexScreen(),
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
               GoRoute(
                 path: AppRoutes.juzIndex,
-                builder: (context, state) => const JuzIndexScreen(),
+                builder: (context, state) =>
+                    const QuranIndexScreen(initialView: QuranView.juz),
                 routes: [
                   GoRoute(
                     path: ':n',
@@ -117,6 +137,60 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
                         initialVerseKey: valid ? verse : null,
                       );
                     },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.hadith,
+                builder: (context, state) => const HadithScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'search',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const HadithSearchScreen(),
+                  ),
+                  GoRoute(
+                    path: ':collection',
+                    builder: (context, state) => switch (_collection(state)) {
+                      final c? => HadithBooksScreen(collection: c),
+                      null => const NotFoundScreen(),
+                    },
+                    routes: [
+                      GoRoute(
+                        path: 'book/:book',
+                        builder: (context, state) {
+                          final collection = _collection(state);
+                          final book = _int(state.pathParameters['book']);
+                          if (collection == null || book == null) {
+                            return const NotFoundScreen();
+                          }
+                          return HadithBookScreen(
+                            collection: collection,
+                            book: book,
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        path: ':number',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) {
+                          final collection = _collection(state);
+                          final number = state.pathParameters['number'];
+                          if (collection == null || number == null) {
+                            return const NotFoundScreen();
+                          }
+                          return HadithDetailScreen(
+                            key: ValueKey('hadith-${collection.id}-$number'),
+                            collection: collection,
+                            number: number,
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

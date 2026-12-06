@@ -68,6 +68,14 @@ dart run tool/build_daily_content.dart path/to/HadithTable.sql
 dart run tool/fetch_hadeethenc.dart ur
 dart run tool/fetch_sahihayn_urdu.dart
 
+# Rebuild the downloadable hadith collections (Hadith tab) from the same dump
+# and hadith-api's Urdu: writes build/hadith_packs/{bukhari,muslim}.json.gz and
+# prints each file's size and SHA-256. Upload both as assets of a GitHub
+# release of this repo (AppConfig.hadithPacksRelease, e.g. hadith-data-v1),
+# then put the printed sizes and hashes in lib/data/hadith/hadith_catalog.dart.
+# A changed pack goes in a NEW release (bump the tag): the app checks hashes.
+dart run tool/build_hadith_packs.dart path/to/HadithTable.sql
+
 # Fail if any source file contains an invisible / bidi-control character
 dart run tool/check_invisible_chars.dart
 
@@ -158,6 +166,7 @@ tool/
   build_daily_content.dart  builds assets/daily/daily_content.json
   fetch_hadeethenc.dart  fetches matching hadith translations (Urdu)
   fetch_sahihayn_urdu.dart  Urdu for the rest, from Dawood Raz / Jalalpuri
+  build_hadith_packs.dart  the Hadith tab's downloadable collections
   daily/urdu_excerpts.json  where each Bukhari Urdu text starts (and ends)
   daily/curation.json   the hand-picked daily ayat and hadith (references only)
   daily/translations/   generated translation files, bundled by the build

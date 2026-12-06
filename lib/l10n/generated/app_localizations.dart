@@ -124,6 +124,198 @@ abstract class AppLocalizations {
   /// **'Juz'**
   String get navJuz;
 
+  /// No description provided for @navQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get navQuran;
+
+  /// No description provided for @navHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith'**
+  String get navHadith;
+
+  /// No description provided for @compilerBukhari.
+  ///
+  /// In en, this message translates to:
+  /// **'Imam Muhammad ibn Ismail al-Bukhari'**
+  String get compilerBukhari;
+
+  /// No description provided for @compilerMuslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Imam Muslim ibn al-Hajjaj'**
+  String get compilerMuslim;
+
+  /// No description provided for @hadithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hadith} other{{count} hadith}}'**
+  String hadithCount(int count);
+
+  /// No description provided for @hadithDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download · {size}'**
+  String hadithDownloadSize(String size);
+
+  /// No description provided for @hadithDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String hadithDownloading(int percent);
+
+  /// No description provided for @hadithPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get hadithPreparing;
+
+  /// No description provided for @hadithDownloadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Connect and try again.'**
+  String get hadithDownloadOffline;
+
+  /// No description provided for @hadithDownloadUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection is not available to download right now. Please try again later.'**
+  String get hadithDownloadUnavailable;
+
+  /// No description provided for @hadithDownloadDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not complete. Please try again.'**
+  String get hadithDownloadDamaged;
+
+  /// No description provided for @hadithRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get hadithRemove;
+
+  /// No description provided for @hadithRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this device? You can download it again any time.'**
+  String hadithRemoveConfirm(String name);
+
+  /// No description provided for @hadithBookNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number}'**
+  String hadithBookNumber(int number);
+
+  /// No description provided for @goToHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to hadith'**
+  String get goToHadith;
+
+  /// No description provided for @goToHadithHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith number, e.g. 1 or 8a'**
+  String get goToHadithHint;
+
+  /// No description provided for @hadithNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No hadith with that number in {name}.'**
+  String hadithNotFound(String name);
+
+  /// No description provided for @hadithSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bukhari 2812, Muslim 812a, or words'**
+  String get hadithSearchHint;
+
+  /// No description provided for @hadithSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No hadith found.'**
+  String get hadithSearchEmpty;
+
+  /// No description provided for @hadithSearchNeedsDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a collection to search its hadith.'**
+  String get hadithSearchNeedsDownload;
+
+  /// No description provided for @hadithNoUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'An Urdu translation of this narration is not available yet.'**
+  String get hadithNoUrdu;
+
+  /// No description provided for @hadithNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {name} to read it here.'**
+  String hadithNotDownloaded(String name);
+
+  /// No description provided for @hadithTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts'**
+  String get hadithTexts;
+
+  /// No description provided for @gradeSahih.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih'**
+  String get gradeSahih;
+
+  /// No description provided for @gradeHasan.
+  ///
+  /// In en, this message translates to:
+  /// **'Hasan'**
+  String get gradeHasan;
+
+  /// No description provided for @gradeDaif.
+  ///
+  /// In en, this message translates to:
+  /// **'Da‘if'**
+  String get gradeDaif;
+
+  /// No description provided for @hadithTranslationCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic text and English translation ({english}): sunnah.com. Urdu translation: {urdu}.'**
+  String hadithTranslationCredit(String english, String urdu);
+
+  /// No description provided for @bookmarkHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark hadith'**
+  String get bookmarkHadith;
+
+  /// No description provided for @noHadithBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarked hadith yet. Tap the bookmark on any hadith to keep it here.'**
+  String get noHadithBookmarks;
+
+  /// No description provided for @readInCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in collection'**
+  String get readInCollection;
+
+  /// No description provided for @hadithChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get hadithChapter;
+
+  /// No description provided for @hadithCollectionsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari and Sahih Muslim: Arabic text and English translations (Muhammad Muhsin Khan; Abdul Hamid Siddiqui) from sunnah.com; Urdu translations (Maulana Muhammad Dawood Raz; Sultan Mahmood Jalalpuri) via hadith-api. Downloaded on request.'**
+  String get hadithCollectionsCredit;
+
   /// No description provided for @navSearch.
   ///
   /// In en, this message translates to:
@@ -549,6 +741,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. 2:255, Yaseen, juz 30'**
   String get goToVerseHint;
+
+  /// No description provided for @goToVerseOrHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to verse or hadith'**
+  String get goToVerseOrHadith;
+
+  /// No description provided for @goToVerseOrHadithHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2:255, Yaseen, juz 30, Bukhari 733'**
+  String get goToVerseOrHadithHint;
 
   /// No description provided for @goToAyah.
   ///

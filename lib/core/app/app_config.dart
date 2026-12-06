@@ -7,4 +7,13 @@ abstract final class AppConfig {
 
   /// Where "Report a problem" sends its email.
   static const String supportEmail = '5abdulsami2004@gmail.com';
+
+  /// Where the hadith collections are downloaded from: the assets of the
+  /// app's GitHub release [hadithPacksRelease] (built by
+  /// tool/build_hadith_packs.dart). A new pack goes in a new release, so a
+  /// file the app already knows never changes.
+  static const String hadithPacksRelease = 'hadith-data-v1';
+  static const String hadithPacksBaseUrl =
+      'https://github.com/5-abdulsami/quran_app/releases/download/'
+      '$hadithPacksRelease';
 }

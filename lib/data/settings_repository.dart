@@ -35,6 +35,9 @@ class SettingsRepository {
   static const _wifiOnly = 'settings.recitation.wifiOnly';
   static const _reminder = 'settings.daily.reminder';
   static const _reminderMinutes = 'settings.daily.reminderMinutes';
+  static const _hadithArabic = 'settings.hadith.arabic';
+  static const _hadithUrdu = 'settings.hadith.urdu';
+  static const _hadithEnglish = 'settings.hadith.english';
   static const _recentSearches = 'search.recent';
 
   static const int maxRecentSearches = 10;
@@ -107,6 +110,9 @@ class SettingsRepository {
             0,
             24 * 60 - 1,
           ),
+      hadithArabic: _prefs.getBool(_hadithArabic) ?? defaults.hadithArabic,
+      hadithUrdu: _prefs.getBool(_hadithUrdu) ?? defaults.hadithUrdu,
+      hadithEnglish: _prefs.getBool(_hadithEnglish) ?? defaults.hadithEnglish,
     );
   }
 
@@ -188,6 +194,15 @@ class SettingsRepository {
     }
     if (changed((s) => s.reminderMinutes)) {
       await _prefs.setInt(_reminderMinutes, settings.reminderMinutes);
+    }
+    if (changed((s) => s.hadithArabic)) {
+      await _prefs.setBool(_hadithArabic, settings.hadithArabic);
+    }
+    if (changed((s) => s.hadithUrdu)) {
+      await _prefs.setBool(_hadithUrdu, settings.hadithUrdu);
+    }
+    if (changed((s) => s.hadithEnglish)) {
+      await _prefs.setBool(_hadithEnglish, settings.hadithEnglish);
     }
   }
 

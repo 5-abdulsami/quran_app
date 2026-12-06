@@ -119,6 +119,19 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDailyReminder({required bool on}) =>
       _update(state.copyWith(dailyReminder: on));
 
+  /// Shows or hides one of a hadith's texts; the last one shown stays.
+  Future<void> setHadithTexts({bool? arabic, bool? urdu, bool? english}) {
+    final next = state.copyWith(
+      hadithArabic: arabic,
+      hadithUrdu: urdu,
+      hadithEnglish: english,
+    );
+    if (!next.hadithArabic && !next.hadithUrdu && !next.hadithEnglish) {
+      return Future.value();
+    }
+    return _update(next);
+  }
+
   /// [minutes] after midnight.
   Future<void> setReminderMinutes(int minutes) =>
       _update(state.copyWith(reminderMinutes: minutes.clamp(0, 24 * 60 - 1)));

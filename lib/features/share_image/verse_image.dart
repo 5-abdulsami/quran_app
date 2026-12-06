@@ -119,6 +119,35 @@ class VerseImage extends StatelessWidget {
       ),
     );
 
+    return ShareImageFrame(
+      style: style,
+      reference: '${surah.nameSimple} · ${ayah.verseKey}',
+      appName: appName,
+      child: card,
+    );
+  }
+}
+
+/// The frame every shared picture has: the brand's background and pattern,
+/// the reference at the top, [child] centred and scaled down to fit, and the
+/// app's mark and name at the foot. Always [VerseImage.size].
+class ShareImageFrame extends StatelessWidget {
+  const ShareImageFrame({
+    required this.style,
+    required this.reference,
+    required this.appName,
+    required this.child,
+    super.key,
+  });
+
+  final VerseImageStyle style;
+  final String reference;
+  final String appName;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const size = VerseImage.size;
     return SizedBox.fromSize(
       size: size,
       child: DecoratedBox(
@@ -145,7 +174,8 @@ class VerseImage extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    '${surah.nameSimple} · ${ayah.verseKey}',
+                    reference,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       color: style.accent,
                       fontSize: 13,
@@ -159,7 +189,7 @@ class VerseImage extends StatelessWidget {
                       child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: SizedBox(width: size.width - 48, child: card),
+                          child: SizedBox(width: size.width - 48, child: child),
                         ),
                       ),
                     ),
@@ -255,34 +285,79 @@ Future<void> showVerseImage(
   BuildContext context, {
   required Ayah ayah,
   required Surah surah,
+}) {
+  final all = ayah.translations;
+  // Urdu first, else the first translation the reader shows.
+  final translation =
+      all.where((t) => t.language == 'ur').firstOrNull ?? all.firstOrNull;
+  final l10n = AppLocalizations.of(context);
+  return showShareImageSheet(
+    context,
+    fileName: 'quran-${ayah.surahNumber}-${ayah.ayahNumber}.png',
+    text: versePayload(
+      surah: ayah.surahNumber,
+      ayah: ayah.ayahNumber,
+      surahName: surah.nameSimple,
+    ),
+    optionLabel: translation == null ? null : l10n.showTranslation,
+    optionInitially: true,
+    image: (style, withTranslation) => VerseImage(
+      ayah: ayah,
+      surah: surah,
+      translation: withTranslation ? translation : null,
+      style: style,
+      appName: l10n.appTitle,
+    ),
+  );
+}
+
+/// Previews a picture in a choice of looks, with one optional part on or
+/// off ([optionLabel], e.g. the translation), and shares it as [fileName]
+/// with [text].
+Future<void> showShareImageSheet(
+  BuildContext context, {
+  required String fileName,
+  required String text,
+  required Widget Function(VerseImageStyle style, bool option) image,
+  String? optionLabel,
+  bool optionInitially = false,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => _VerseImageSheet(ayah: ayah, surah: surah),
+  builder: (_) => _ShareImageSheet(
+    fileName: fileName,
+    text: text,
+    image: image,
+    optionLabel: optionLabel,
+    optionInitially: optionInitially,
+  ),
 );
 
-class _VerseImageSheet extends ConsumerStatefulWidget {
-  const _VerseImageSheet({required this.ayah, required this.surah});
+class _ShareImageSheet extends ConsumerStatefulWidget {
+  const _ShareImageSheet({
+    required this.fileName,
+    required this.text,
+    required this.image,
+    required this.optionLabel,
+    required this.optionInitially,
+  });
 
-  final Ayah ayah;
-  final Surah surah;
+  final String fileName;
+  final String text;
+  final Widget Function(VerseImageStyle style, bool option) image;
+  final String? optionLabel;
+  final bool optionInitially;
 
   @override
-  ConsumerState<_VerseImageSheet> createState() => _VerseImageSheetState();
+  ConsumerState<_ShareImageSheet> createState() => _ShareImageSheetState();
 }
 
-class _VerseImageSheetState extends ConsumerState<_VerseImageSheet> {
+class _ShareImageSheetState extends ConsumerState<_ShareImageSheet> {
   final _image = GlobalKey();
   var _style = VerseImageStyle.green;
-  var _withTranslation = true;
+  late var _option = widget.optionInitially;
   var _sharing = false;
-
-  /// Urdu first, else the first translation the reader shows.
-  AyahTranslation? get _translation {
-    final all = widget.ayah.translations;
-    return all.where((t) => t.language == 'ur').firstOrNull ?? all.firstOrNull;
-  }
 
   Future<void> _share() async {
     final l10n = AppLocalizations.of(context);
@@ -295,15 +370,10 @@ class _VerseImageSheetState extends ConsumerState<_VerseImageSheet> {
       final image = await boundary.toImage(pixelRatio: VerseImage.exportScale);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
-      final ayah = widget.ayah;
       await ref.read(verseImageSharerProvider)(
         data!.buffer.asUint8List(),
-        name: 'quran-${ayah.surahNumber}-${ayah.ayahNumber}.png',
-        text: versePayload(
-          surah: ayah.surahNumber,
-          ayah: ayah.ayahNumber,
-          surahName: widget.surah.nameSimple,
-        ),
+        name: widget.fileName,
+        text: widget.text,
       );
       navigator.pop();
     } on Object {
@@ -315,7 +385,7 @@ class _VerseImageSheetState extends ConsumerState<_VerseImageSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final translation = _translation;
+    final optionLabel = widget.optionLabel;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -327,13 +397,9 @@ class _VerseImageSheetState extends ConsumerState<_VerseImageSheet> {
               child: FittedBox(
                 child: RepaintBoundary(
                   key: _image,
-                  child: VerseImage(
+                  child: KeyedSubtree(
                     key: const ValueKey('verse-image'),
-                    ayah: widget.ayah,
-                    surah: widget.surah,
-                    translation: _withTranslation ? translation : null,
-                    style: _style,
-                    appName: l10n.appTitle,
+                    child: widget.image(_style, _option),
                   ),
                 ),
               ),
@@ -358,12 +424,12 @@ class _VerseImageSheetState extends ConsumerState<_VerseImageSheet> {
               selected: {_style},
               onSelectionChanged: (s) => setState(() => _style = s.single),
             ),
-            if (translation != null)
+            if (optionLabel != null)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(l10n.showTranslation),
-                value: _withTranslation,
-                onChanged: (v) => setState(() => _withTranslation = v),
+                title: Text(optionLabel),
+                value: _option,
+                onChanged: (v) => setState(() => _option = v),
               ),
             const SizedBox(height: 8),
             SizedBox(

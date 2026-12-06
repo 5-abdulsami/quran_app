@@ -17,6 +17,7 @@ import 'core/db/user_db.dart';
 import 'core/quran/references.dart';
 import 'data/bookmark_repository.dart';
 import 'data/daily_content_repository.dart';
+import 'data/hadith/hadith_store.dart';
 import 'data/quran_repository.dart';
 import 'data/reading_position_repository.dart';
 import 'data/recitation_audio_store.dart';
@@ -142,6 +143,20 @@ final recitationAudioStoreProvider = Provider<RecitationAudioStore>((ref) {
   final store = RecitationAudioStore(
     directory: ref.watch(audioStoreDirectoryProvider),
   );
+  ref.onDispose(store.close);
+  return store;
+});
+
+// --- Hadith collections -------------------------------------------------------
+
+/// Where downloaded hadith collections are kept. Overridden after bootstrap.
+final hadithStoreDirectoryProvider = Provider<Directory>(
+  (ref) =>
+      throw UnimplementedError('hadithStoreDirectoryProvider not overridden'),
+);
+
+final hadithStoreProvider = Provider<HadithStore>((ref) {
+  final store = HadithStore(ref.watch(hadithStoreDirectoryProvider));
   ref.onDispose(store.close);
   return store;
 });

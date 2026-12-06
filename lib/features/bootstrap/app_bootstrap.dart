@@ -51,6 +51,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
   OpenedDatabases? _databases;
   late Directory _translationStore;
   late Directory _audioStore;
+  late Directory _hadithStore;
   Object? _error;
 
   /// The Quran is being copied into place (first launch or a data update).
@@ -113,6 +114,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
       final dataDir = p.join(support.path, 'quran');
       _translationStore = Directory(p.join(dataDir, 'translations'));
       _audioStore = Directory(p.join(dataDir, 'audio'));
+      _hadithStore = Directory(p.join(dataDir, 'hadith'));
       // Free the space of recordings no longer offered (in the background).
       RecitationAudioStore(directory: _audioStore).removeUnknownReciters({
         for (final r in [...Reciters.arabic, ...Reciters.urdu]) r.id,
@@ -181,6 +183,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
                 _translationStore,
               ),
               audioStoreDirectoryProvider.overrideWithValue(_audioStore),
+              hadithStoreDirectoryProvider.overrideWithValue(_hadithStore),
             ],
             child: const QuranApp(),
           ),

@@ -130,6 +130,8 @@ class AboutScreen extends ConsumerWidget {
                 'HadeethEnc.com · Muhammad Dawood Raz · Sultan Mahmood Jalalpuri',
                 style: muted,
               ),
+              const SizedBox(height: 12),
+              Text(l10n.hadithCollectionsCredit),
             ],
           ),
           _Card(

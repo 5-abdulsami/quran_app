@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/quran/references.dart';
+import '../../domain/hadith/hadith_library.dart';
 import '../../domain/models/bookmark.dart';
 import '../../domain/models/juz.dart';
 import '../../domain/models/surah.dart';
@@ -11,6 +12,7 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/l10n_labels.dart';
 import '../../ui/time_ago.dart';
 import '../../ui/widgets/mihrab_mark.dart';
 import '../../ui/widgets/readable_width.dart';
@@ -237,7 +239,8 @@ class _ContinueReadingCard extends ConsumerWidget {
   }
 }
 
-/// Accepts anything the reference parser does: "2:255", "Yaseen", "juz 30".
+/// Accepts anything the reference parser does ("2:255", "Yaseen",
+/// "juz 30"), and hadith references ("bukhari 733", "muslim 812").
 class _GoToVerseField extends ConsumerStatefulWidget {
   const _GoToVerseField();
 
@@ -257,6 +260,29 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
 
   Future<void> _submit(String text) async {
     if (text.trim().isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    // "bukhari 733", "muslim 812": a hadith. A bare number stays a surah.
+    if (parseHadithReference(text) case (
+      collection: final collection?,
+      :final number,
+    )) {
+      final name = l10n.hadithCollection(collection);
+      final store = ref.read(hadithStoreProvider);
+      final entry = store.installed.contains(collection)
+          ? store.find(collection, number)
+          : null;
+      setState(
+        () => _error = entry != null
+            ? null
+            : store.installed.contains(collection)
+            ? l10n.hadithNotFound(name)
+            : l10n.hadithNotDownloaded(name),
+      );
+      if (entry == null) return;
+      _controller.clear();
+      await context.push(AppRoutes.hadithEntry(collection, entry.number));
+      return;
+    }
     final names = await ref.read(surahNameIndexProvider.future);
     final target = parseNavigationTarget(text, names: names);
     if (!mounted) return;
@@ -282,8 +308,8 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
         if (_error != null) setState(() => _error = null);
       },
       decoration: InputDecoration(
-        labelText: l10n.goToVerse,
-        hintText: l10n.goToVerseHint,
+        labelText: l10n.goToVerseOrHadith,
+        hintText: l10n.goToVerseOrHadithHint,
         errorText: _error,
         prefixIcon: const Icon(Icons.near_me_outlined),
         suffixIcon: IconButton(

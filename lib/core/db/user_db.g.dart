@@ -681,12 +681,287 @@ class ReadingPositionTableCompanion
   }
 }
 
+class $HadithBookmarkTableTable extends HadithBookmarkTable
+    with TableInfo<$HadithBookmarkTableTable, HadithBookmarkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HadithBookmarkTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _collectionMeta = const VerificationMeta(
+    'collection',
+  );
+  @override
+  late final GeneratedColumn<String> collection = GeneratedColumn<String>(
+    'collection',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collection, number, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hadith_bookmark';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HadithBookmarkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('collection')) {
+      context.handle(
+        _collectionMeta,
+        collection.isAcceptableOrUnknown(data['collection']!, _collectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {collection, number};
+  @override
+  HadithBookmarkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HadithBookmarkRow(
+      collection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HadithBookmarkTableTable createAlias(String alias) {
+    return $HadithBookmarkTableTable(attachedDatabase, alias);
+  }
+}
+
+class HadithBookmarkRow extends DataClass
+    implements Insertable<HadithBookmarkRow> {
+  /// sunnah.com's id for the collection ("bukhari").
+  final String collection;
+
+  /// The hadith's number in it ("1", "8a").
+  final String number;
+  final DateTime createdAt;
+  const HadithBookmarkRow({
+    required this.collection,
+    required this.number,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['collection'] = Variable<String>(collection);
+    map['number'] = Variable<String>(number);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  HadithBookmarkTableCompanion toCompanion(bool nullToAbsent) {
+    return HadithBookmarkTableCompanion(
+      collection: Value(collection),
+      number: Value(number),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory HadithBookmarkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HadithBookmarkRow(
+      collection: serializer.fromJson<String>(json['collection']),
+      number: serializer.fromJson<String>(json['number']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'collection': serializer.toJson<String>(collection),
+      'number': serializer.toJson<String>(number),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  HadithBookmarkRow copyWith({
+    String? collection,
+    String? number,
+    DateTime? createdAt,
+  }) => HadithBookmarkRow(
+    collection: collection ?? this.collection,
+    number: number ?? this.number,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  HadithBookmarkRow copyWithCompanion(HadithBookmarkTableCompanion data) {
+    return HadithBookmarkRow(
+      collection: data.collection.present
+          ? data.collection.value
+          : this.collection,
+      number: data.number.present ? data.number.value : this.number,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithBookmarkRow(')
+          ..write('collection: $collection, ')
+          ..write('number: $number, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(collection, number, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HadithBookmarkRow &&
+          other.collection == this.collection &&
+          other.number == this.number &&
+          other.createdAt == this.createdAt);
+}
+
+class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
+  final Value<String> collection;
+  final Value<String> number;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const HadithBookmarkTableCompanion({
+    this.collection = const Value.absent(),
+    this.number = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HadithBookmarkTableCompanion.insert({
+    required String collection,
+    required String number,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : collection = Value(collection),
+       number = Value(number),
+       createdAt = Value(createdAt);
+  static Insertable<HadithBookmarkRow> custom({
+    Expression<String>? collection,
+    Expression<String>? number,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (collection != null) 'collection': collection,
+      if (number != null) 'number': number,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HadithBookmarkTableCompanion copyWith({
+    Value<String>? collection,
+    Value<String>? number,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return HadithBookmarkTableCompanion(
+      collection: collection ?? this.collection,
+      number: number ?? this.number,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (collection.present) {
+      map['collection'] = Variable<String>(collection.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithBookmarkTableCompanion(')
+          ..write('collection: $collection, ')
+          ..write('number: $number, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$UserDatabase extends GeneratedDatabase {
   _$UserDatabase(QueryExecutor e) : super(e);
   $UserDatabaseManager get managers => $UserDatabaseManager(this);
   late final $BookmarkTableTable bookmarkTable = $BookmarkTableTable(this);
   late final $ReadingPositionTableTable readingPositionTable =
       $ReadingPositionTableTable(this);
+  late final $HadithBookmarkTableTable hadithBookmarkTable =
+      $HadithBookmarkTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -694,6 +969,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     bookmarkTable,
     readingPositionTable,
+    hadithBookmarkTable,
   ];
 }
 
@@ -1090,6 +1366,186 @@ typedef $$ReadingPositionTableTableProcessedTableManager =
       ReadingPositionRow,
       PrefetchHooks Function()
     >;
+typedef $$HadithBookmarkTableTableCreateCompanionBuilder =
+    HadithBookmarkTableCompanion Function({
+      required String collection,
+      required String number,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$HadithBookmarkTableTableUpdateCompanionBuilder =
+    HadithBookmarkTableCompanion Function({
+      Value<String> collection,
+      Value<String> number,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$HadithBookmarkTableTableFilterComposer
+    extends Composer<_$UserDatabase, $HadithBookmarkTableTable> {
+  $$HadithBookmarkTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HadithBookmarkTableTableOrderingComposer
+    extends Composer<_$UserDatabase, $HadithBookmarkTableTable> {
+  $$HadithBookmarkTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HadithBookmarkTableTableAnnotationComposer
+    extends Composer<_$UserDatabase, $HadithBookmarkTableTable> {
+  $$HadithBookmarkTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get collection => $composableBuilder(
+    column: $table.collection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$HadithBookmarkTableTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $HadithBookmarkTableTable,
+          HadithBookmarkRow,
+          $$HadithBookmarkTableTableFilterComposer,
+          $$HadithBookmarkTableTableOrderingComposer,
+          $$HadithBookmarkTableTableAnnotationComposer,
+          $$HadithBookmarkTableTableCreateCompanionBuilder,
+          $$HadithBookmarkTableTableUpdateCompanionBuilder,
+          (
+            HadithBookmarkRow,
+            BaseReferences<
+              _$UserDatabase,
+              $HadithBookmarkTableTable,
+              HadithBookmarkRow
+            >,
+          ),
+          HadithBookmarkRow,
+          PrefetchHooks Function()
+        > {
+  $$HadithBookmarkTableTableTableManager(
+    _$UserDatabase db,
+    $HadithBookmarkTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HadithBookmarkTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HadithBookmarkTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HadithBookmarkTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> collection = const Value.absent(),
+                Value<String> number = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HadithBookmarkTableCompanion(
+                collection: collection,
+                number: number,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String collection,
+                required String number,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => HadithBookmarkTableCompanion.insert(
+                collection: collection,
+                number: number,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HadithBookmarkTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $HadithBookmarkTableTable,
+      HadithBookmarkRow,
+      $$HadithBookmarkTableTableFilterComposer,
+      $$HadithBookmarkTableTableOrderingComposer,
+      $$HadithBookmarkTableTableAnnotationComposer,
+      $$HadithBookmarkTableTableCreateCompanionBuilder,
+      $$HadithBookmarkTableTableUpdateCompanionBuilder,
+      (
+        HadithBookmarkRow,
+        BaseReferences<
+          _$UserDatabase,
+          $HadithBookmarkTableTable,
+          HadithBookmarkRow
+        >,
+      ),
+      HadithBookmarkRow,
+      PrefetchHooks Function()
+    >;
 
 class $UserDatabaseManager {
   final _$UserDatabase _db;
@@ -1098,4 +1554,6 @@ class $UserDatabaseManager {
       $$BookmarkTableTableTableManager(_db, _db.bookmarkTable);
   $$ReadingPositionTableTableTableManager get readingPositionTable =>
       $$ReadingPositionTableTableTableManager(_db, _db.readingPositionTable);
+  $$HadithBookmarkTableTableTableManager get hadithBookmarkTable =>
+      $$HadithBookmarkTableTableTableManager(_db, _db.hadithBookmarkTable);
 }
