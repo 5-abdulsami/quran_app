@@ -29,7 +29,7 @@
   "goToHadithHint": "Hadith number, e.g. 1 or 8a",
   "hadithNotFound": "No hadith with that number in {name}.",
   "@hadithNotFound": {"placeholders": {"name": {"type": "String"}}},
-  "hadithSearchHint": "Bukhari 2812, Muslim 812a, or words",
+  "hadithSearchHint": "Bukhari 2559, Muslim 812a, or words",
   "hadithSearchEmpty": "No hadith found.",
   "hadithSearchNeedsDownload": "Download a collection to search its hadith.",
   "hadithNoUrdu": "An Urdu translation of this narration is not available yet.",
@@ -155,7 +155,6 @@
   "basmalahSemantics": "Bismillah",
 
   "continueReading": "Continue reading",
-  "greeting": "Assalamu alaikum",
   "resumeReading": "Resume",
   "startReading": "Start reading",
   "continueReadingEmpty": "Start reading and your place will be kept here.",

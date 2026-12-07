@@ -23,7 +23,7 @@
   "goToHadith": "الانتقال إلى حديث",
   "goToHadithHint": "رقم الحديث، مثل 1 أو 8a",
   "hadithNotFound": "لا يوجد حديث بهذا الرقم في {name}.",
-  "hadithSearchHint": "البخاري 2812، مسلم 812a، أو كلمات",
+  "hadithSearchHint": "البخاري 2559، مسلم 812a، أو كلمات",
   "hadithSearchEmpty": "لم يُعثر على أحاديث.",
   "hadithSearchNeedsDownload": "نزّل مجموعة للبحث في أحاديثها.",
   "hadithNoUrdu": "الترجمة الأردية لهذه الرواية غير متاحة بعد.",
@@ -134,7 +134,6 @@
   "basmalahSemantics": "البسملة",
 
   "continueReading": "متابعة القراءة",
-  "greeting": "السلام عليكم",
   "resumeReading": "متابعة",
   "startReading": "ابدأ القراءة",
   "continueReadingEmpty": "ابدأ القراءة وسيُحفظ موضعك هنا.",

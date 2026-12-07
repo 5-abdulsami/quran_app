@@ -198,7 +198,7 @@ class _ContinueReadingCard extends ConsumerWidget {
     const ink = QuranColors.heroInk;
     final percent = progress?.clamp(0.0, 1.0);
 
-    // The deep green header card: greeting, where the reader left off and
+    // The deep green header card: the Hijri date, where the reader left off and
     // how far through it they are.
     return DecoratedBox(
       key: const ValueKey('continue-reading'),
@@ -246,7 +246,7 @@ class _ContinueReadingCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '${l10n.greeting} · ${l10n.hijri(hijri)}',
+                      l10n.hijri(hijri),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: ink.withValues(alpha: 0.8),
                         fontWeight: FontWeight.w600,

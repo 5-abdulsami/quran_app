@@ -92,7 +92,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchHint => 'بخاری 2812، مسلم 812a، یا الفاظ';
+  String get hadithSearchHint => 'بخاری 2559، مسلم 812a، یا الفاظ';
 
   @override
   String get hadithSearchEmpty => 'کوئی حدیث نہیں ملی۔';
@@ -456,9 +456,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get continueReading => 'پڑھنا جاری رکھیں';
-
-  @override
-  String get greeting => 'السلام علیکم';
 
   @override
   String get resumeReading => 'جاری رکھیں';

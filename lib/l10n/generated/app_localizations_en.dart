@@ -93,7 +93,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchHint => 'Bukhari 2812, Muslim 812a, or words';
+  String get hadithSearchHint => 'Bukhari 2559, Muslim 812a, or words';
 
   @override
   String get hadithSearchEmpty => 'No hadith found.';
@@ -458,9 +458,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueReading => 'Continue reading';
-
-  @override
-  String get greeting => 'Assalamu alaikum';
 
   @override
   String get resumeReading => 'Resume';

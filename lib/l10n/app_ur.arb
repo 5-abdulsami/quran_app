@@ -23,7 +23,7 @@
   "goToHadith": "حدیث پر جائیں",
   "goToHadithHint": "حدیث نمبر، مثلاً 1 یا 8a",
   "hadithNotFound": "{name} میں اس نمبر کی کوئی حدیث نہیں۔",
-  "hadithSearchHint": "بخاری 2812، مسلم 812a، یا الفاظ",
+  "hadithSearchHint": "بخاری 2559، مسلم 812a، یا الفاظ",
   "hadithSearchEmpty": "کوئی حدیث نہیں ملی۔",
   "hadithSearchNeedsDownload": "احادیث تلاش کرنے کے لیے کوئی مجموعہ ڈاؤن لوڈ کریں۔",
   "hadithNoUrdu": "اس روایت کا اردو ترجمہ ابھی دستیاب نہیں۔",
@@ -134,7 +134,6 @@
   "basmalahSemantics": "بسم اللہ",
 
   "continueReading": "پڑھنا جاری رکھیں",
-  "greeting": "السلام علیکم",
   "resumeReading": "جاری رکھیں",
   "startReading": "پڑھنا شروع کریں",
   "continueReadingEmpty": "پڑھنا شروع کریں، آپ کا مقام یہاں محفوظ رہے گا۔",

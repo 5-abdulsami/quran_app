@@ -118,8 +118,8 @@ class HadithEntry {
   Uri get source => Uri.parse('https://sunnah.com/${collection.id}:$number');
 }
 
-/// A hadith reference typed into search: "bukhari 2812", "Muslim 812a",
-/// "sahih muslim:733", "بخاری 2812", "مسلم ۷۳۳", or just "2812" (then
+/// A hadith reference typed into search: "bukhari 2559", "Muslim 812a",
+/// "sahih muslim:733", "بخاری 2559", "مسلم ۷۳۳", or just "2559" (then
 /// [collection] is null: every collection).
 typedef HadithReference = ({HadithCollection? collection, String number});
 

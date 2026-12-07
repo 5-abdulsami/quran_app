@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/quran/references.dart';
 import '../../data/search_repository.dart';
+import '../../domain/hadith/hadith_library.dart';
+import '../../domain/models/hadith.dart';
 import '../../domain/models/juz.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -13,15 +15,20 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/l10n_labels.dart';
 import '../../ui/widgets/app_loader.dart';
 import '../../ui/widgets/async_value_view.dart';
+import '../hadith/hadith_providers.dart';
+import '../hadith/hadith_search_screen.dart';
 import '../reader/verse_actions.dart';
 import '../surahs/surah_list_tile.dart';
 import 'search_controller.dart';
 import 'search_result_tile.dart';
 
 /// Offline search: references go straight to the verse; otherwise surah names
-/// and verse text (Arabic and the selected translations).
+/// and verse text (Arabic and the selected translations). A hadith reference
+/// ("bukhari 2559", "muslim 812") finds that hadith in a downloaded
+/// collection.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({required this.initialQuery, super.key});
 
@@ -36,7 +43,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Timer? _debounce;
 
   static const _debounceDelay = Duration(milliseconds: 250);
-  static const examples = ['2:255', 'Yaseen', 'juz 30', 'patience', 'الصبر'];
+  static const examples = [
+    '2:255',
+    'Yaseen',
+    'juz 30',
+    'patience',
+    'الصبر',
+    'bukhari 2559',
+    'muslim 812',
+  ];
 
   @override
   void initState() {
@@ -165,7 +180,8 @@ class _Results extends ConsumerWidget {
     final juzs = ref.watch(juzsProvider).value ?? const <Juz>[];
     final theme = Theme.of(context);
 
-    if (results.isEmpty) {
+    final hadith = _hadithFor(ref, state.query);
+    if (results.isEmpty && hadith == null) {
       return ErrorMessage(message: l10n.noResults(results.query));
     }
 
@@ -185,6 +201,36 @@ class _Results extends ConsumerWidget {
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
+          if (hadith case (
+            :final collection,
+            :final installed,
+            :final found,
+          )) ...[
+            sectionTitle(l10n.hadith),
+            if (found.isEmpty)
+              ListTile(
+                key: const ValueKey('search-hadith-missing'),
+                leading: const Icon(Icons.info_outline),
+                title: Text(
+                  installed
+                      ? l10n.hadithNotFound(l10n.hadithCollection(collection))
+                      : l10n.hadithNotDownloaded(
+                          l10n.hadithCollection(collection),
+                        ),
+                ),
+                onTap: installed ? null : () => onOpen(AppRoutes.hadith),
+              )
+            else
+              for (final entry in found) ...[
+                HadithResultTile(
+                  entry: entry,
+                  onTap: () => onOpen(
+                    AppRoutes.hadithEntry(entry.collection, entry.number),
+                  ),
+                ),
+                const Divider(indent: 16, endIndent: 16),
+              ],
+          ],
           if (results.goTo case final target?)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -246,11 +292,35 @@ class _Results extends ConsumerWidget {
                         ),
                 ),
               ),
-          ] else if (results.goTo == null && results.surahs.isEmpty)
+          ] else if (results.goTo == null &&
+              results.surahs.isEmpty &&
+              hadith == null)
             ErrorMessage(message: l10n.noResults(results.query)),
           const SizedBox(height: 24),
         ],
       ),
+    );
+  }
+
+  /// The hadith a query like "bukhari 2559" names, if it names a collection
+  /// (a bare number stays a Quran search). Parts like 833a and 833b are all
+  /// found for 833.
+  static ({
+    HadithCollection collection,
+    bool installed,
+    List<HadithEntry> found,
+  })?
+  _hadithFor(WidgetRef ref, String query) {
+    final reference = parseHadithReference(query);
+    final collection = reference?.collection;
+    if (reference == null || collection == null) return null;
+    final installed = ref.watch(installedHadithProvider).contains(collection);
+    return (
+      collection: collection,
+      installed: installed,
+      found: installed
+          ? ref.read(hadithStoreProvider).findAll(collection, reference.number)
+          : const [],
     );
   }
 

@@ -229,7 +229,7 @@ abstract class AppLocalizations {
   /// No description provided for @hadithSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Bukhari 2812, Muslim 812a, or words'**
+  /// **'Bukhari 2559, Muslim 812a, or words'**
   String get hadithSearchHint;
 
   /// No description provided for @hadithSearchEmpty.
@@ -873,12 +873,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue reading'**
   String get continueReading;
-
-  /// No description provided for @greeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Assalamu alaikum'**
-  String get greeting;
 
   /// No description provided for @resumeReading.
   ///

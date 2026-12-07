@@ -12,7 +12,7 @@ import '../../ui/theme/translation_typography.dart';
 import 'hadith_providers.dart';
 import 'hadith_widgets.dart';
 
-/// Searches the downloaded collections by reference ("bukhari 2812",
+/// Searches the downloaded collections by reference ("bukhari 2559",
 /// "muslim 812a") or by words in Urdu, Arabic or English (and Roman Urdu,
 /// as the Quran search does).
 class HadithSearchScreen extends ConsumerStatefulWidget {
@@ -36,7 +36,7 @@ class _HadithSearchScreenState extends ConsumerState<HadithSearchScreen> {
     if (query.trim().isEmpty) return setState(() => _results = null);
     final store = ref.read(hadithStoreProvider);
     final installed = store.installed;
-    // "bukhari 2812", "muslim 812a", or a bare number: that hadith first.
+    // "bukhari 2559", "muslim 812a", or a bare number: that hadith first.
     final reference = parseHadithReference(query);
     final found = [
       if (reference case (:final collection, :final number))
@@ -98,7 +98,7 @@ class _HadithSearchScreenState extends ConsumerState<HadithSearchScreen> {
         (_, final list?) => ListView.separated(
           itemCount: list.length,
           separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, index) => _ResultTile(entry: list[index]),
+          itemBuilder: (context, index) => HadithResultTile(entry: list[index]),
         ),
       },
     );
@@ -119,10 +119,14 @@ class _Message extends StatelessWidget {
   );
 }
 
-class _ResultTile extends StatelessWidget {
-  const _ResultTile({required this.entry});
+/// A found hadith: its citation and grade, and the start of its text.
+class HadithResultTile extends StatelessWidget {
+  const HadithResultTile({required this.entry, this.onTap, super.key});
 
   final HadithEntry entry;
+
+  /// Defaults to opening the hadith.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -157,8 +161,11 @@ class _ResultTile extends StatelessWidget {
               )
             : null,
       ),
-      onTap: () =>
-          context.push(AppRoutes.hadithEntry(entry.collection, entry.number)),
+      onTap:
+          onTap ??
+          () => context.push(
+            AppRoutes.hadithEntry(entry.collection, entry.number),
+          ),
     );
   }
 }

@@ -94,7 +94,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hadithSearchHint => 'البخاري 2812، مسلم 812a، أو كلمات';
+  String get hadithSearchHint => 'البخاري 2559، مسلم 812a، أو كلمات';
 
   @override
   String get hadithSearchEmpty => 'لم يُعثر على أحاديث.';
@@ -461,9 +461,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueReading => 'متابعة القراءة';
-
-  @override
-  String get greeting => 'السلام عليكم';
 
   @override
   String get resumeReading => 'متابعة';
