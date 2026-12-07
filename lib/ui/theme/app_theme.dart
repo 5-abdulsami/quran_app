@@ -17,6 +17,8 @@ class QuranColors extends ThemeExtension<QuranColors> {
     required this.marker,
     required this.highlight,
     required this.ornament,
+    required this.heroStart,
+    required this.heroEnd,
   });
 
   /// Quranic text. Highest contrast in the theme.
@@ -35,6 +37,15 @@ class QuranColors extends ThemeExtension<QuranColors> {
   /// Ornamental framing (surah header, basmalah frame, medallions).
   final Color ornament;
 
+  /// The deep green gradient of the home header card, under light text
+  /// ([heroInk]) in every theme.
+  final Color heroStart;
+  final Color heroEnd;
+
+  /// Text on the hero gradient, and its gold accent.
+  static const heroInk = Color(0xFFF6F1E2);
+  static const heroGold = Color(0xFFE3C57E);
+
   @override
   QuranColors copyWith({
     Color? quranText,
@@ -43,6 +54,8 @@ class QuranColors extends ThemeExtension<QuranColors> {
     Color? marker,
     Color? highlight,
     Color? ornament,
+    Color? heroStart,
+    Color? heroEnd,
   }) => QuranColors(
     quranText: quranText ?? this.quranText,
     sourceBackground: sourceBackground ?? this.sourceBackground,
@@ -50,6 +63,8 @@ class QuranColors extends ThemeExtension<QuranColors> {
     marker: marker ?? this.marker,
     highlight: highlight ?? this.highlight,
     ornament: ornament ?? this.ornament,
+    heroStart: heroStart ?? this.heroStart,
+    heroEnd: heroEnd ?? this.heroEnd,
   );
 
   @override
@@ -66,6 +81,8 @@ class QuranColors extends ThemeExtension<QuranColors> {
       marker: Color.lerp(marker, other.marker, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
       ornament: Color.lerp(ornament, other.ornament, t)!,
+      heroStart: Color.lerp(heroStart, other.heroStart, t)!,
+      heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
     );
   }
 }
@@ -128,29 +145,34 @@ const _light = _Palette(
     marker: Color(0xFF6E685E),
     highlight: Color(0x331F6650),
     ornament: Color(0xFFB08D4A),
+    heroStart: Color(0xFF2A735B),
+    heroEnd: Color(0xFF15463A),
   ),
 );
 
 const _dark = _Palette(
   brightness: Brightness.dark,
-  background: Color(0xFF151412),
-  surface: Color(0xFF1E1D1A),
-  surfaceMuted: Color(0xFF282623),
-  ink: Color(0xFFEDEBE6),
-  inkMuted: Color(0xFFB4AFA6),
-  outline: Color(0xFF3D3A35),
+  // Night: a deep green-navy rather than plain grey.
+  background: Color(0xFF0F1B1D),
+  surface: Color(0xFF172628),
+  surfaceMuted: Color(0xFF203235),
+  ink: Color(0xFFEAE7DE),
+  inkMuted: Color(0xFFA3B0AC),
+  outline: Color(0xFF2C3F42),
   accent: Color(0xFF7CC8AC),
   onAccent: Color(0xFF07241B),
-  accentContainer: Color(0xFF1E3A30),
+  accentContainer: Color(0xFF1E3D35),
   onAccentContainer: Color(0xFFCDEBDD),
   error: Color(0xFFF0A49B),
   quran: QuranColors(
-    quranText: Color(0xFFF3F1EC),
-    sourceBackground: Color(0xFF221F1B),
-    sourceBorder: Color(0xFF3B362E),
-    marker: Color(0xFFA19B91),
+    quranText: Color(0xFFF3F1EA),
+    sourceBackground: Color(0xFF162729),
+    sourceBorder: Color(0xFF3A4234),
+    marker: Color(0xFF9DABA7),
     highlight: Color(0x337CC8AC),
     ornament: Color(0xFFC9A764),
+    heroStart: Color(0xFF24493F),
+    heroEnd: Color(0xFF132D28),
   ),
 );
 
@@ -174,11 +196,19 @@ const _sepia = _Palette(
     marker: Color(0xFF6E5E46),
     highlight: Color(0x332F5E4C),
     ornament: Color(0xFF9C7A3C),
+    heroStart: Color(0xFF356B56),
+    heroEnd: Color(0xFF1B3F33),
   ),
 );
 
 /// Builds the app's [ThemeData] for each [AppThemeMode].
 abstract final class AppTheme {
+  /// Corner radius of cards and other large surfaces.
+  static const double _radius = 20;
+
+  /// Text fields are pills.
+  static const double _fieldRadius = 28;
+
   // Built once: a ThemeData is costly to build, and a new instance on every
   // rebuild would make every widget that reads the theme rebuild too.
   static final ThemeData _lightTheme = _build(_light);
@@ -243,56 +273,124 @@ abstract final class AppTheme {
         actionsPadding: const EdgeInsetsDirectional.only(end: 8),
         systemOverlayStyle: SystemBars.styleFor(p.brightness),
       ),
+      // Soft, borderless cards lifted by a faint warm shadow.
       cardTheme: CardThemeData(
         color: p.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: p.brightness == Brightness.dark ? 0 : 1.5,
+        shadowColor: p.ink.withValues(alpha: 0.18),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: p.outline),
+          borderRadius: BorderRadius.circular(_radius),
         ),
       ),
-      dividerTheme: DividerThemeData(color: p.outline, space: 1, thickness: 1),
+      dividerTheme: DividerThemeData(
+        color: p.outline.withValues(alpha: 0.6),
+        space: 1,
+        thickness: 1,
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: p.accentContainer,
+        // A soft pill behind the selected icon only.
+        indicatorColor: p.accent.withValues(alpha: 0.14),
+        indicatorShape: const StadiumBorder(),
+        elevation: 0,
+        height: 66,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? p.accent
+                : p.inkMuted,
+          ),
+        ),
         // A label never spills past its tab.
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => base.textTheme.labelMedium?.copyWith(
             overflow: TextOverflow.ellipsis,
-            color: states.contains(WidgetState.selected) ? p.ink : p.inkMuted,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? p.accent
+                : p.inkMuted,
           ),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        side: BorderSide(color: p.outline),
+        side: BorderSide(color: p.outline.withValues(alpha: 0.7)),
         backgroundColor: p.surface,
+        selectedColor: p.accentContainer,
+        shape: const StadiumBorder(),
       ),
+      // Pill-shaped switches (Surahs | Juz, Quran | Hadith).
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: p.outline.withValues(alpha: 0.7)),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? p.accentContainer
+                : p.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? p.onAccentContainer
+                : p.inkMuted,
+          ),
+          textStyle: WidgetStatePropertyAll(
+            base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+      // Pill-shaped fields with no outline until focused.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: p.outline),
+          borderRadius: BorderRadius.circular(_fieldRadius),
+          borderSide: BorderSide(color: p.outline.withValues(alpha: 0.5)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: p.outline),
+          borderRadius: BorderRadius.circular(_fieldRadius),
+          borderSide: BorderSide(color: p.outline.withValues(alpha: 0.5)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_fieldRadius),
+          borderSide: BorderSide(color: p.accent, width: 1.5),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: p.accent,
+        linearTrackColor: p.surfaceMuted,
+      ),
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       listTileTheme: const ListTileThemeData(minVerticalPadding: 12),
     );

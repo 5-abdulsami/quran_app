@@ -7,6 +7,7 @@ import 'features/about/about_screen.dart';
 import 'features/audio/recitation_settings_screen.dart';
 import 'features/ayah_detail/ayah_detail_screen.dart';
 import 'features/bookmarks/bookmarks_screen.dart';
+import 'features/calendar/hijri_calendar_screen.dart';
 import 'features/hadith/hadith_book_screen.dart';
 import 'features/hadith/hadith_books_screen.dart';
 import 'features/hadith/hadith_detail_screen.dart';
@@ -16,6 +17,7 @@ import 'features/home/home_screen.dart';
 import 'features/juz/juz_reader_screen.dart';
 import 'features/khatam/khatam_screen.dart';
 import 'features/mushaf/mushaf_screen.dart';
+import 'features/qibla/qibla_screen.dart';
 import 'features/quran/quran_index_screen.dart';
 import 'features/search/search_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -38,6 +40,8 @@ abstract final class AppRoutes {
   static const about = '/about';
   static const khatam = '/khatam';
   static const stats = '/stats';
+  static const qibla = '/qibla';
+  static const calendar = '/calendar';
   static const hadith = '/hadith';
   static const hadithSearch = '/hadith/search';
 
@@ -302,6 +306,16 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
         path: AppRoutes.stats,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const StatsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.qibla,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const QiblaScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.calendar,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const HijriCalendarScreen(),
       ),
     ],
   );

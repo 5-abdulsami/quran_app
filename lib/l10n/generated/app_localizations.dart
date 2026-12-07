@@ -472,6 +472,156 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get tryAgain;
 
+  /// No description provided for @qibla.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get qibla;
+
+  /// No description provided for @qiblaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction to Makkah'**
+  String get qiblaSubtitle;
+
+  /// No description provided for @qiblaFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'You are facing the Qibla'**
+  String get qiblaFacing;
+
+  /// No description provided for @qiblaTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right {degrees}°'**
+  String qiblaTurnRight(String degrees);
+
+  /// No description provided for @qiblaTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left {degrees}°'**
+  String qiblaTurnLeft(String degrees);
+
+  /// No description provided for @qiblaBearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla: {degrees}° from North'**
+  String qiblaBearing(String degrees);
+
+  /// No description provided for @qiblaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km to Makkah'**
+  String qiblaDistance(String km);
+
+  /// No description provided for @qiblaLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get qiblaLocating;
+
+  /// No description provided for @qiblaNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to find the Qibla. Your location stays on this phone.'**
+  String get qiblaNeedsLocation;
+
+  /// No description provided for @qiblaLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to find the Qibla.'**
+  String get qiblaLocationOff;
+
+  /// No description provided for @qiblaAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get qiblaAllow;
+
+  /// No description provided for @qiblaOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get qiblaOpenSettings;
+
+  /// No description provided for @qiblaNoCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no compass sensor. Face {degrees}° from North (clockwise).'**
+  String qiblaNoCompass(String degrees);
+
+  /// No description provided for @qiblaCalibrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your phone flat, away from metal and magnets. If the direction seems off, move it in a figure 8.'**
+  String get qiblaCalibrate;
+
+  /// No description provided for @hijriCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic calendar'**
+  String get hijriCalendar;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates follow the tabular Islamic calendar and can differ by a day from the local moon sighting. Adjust them below.'**
+  String get calendarNote;
+
+  /// No description provided for @eventNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic New Year'**
+  String get eventNewYear;
+
+  /// No description provided for @eventAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Ashura'**
+  String get eventAshura;
+
+  /// No description provided for @eventRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan begins'**
+  String get eventRamadan;
+
+  /// No description provided for @eventEidFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get eventEidFitr;
+
+  /// No description provided for @eventArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Arafah'**
+  String get eventArafah;
+
+  /// No description provided for @eventEidAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get eventEidAdha;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
   /// No description provided for @goHome.
   ///
   /// In en, this message translates to:
@@ -723,6 +873,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue reading'**
   String get continueReading;
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Assalamu alaikum'**
+  String get greeting;
+
+  /// No description provided for @resumeReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeReading;
+
+  /// No description provided for @startReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get startReading;
 
   /// No description provided for @continueReadingEmpty.
   ///
@@ -1437,6 +1605,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sahih Muslim'**
   String get sahihMuslim;
+
+  /// No description provided for @bukhariShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Bukhari'**
+  String get bukhariShort;
+
+  /// No description provided for @muslimShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim'**
+  String get muslimShort;
 
   /// Hadith grade: authentic.
   ///

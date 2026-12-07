@@ -29,7 +29,7 @@ class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.sepia,
     this.quranFont = QuranFont.indoPakNastaleeq,
-    this.urduFont = UrduFont.nastaliq,
+    this.urduFont = UrduFont.naskh,
     this.languageCode,
     this.arabicFontSize = 30,
     this.translationFontSize = 18,

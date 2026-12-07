@@ -224,6 +224,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try again';
 
   @override
+  String get qibla => 'Qibla';
+
+  @override
+  String get qiblaSubtitle => 'Direction to Makkah';
+
+  @override
+  String get qiblaFacing => 'You are facing the Qibla';
+
+  @override
+  String qiblaTurnRight(String degrees) {
+    return 'Turn right $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeft(String degrees) {
+    return 'Turn left $degrees°';
+  }
+
+  @override
+  String qiblaBearing(String degrees) {
+    return 'Qibla: $degrees° from North';
+  }
+
+  @override
+  String qiblaDistance(String km) {
+    return '$km km to Makkah';
+  }
+
+  @override
+  String get qiblaLocating => 'Finding your location…';
+
+  @override
+  String get qiblaNeedsLocation =>
+      'Allow location to find the Qibla. Your location stays on this phone.';
+
+  @override
+  String get qiblaLocationOff => 'Turn on location to find the Qibla.';
+
+  @override
+  String get qiblaAllow => 'Allow location';
+
+  @override
+  String get qiblaOpenSettings => 'Open settings';
+
+  @override
+  String qiblaNoCompass(String degrees) {
+    return 'This phone has no compass sensor. Face $degrees° from North (clockwise).';
+  }
+
+  @override
+  String get qiblaCalibrate =>
+      'Hold your phone flat, away from metal and magnets. If the direction seems off, move it in a figure 8.';
+
+  @override
+  String get hijriCalendar => 'Islamic calendar';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarNote =>
+      'Dates follow the tabular Islamic calendar and can differ by a day from the local moon sighting. Adjust them below.';
+
+  @override
+  String get eventNewYear => 'Islamic New Year';
+
+  @override
+  String get eventAshura => 'Day of Ashura';
+
+  @override
+  String get eventRamadan => 'Ramadan begins';
+
+  @override
+  String get eventEidFitr => 'Eid al-Fitr';
+
+  @override
+  String get eventArafah => 'Day of Arafah';
+
+  @override
+  String get eventEidAdha => 'Eid al-Adha';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
   String get goHome => 'Go to the homepage';
 
   @override
@@ -370,6 +458,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueReading => 'Continue reading';
+
+  @override
+  String get greeting => 'Assalamu alaikum';
+
+  @override
+  String get resumeReading => 'Resume';
+
+  @override
+  String get startReading => 'Start reading';
 
   @override
   String get continueReadingEmpty =>
@@ -765,6 +862,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sahihMuslim => 'Sahih Muslim';
+
+  @override
+  String get bukhariShort => 'Sahih Bukhari';
+
+  @override
+  String get muslimShort => 'Sahih Muslim';
 
   @override
   String get sahihGrade => 'Sahih';

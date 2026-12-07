@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/l10n_labels.dart';
-import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../../ui/widgets/number_medallion.dart';
 
@@ -86,7 +85,7 @@ class SurahListTile extends StatelessWidget {
             fontFamily: QuranTypography.fontOf(context).family,
             fontSize: 22,
             height: 1.6,
-            color: context.quranColors.quranText,
+            color: Theme.of(context).colorScheme.primary,
           ),
         ),
       ),

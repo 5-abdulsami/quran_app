@@ -18,6 +18,7 @@ import '../../ui/theme/quran_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/attribution_text.dart';
 import '../../ui/widgets/expandable_section.dart';
+import '../../ui/widgets/ornament_divider.dart';
 import '../../ui/widgets/quran_text.dart';
 import '../../ui/widgets/translation_credit.dart';
 import '../../ui/widgets/translation_text.dart';
@@ -396,20 +397,28 @@ class _DailyCardFrame extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 0,
-              children: [
-                reference,
-                // Wraps too: two localised buttons can outgrow a phone.
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: actions,
+            const SizedBox(height: 8),
+            reference,
+            const SizedBox(height: 12),
+            // Small tinted pill buttons, wrapping when localised labels
+            // outgrow a phone.
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12, bottom: 8),
+              child: TextButtonTheme(
+                data: TextButtonThemeData(
+                  style: TextButton.styleFrom(
+                    backgroundColor: scheme.primary.withValues(alpha: 0.1),
+                    foregroundColor: scheme.primary,
+                    shape: const StadiumBorder(),
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    textStyle: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-              ],
+                child: Wrap(spacing: 8, runSpacing: 8, children: actions),
+              ),
             ),
           ],
         ),
@@ -429,13 +438,16 @@ class _SourcePaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.quranColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       decoration: BoxDecoration(
         color: colors.sourceBackground,
-        border: Border.all(color: colors.sourceBorder),
-        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.sourceBorder.withValues(alpha: 0.7)),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [const OrnamentDivider(), child],
+      ),
     );
   }
 }

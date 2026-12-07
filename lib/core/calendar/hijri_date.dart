@@ -41,8 +41,50 @@ class HijriDate {
   @override
   int get hashCode => Object.hash(year, month, day);
 
+  /// The Gregorian calendar day of this date, undoing [adjustmentDays] as
+  /// given to [HijriDate.fromGregorian].
+  DateTime toGregorian({int adjustmentDays = 0}) =>
+      _gregorianOf(_hijriJulianDay(year, month, day) - adjustmentDays);
+
+  /// Days in this date's month (29 or 30) in the tabular calendar.
+  int get daysInMonth {
+    final next = month == 12 ? (year + 1, 1) : (year, month + 1);
+    return _hijriJulianDay(next.$1, next.$2, 1) -
+        _hijriJulianDay(year, month, 1);
+  }
+
+  /// The first of the month [delta] months from this one.
+  HijriDate addMonths(int delta) {
+    final index = year * 12 + (month - 1) + delta;
+    return HijriDate(index ~/ 12, index % 12 + 1, 1);
+  }
+
   @override
   String toString() => '$year-$month-$day AH';
+}
+
+/// The Julian Day Number of a tabular Hijri date (the inverse of
+/// [_fromJulianDay]).
+int _hijriJulianDay(int year, int month, int day) =>
+    day +
+    (29.5 * (month - 1)).ceil() +
+    (year - 1) * 354 +
+    (3 + 11 * year) ~/ 30 +
+    1948439;
+
+/// The Gregorian calendar day of a Julian Day Number.
+DateTime _gregorianOf(int julianDay) {
+  final a = julianDay + 32044;
+  final b = (4 * a + 3) ~/ 146097;
+  final c = a - 146097 * b ~/ 4;
+  final d = (4 * c + 3) ~/ 1461;
+  final e = c - 1461 * d ~/ 4;
+  final m = (5 * e + 2) ~/ 153;
+  return DateTime(
+    100 * b + d - 4800 + m ~/ 10,
+    m + 3 - 12 * (m ~/ 10),
+    e - (153 * m + 2) ~/ 5 + 1,
+  );
 }
 
 /// The Julian Day Number of a Gregorian calendar day.

@@ -34,9 +34,7 @@ class ReadingLog {
   ReadingLog add(DateTime day, int extra) {
     if (extra <= 0) return this;
     final key = keyOf(day);
-    final oldest = keyOf(
-      DateTime(day.year, day.month, day.day - keptDays),
-    );
+    final oldest = keyOf(DateTime(day.year, day.month, day.day - keptDays));
     return ReadingLog(
       seconds: {
         for (final MapEntry(:key, :value) in seconds.entries)

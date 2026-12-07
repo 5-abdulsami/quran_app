@@ -135,17 +135,19 @@ class _AppShellState extends ConsumerState<AppShell> {
         // off-screen.
         MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.15,
-          child: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: _select,
-            destinations: [
-              for (final d in _destinations)
-                NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label(l10n),
-                ),
-            ],
+          child: _FloatingBar(
+            child: NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final d in _destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label(l10n),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -181,6 +183,57 @@ class _AppShellState extends ConsumerState<AppShell> {
     ),
     bottomNavigationBar: const RecitationPlayerBar(safeBottom: true),
   );
+}
+
+/// The bottom bar as a rounded pill floating above the page, clear of the
+/// system's gesture area.
+class _FloatingBar extends StatelessWidget {
+  const _FloatingBar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return ColoredBox(
+      color: theme.scaffoldBackgroundColor,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, 4, 12, bottom + 10),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(34),
+            boxShadow: [
+              BoxShadow(
+                color: theme.colorScheme.shadow.withValues(alpha: 0.12),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(34),
+            // The safe area is handled above, so the bar keeps its height.
+            // Inset, so the selected tab's pill never meets the rounded
+            // ends.
+            child: ColoredBox(
+              color:
+                  theme.navigationBarTheme.backgroundColor ??
+                  theme.colorScheme.surface,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The app-bar button that opens Settings, shown on every tab.

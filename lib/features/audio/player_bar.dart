@@ -50,97 +50,113 @@ class RecitationPlayerBar extends ConsumerWidget {
       if (state.verseRepeat > 1) l10n.repeatTimes(state.verseRepeat),
     ].join(' · ');
 
-    return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
+    // A rounded card floating over the page's edge.
+    return ColoredBox(
+      color: theme.scaffoldBackgroundColor,
       child: SafeArea(
         top: false,
         bottom: safeBottom,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StreamBuilder<double>(
-              stream: controller.trackProgress,
-              builder: (context, snapshot) => LinearProgressIndicator(
-                value: state.buffering ? null : (snapshot.data ?? 0),
-                minHeight: 2,
-              ),
-            ),
-            if (state.stalled) _StalledRow(surahNumber: track.surah.number),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      key: const ValueKey('player-bar-open'),
-                      onTap: () => showPlayerSheet(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12, 6, 12, safeBottom ? 8 : 4),
+          child: Material(
+            color: theme.colorScheme.primaryContainer,
+            elevation: 2,
+            shadowColor: theme.colorScheme.shadow.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StreamBuilder<double>(
+                  stream: controller.trackProgress,
+                  builder: (context, snapshot) => LinearProgressIndicator(
+                    value: state.buffering ? null : (snapshot.data ?? 0),
+                    minHeight: 3,
+                    color: theme.colorScheme.primary,
+                    backgroundColor: Colors.transparent,
+                  ),
+                ),
+                if (state.stalled) _StalledRow(surahNumber: track.surah.number),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          key: const ValueKey('player-bar-open'),
+                          onTap: () => showPlayerSheet(context),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Flexible(
-                                  child: Text(
-                                    '${track.surah.nameSimple} · '
-                                    '${track.verseKey}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleSmall,
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        '${track.surah.nameSimple} · '
+                                        '${track.verseKey}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                    ),
+                                    if (state.sleepTimerOn)
+                                      Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                              start: 6,
+                                            ),
+                                        child: Icon(
+                                          Icons.bedtime_outlined,
+                                          size: 16,
+                                          semanticLabel: l10n.sleepTimer,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                Text(
+                                  subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                                if (state.sleepTimerOn)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 6,
-                                    ),
-                                    child: Icon(
-                                      Icons.bedtime_outlined,
-                                      size: 16,
-                                      semanticLabel: l10n.sleepTimer,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
                               ],
                             ),
-                            Text(
-                              subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: l10n.previousVerse,
+                        icon: const Icon(Icons.skip_previous),
+                        onPressed: controller.previousVerse,
+                      ),
+                      IconButton(
+                        tooltip: state.playing ? l10n.pause : l10n.play,
+                        icon: Icon(
+                          state.playing ? Icons.pause : Icons.play_arrow,
+                        ),
+                        onPressed: controller.togglePlay,
+                      ),
+                      IconButton(
+                        tooltip: l10n.nextVerse,
+                        icon: const Icon(Icons.skip_next),
+                        onPressed: controller.nextVerse,
+                      ),
+                      IconButton(
+                        tooltip: l10n.stopPlayback,
+                        icon: const Icon(Icons.close),
+                        onPressed: controller.stop,
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: l10n.previousVerse,
-                    icon: const Icon(Icons.skip_previous),
-                    onPressed: controller.previousVerse,
-                  ),
-                  IconButton(
-                    tooltip: state.playing ? l10n.pause : l10n.play,
-                    icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
-                    onPressed: controller.togglePlay,
-                  ),
-                  IconButton(
-                    tooltip: l10n.nextVerse,
-                    icon: const Icon(Icons.skip_next),
-                    onPressed: controller.nextVerse,
-                  ),
-                  IconButton(
-                    tooltip: l10n.stopPlayback,
-                    icon: const Icon(Icons.close),
-                    onPressed: controller.stop,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

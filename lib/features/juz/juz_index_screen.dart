@@ -9,7 +9,6 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/app_shell.dart';
-import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../../ui/widgets/async_value_view.dart';
 import '../../ui/widgets/number_medallion.dart';
@@ -132,7 +131,7 @@ class _JuzTile extends StatelessWidget {
           fontFamily: QuranTypography.fontOf(context).family,
           fontSize: 22,
           height: 1.6,
-          color: context.quranColors.quranText,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

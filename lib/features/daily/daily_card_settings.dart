@@ -63,7 +63,7 @@ class DailyCardSettings extends ConsumerWidget {
               ? (show) => controller.setShowHadithArabic(show: show)
               : null,
         ),
-        const _HijriAdjustmentTile(),
+        const HijriAdjustmentTile(),
         const _ReminderTiles(),
       ],
     );
@@ -138,8 +138,8 @@ class _ReminderTiles extends ConsumerWidget {
 
 /// Moves the Hijri date a day or two to match the local moon sighting,
 /// previewing the resulting date.
-class _HijriAdjustmentTile extends ConsumerWidget {
-  const _HijriAdjustmentTile();
+class HijriAdjustmentTile extends ConsumerWidget {
+  const HijriAdjustmentTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -51,5 +51,7 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
-	</dict>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Your location is used on this device only, to point the Qibla compass towards Makkah.</string>
+</dict>
 </plist>

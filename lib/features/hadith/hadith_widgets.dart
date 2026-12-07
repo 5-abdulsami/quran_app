@@ -7,6 +7,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../ui/language_names.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
+import '../../ui/widgets/ornament_divider.dart';
 import '../../ui/widgets/translation_text.dart';
 import '../settings/settings_controller.dart';
 
@@ -111,8 +112,25 @@ class HadithTexts extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (s.hadithArabic) ...[
-          HadithArabicText(entry.arabic, fontSize: s.arabicFontSize),
-          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            decoration: BoxDecoration(
+              color: context.quranColors.sourceBackground,
+              border: Border.all(
+                color: context.quranColors.ornament.withValues(alpha: 0.35),
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const OrnamentDivider(),
+                const SizedBox(height: 4),
+                HadithArabicText(entry.arabic, fontSize: s.arabicFontSize),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
         ],
         if (s.hadithUrdu) ...[
           if (urdu != null)

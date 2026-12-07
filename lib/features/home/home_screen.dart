@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/quran/references.dart';
 import '../../domain/hadith/hadith_library.dart';
 import '../../domain/models/bookmark.dart';
+import '../../domain/models/hadith.dart';
 import '../../domain/models/juz.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -13,12 +14,16 @@ import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/l10n_labels.dart';
+import '../../ui/theme/app_theme.dart';
+import '../../ui/theme/quran_typography.dart';
 import '../../ui/time_ago.dart';
 import '../../ui/widgets/mihrab_mark.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../bookmarks/bookmark_providers.dart';
 import '../bookmarks/bookmark_tile.dart';
+import '../daily/daily_providers.dart';
 import '../daily/daily_reminder_card.dart';
+import '../hadith/hadith_providers.dart';
 import '../juz/juz_index_screen.dart';
 import '../khatam/khatam_card.dart';
 import '../settings/settings_controller.dart';
@@ -94,7 +99,9 @@ class HomeScreen extends ConsumerWidget {
             Card(
               child: Column(
                 children: [
-                  for (final (:bookmark, :ayah) in recent.take(3))
+                  for (final (i, (:bookmark, :ayah))
+                      in recent.take(3).indexed) ...[
+                    if (i > 0) const Divider(indent: 16, endIndent: 16),
                     BookmarkTile(
                       bookmark: bookmark,
                       ayah: ayah,
@@ -106,6 +113,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -122,8 +130,13 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsetsDirectional.only(start: 2, bottom: 10),
+    child: Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    ),
   );
 }
 
@@ -138,7 +151,7 @@ class _ContinueReadingCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final hijri = ref.watch(dailyDateProvider.select((d) => d.hijri));
     final position = ref.watch(mostRecentPositionProvider).value;
     final juzs = ref.watch(juzsProvider).value ?? const <Juz>[];
     final now = ref.watch(clockProvider)();
@@ -147,20 +160,21 @@ class _ContinueReadingCard extends ConsumerWidget {
         ? null
         : surahs.elementAtOrNull(verse.surah - 1);
 
-    String subtitle;
+    String title;
+    String? detail;
     String location;
     double? progress;
     if (position != null && verse != null && surah != null) {
-      final where = '${surah.nameSimple} · ${position.verseKey}';
+      title = '${surah.nameSimple} · ${position.verseKey}';
       final ago = timeAgo(l10n, position.updatedAt, now);
-      (subtitle, location, progress) = switch (position.mode) {
+      (detail, location, progress) = switch (position.mode) {
         ReadingMode.surah => (
-          '$where · $ago',
+          ago,
           AppRoutes.surah(verse.surah, ayah: verse.ayah),
           verse.ayah / surah.ayahCount,
         ),
         ReadingMode.juz => (
-          '${l10n.juzNumber(position.ref)} · $where · $ago',
+          '${l10n.juzNumber(position.ref)} · $ago',
           AppRoutes.juz(position.ref, verseKey: position.verseKey),
           switch (juzs.elementAtOrNull(position.ref - 1)) {
             final juz? => juzProgress(juz, position.verseKey),
@@ -168,72 +182,196 @@ class _ContinueReadingCard extends ConsumerWidget {
           },
         ),
         ReadingMode.page => (
-          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $where · $ago',
+          '${l10n.mushaf} · ${l10n.pageNumber(position.ref)} · $ago',
           AppRoutes.mushaf(page: position.ref, verseKey: position.verseKey),
           position.ref / mushafPageCount,
         ),
       };
     } else {
       // Nothing read yet: the card starts at the beginning of the mushaf.
-      subtitle = l10n.continueReadingEmpty;
+      title = l10n.continueReadingEmpty;
+      detail = null;
       location = AppRoutes.surah(1);
     }
+    final started = position != null;
+    final colors = context.quranColors;
+    const ink = QuranColors.heroInk;
+    final percent = progress?.clamp(0.0, 1.0);
 
-    return Card(
+    // The deep green header card: greeting, where the reader left off and
+    // how far through it they are.
+    return DecoratedBox(
       key: const ValueKey('continue-reading'),
-      color: scheme.primaryContainer,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(location),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
-          child: Row(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [colors.heroStart, colors.heroEnd],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.heroEnd.withValues(alpha: 0.35),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(location),
+          child: Stack(
             children: [
-              Icon(Icons.auto_stories, color: scheme.primary),
-              const SizedBox(width: 16),
-              Expanded(
+              // The app's mark, faint, as the card's ornament.
+              PositionedDirectional(
+                end: -24,
+                top: -12,
+                child: ExcludeSemantics(
+                  child: SizedBox.square(
+                    dimension: 150,
+                    child: CustomPaint(
+                      painter: MihrabMarkPainter(
+                        color: ink.withValues(alpha: 0.08),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.continueReading,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      '${l10n.greeting} · ${l10n.hijri(hijri)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: ink.withValues(alpha: 0.8),
                         fontWeight: FontWeight.w600,
-                        color: scheme.onPrimaryContainer,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
-                    if (progress != null) ...[
-                      const SizedBox(height: 10),
-                      Semantics(
-                        label: l10n.progressRead(
-                          (progress.clamp(0, 1) * 100).round(),
-                        ),
-                        child: LinearProgressIndicator(
-                          value: progress.clamp(0, 1),
-                          minHeight: 4,
-                          color: scheme.primary,
-                          backgroundColor: scheme.surface.withValues(
-                            alpha: 0.6,
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        _ProgressRing(value: percent),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.continueReading,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: ink.withValues(alpha: 0.75),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                title,
+                                style:
+                                    (started
+                                            ? theme.textTheme.titleLarge
+                                            : theme.textTheme.bodyMedium)
+                                        ?.copyWith(
+                                          color: ink,
+                                          fontWeight: started
+                                              ? FontWeight.w800
+                                              : FontWeight.w500,
+                                        ),
+                              ),
+                              if (detail != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  detail,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: ink.withValues(alpha: 0.75),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(2),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ink,
+                        foregroundColor: colors.heroEnd,
+                        textStyle: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                    ],
+                      onPressed: () => context.push(location),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            started ? l10n.resumeReading : l10n.startReading,
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward, size: 18),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.arrow_forward, color: scheme.onPrimaryContainer),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How far through the reader is, as a gold ring with the percentage; a book
+/// when nothing has been read yet.
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({required this.value});
+
+  final double? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    const ink = QuranColors.heroInk;
+    final value = this.value;
+    return SizedBox.square(
+      dimension: 60,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircularProgressIndicator(
+            value: value ?? 0,
+            strokeWidth: 5,
+            strokeCap: StrokeCap.round,
+            color: QuranColors.heroGold,
+            backgroundColor: ink.withValues(alpha: 0.18),
+            semanticsLabel: value == null
+                ? null
+                : l10n.progressRead((value * 100).round()),
+          ),
+          Center(
+            child: value == null
+                ? const Icon(Icons.auto_stories, color: ink, size: 24)
+                : FittedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(
+                        '${(value * 100).round()}%',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -322,43 +460,253 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
   }
 }
 
-class _Shortcuts extends StatelessWidget {
+class _Shortcuts extends ConsumerWidget {
   const _Shortcuts({required this.surahs});
 
   final List<Surah> surahs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    String name(int n) => surahs.elementAtOrNull(n - 1)?.nameSimple ?? '$n';
+    // A collection once downloaded, else the Hadith tab, to download it.
+    String hadith(HadithCollection c) =>
+        ref.read(installedHadithProvider).contains(c)
+        ? AppRoutes.hadithCollection(c)
+        : AppRoutes.hadith;
+    Surah? surah(int n) => surahs.elementAtOrNull(n - 1);
+    String name(int n) => surah(n)?.nameSimple ?? '$n';
+    String arabic(int n) => surah(n)?.nameArabic ?? '';
 
-    final shortcuts = <(String, String)>[
-      (name(18), AppRoutes.surah(18)),
-      (name(36), AppRoutes.surah(36)),
-      (name(67), AppRoutes.surah(67)),
-      (name(56), AppRoutes.surah(56)),
-      ('${l10n.ayatAlKursi} · 2:255', AppRoutes.surah(2, ayah: 255)),
-      ('2:285–286', AppRoutes.surah(2, ayah: 285)),
-      (l10n.juzNumber(30), AppRoutes.juz(30)),
-      (l10n.mushaf, AppRoutes.mushaf()),
-    ];
+    final shortcuts =
+        <({String arabic, String label, String Function() location})>[
+          (
+            arabic: arabic(18),
+            label: name(18),
+            location: () => AppRoutes.surah(18),
+          ),
+          (
+            arabic: arabic(36),
+            label: name(36),
+            location: () => AppRoutes.surah(36),
+          ),
+          (
+            arabic: arabic(67),
+            label: name(67),
+            location: () => AppRoutes.surah(67),
+          ),
+          (
+            arabic: arabic(56),
+            label: name(56),
+            location: () => AppRoutes.surah(56),
+          ),
+          (
+            arabic: 'آية الكرسي',
+            label: l10n.ayatAlKursi,
+            location: () => AppRoutes.surah(2, ayah: 255),
+          ),
+          (
+            arabic: 'آمن الرسول',
+            label: '2:285–286',
+            location: () => AppRoutes.surah(2, ayah: 285),
+          ),
+          (
+            arabic: 'البخاري',
+            label: l10n.bukhariShort,
+            location: () => hadith(HadithCollection.bukhari),
+          ),
+          (
+            arabic: 'مسلم',
+            label: l10n.muslimShort,
+            location: () => hadith(HadithCollection.muslim),
+          ),
+        ];
 
-    // One row that scrolls sideways, so the shortcuts never push the rest
-    // of the home screen down.
-    return SingleChildScrollView(
+    return Column(
       key: const ValueKey('quick-access'),
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        children: [
-          for (final (i, (label, location)) in shortcuts.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            ActionChip(
-              label: Text(label),
-              onPressed: () => context.push(location),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // One row of shortcuts that scrolls sideways.
+        SizedBox(
+          height: _ShortcutTile.height(context),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: shortcuts.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final s = shortcuts[index];
+              return SizedBox(
+                width: 92,
+                child: _ShortcutTile(
+                  arabic: s.arabic,
+                  label: s.label,
+                  onTap: () => context.push(s.location()),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        // The tools: Qibla and the Islamic calendar.
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: _ToolTile(
+                key: const ValueKey('tool-qibla'),
+                icon: Icons.explore_outlined,
+                title: l10n.qibla,
+                subtitle: l10n.qiblaSubtitle,
+                onTap: () => context.push(AppRoutes.qibla),
+              ),
+            ),
+            Expanded(
+              child: _ToolTile(
+                key: const ValueKey('tool-calendar'),
+                icon: Icons.calendar_month_outlined,
+                title: l10n.hijriCalendar,
+                subtitle: l10n.hijri(
+                  ref.watch(dailyDateProvider.select((d) => d.hijri)),
+                ),
+                onTap: () => context.push(AppRoutes.calendar),
+              ),
             ),
           ],
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A tool on the home screen: an icon in a tinted circle, a name and a line
+/// about it.
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(9),
+                  child: Icon(icon, size: 22, color: scheme.primary),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A quick-access tile: the Arabic name over its everyday label.
+class _ShortcutTile extends StatelessWidget {
+  const _ShortcutTile({
+    required this.arabic,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String arabic;
+  final String label;
+  final VoidCallback onTap;
+
+  /// The row's height: the Arabic line and the label, grown with the
+  /// system text size.
+  static double height(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(19 * 1.7 + 18) + 22;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+          child: Column(
+            children: [
+              Text(
+                arabic,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                textDirection: TextDirection.rtl,
+                locale: QuranTypography.locale,
+                style: TextStyle(
+                  fontFamily: QuranTypography.fontOf(context).family,
+                  fontSize: 19,
+                  height: 1.7,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              // Shrinks a little rather than cut a longer name short.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
