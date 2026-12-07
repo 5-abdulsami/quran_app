@@ -51,6 +51,13 @@ class Reciter {
 abstract final class Reciters {
   static const arabic = [
     Reciter(
+      id: 'dosari',
+      name: 'Yasser Al-Dosari',
+      folder: 'Yasser_Ad-Dussary_128kbps',
+      language: 'ar',
+      bytesPerChar: 2210,
+    ),
+    Reciter(
       id: 'muaiqly',
       name: 'Maher Al-Muaiqly',
       folder: 'MaherAlMuaiqly128kbps',
@@ -104,7 +111,7 @@ abstract final class Reciters {
     ),
   ];
 
-  static const defaultArabicId = 'muaiqly';
+  static const defaultArabicId = 'dosari';
   static const defaultUrduId = 'ur.shamshad';
 
   /// The Arabic reciter with [id], or the default for an unknown id.
