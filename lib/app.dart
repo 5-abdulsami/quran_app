@@ -31,6 +31,12 @@ class _QuranAppState extends ConsumerState<QuranApp> {
     initialLocation: widget.initialLocation,
   );
   StreamSubscription<Uri?>? _widgetTaps;
+  Timer? _syncTimer;
+  final _syncs = <ProviderSubscription<Object?>>[];
+
+  /// The reminder and home-widget syncs plan days of verses and load the
+  /// time zone database: work Home must not wait for at launch.
+  static const _syncDelay = Duration(seconds: 4);
 
   @override
   void initState() {
@@ -40,6 +46,17 @@ class _QuranAppState extends ConsumerState<QuranApp> {
     final bridge = ref.read(homeWidgetBridgeProvider);
     bridge.initialLaunch().then(_openFromWidget, onError: (_) {});
     _widgetTaps = bridge.taps.listen(_openFromWidget, onError: (_) {});
+    _syncTimer = Timer(_syncDelay, _startSyncs);
+  }
+
+  /// Keeps the daily reminder notifications and the home screen widget in
+  /// step with the settings, without rebuilding the app.
+  void _startSyncs() {
+    if (!mounted) return;
+    _syncs.addAll([
+      ref.listenManual(reminderSyncProvider, (_, _) {}),
+      ref.listenManual(homeWidgetSyncProvider, (_, _) {}),
+    ]);
   }
 
   void _openFromWidget(Uri? uri) {
@@ -50,18 +67,16 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   @override
   void dispose() {
     _widgetTaps?.cancel();
+    _syncTimer?.cancel();
+    for (final sync in _syncs) {
+      sync.close();
+    }
     _router.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Keeps the daily reminder notifications in step with the settings,
-    // without rebuilding the app.
-    ref
-      ..listen(reminderSyncProvider, (_, _) {})
-      // And the home screen widget in step with the daily card.
-      ..listen(homeWidgetSyncProvider, (_, _) {});
     // Only what the root uses: other settings must not rebuild the app.
     final (themeMode, language, quranFont, urduFont) = ref.watch(
       settingsControllerProvider.select(
