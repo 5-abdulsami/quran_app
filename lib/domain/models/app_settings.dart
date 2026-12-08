@@ -27,7 +27,7 @@ abstract final class AppLanguages {
 @immutable
 class AppSettings {
   const AppSettings({
-    this.themeMode = AppThemeMode.sepia,
+    this.themeMode = AppThemeMode.system,
     this.quranFont = QuranFont.indoPakNastaleeq,
     this.urduFont = UrduFont.naskh,
     this.languageCode,
@@ -48,10 +48,11 @@ class AppSettings {
     this.playbackSpeed = 1,
     this.downloadOnWifiOnly = false,
     this.dailyReminder = false,
-    this.reminderMinutes = 8 * 60,
+    this.reminderMinutes = 9 * 60,
     this.hadithArabic = true,
     this.hadithUrdu = true,
     this.hadithEnglish = false,
+    this.autoDownloadSmartSearch = true,
   });
 
   /// The defaults, for "Reset to default".
@@ -134,6 +135,9 @@ class AppSettings {
   final bool hadithUrdu;
   final bool hadithEnglish;
 
+  /// Smart search's pack is fetched in the background, on Wi-Fi only.
+  final bool autoDownloadSmartSearch;
+
   Reciter get reciter => Reciters.arabicById(reciterId);
   Reciter get urduReciter => Reciters.urduById(urduReciterId);
 
@@ -173,6 +177,7 @@ class AppSettings {
     bool? hadithArabic,
     bool? hadithUrdu,
     bool? hadithEnglish,
+    bool? autoDownloadSmartSearch,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     quranFont: quranFont ?? this.quranFont,
@@ -199,5 +204,7 @@ class AppSettings {
     hadithArabic: hadithArabic ?? this.hadithArabic,
     hadithUrdu: hadithUrdu ?? this.hadithUrdu,
     hadithEnglish: hadithEnglish ?? this.hadithEnglish,
+    autoDownloadSmartSearch:
+        autoDownloadSmartSearch ?? this.autoDownloadSmartSearch,
   );
 }

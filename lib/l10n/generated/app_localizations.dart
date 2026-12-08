@@ -907,13 +907,13 @@ abstract class AppLocalizations {
   /// No description provided for @goToVerseOrHadith.
   ///
   /// In en, this message translates to:
-  /// **'Go to verse or hadith'**
+  /// **'Go to a verse or hadith, or ask'**
   String get goToVerseOrHadith;
 
   /// No description provided for @goToVerseOrHadithHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 2:255, Yaseen, juz 30, Bukhari 733'**
+  /// **'e.g. 2:255, Bukhari 2559, who is Jesus?'**
   String get goToVerseOrHadithHint;
 
   /// No description provided for @goToAyah.
@@ -2325,6 +2325,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Naskh'**
   String get urduFontNaskh;
+
+  /// No description provided for @smartSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart search'**
+  String get smartSearch;
+
+  /// No description provided for @smartSearchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in your own words, like “who is Jesus?”, and find the verses and hadith that speak to it.'**
+  String get smartSearchIntro;
+
+  /// No description provided for @smartSearchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline after a one-time download of {size}.'**
+  String smartSearchOffline(String size);
+
+  /// No description provided for @smartSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question…'**
+  String get smartSearchHint;
+
+  /// No description provided for @smartSearchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get smartSearchSearching;
+
+  /// No description provided for @smartSearchDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Found by meaning, not exact words. Read each in its context.'**
+  String get smartSearchDisclaimer;
+
+  /// No description provided for @smartSearchHadithMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {names} in the Hadith tab to include them.'**
+  String smartSearchHadithMissing(String names);
+
+  /// No description provided for @smartSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart search is not available to download right now. Please try again later.'**
+  String get smartSearchUnavailable;
+
+  /// No description provided for @smartSearchAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Find verses and hadith about “{query}” by meaning'**
+  String smartSearchAsk(String query);
+
+  /// No description provided for @smartSearchAutoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download smart search automatically'**
+  String get smartSearchAutoDownload;
+
+  /// No description provided for @smartSearchAutoDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On Wi-Fi only, about 44 MB, so asking questions works offline.'**
+  String get smartSearchAutoDownloadHint;
+
+  /// No description provided for @searchShowingResultsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing results for'**
+  String get searchShowingResultsFor;
 }
 
 class _AppLocalizationsDelegate

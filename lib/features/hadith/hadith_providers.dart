@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../../data/download/verified_download.dart';
 import '../../data/hadith/hadith_bookmark_repository.dart';
 import '../../data/hadith/hadith_catalog.dart';
 import '../../domain/hadith/hadith_library.dart';
@@ -65,17 +65,8 @@ final class HadithInstalling extends HadithDownload {
   const HadithInstalling();
 }
 
-/// Why a download failed, so the reader is told what to do.
-enum HadithDownloadProblem {
-  /// No connection: connect and try again.
-  offline,
-
-  /// The server does not have the file (or answered with an error).
-  unavailable,
-
-  /// The file arrived damaged or incomplete, or could not be read.
-  damaged,
-}
+/// Why a download failed (the same problems as every download).
+typedef HadithDownloadProblem = DownloadProblem;
 
 final class HadithDownloadFailed extends HadithDownload {
   const HadithDownloadFailed(this.problem);
@@ -117,34 +108,14 @@ class HadithDownloads extends Notifier<Map<HadithCollection, HadithDownload>> {
     );
     _set(collection, const HadithDownloading(0));
     try {
-      final response = await ref
-          .read(hadithHttpClientProvider)
-          .send(http.Request('GET', pack.url));
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}', uri: pack.url);
-      }
-      final total = response.contentLength ?? pack.bytes;
-      final sink = temp.openWrite();
-      var received = 0;
-      var shown = 0;
-      try {
-        await for (final chunk in response.stream) {
-          sink.add(chunk);
-          received += chunk.length;
-          // A new state every whole percent, not every chunk.
-          final percent = total > 0 ? received * 100 ~/ total : 0;
-          if (percent != shown) {
-            shown = percent;
-            _set(collection, HadithDownloading((percent / 100).clamp(0, 1)));
-          }
-        }
-      } finally {
-        await sink.close();
-      }
-      final bytes = await temp.readAsBytes();
-      if (sha256.convert(bytes).toString() != pack.sha256) {
-        throw const FormatException('The download is damaged');
-      }
+      await downloadVerified(
+        client: ref.read(hadithHttpClientProvider),
+        url: pack.url,
+        target: temp,
+        sha256Hex: pack.sha256,
+        expectedBytes: pack.bytes,
+        onProgress: (progress) => _set(collection, HadithDownloading(progress)),
+      );
       _set(collection, const HadithInstalling());
       await store.install(collection, temp);
       _set(collection, null);
@@ -153,15 +124,7 @@ class HadithDownloads extends Notifier<Map<HadithCollection, HadithDownload>> {
       FlutterError.reportError(
         FlutterErrorDetails(exception: error, stack: stack, library: 'hadith'),
       );
-      _set(
-        collection,
-        HadithDownloadFailed(switch (error) {
-          SocketException() ||
-          http.ClientException() => HadithDownloadProblem.offline,
-          HttpException() => HadithDownloadProblem.unavailable,
-          _ => HadithDownloadProblem.damaged,
-        }),
-      );
+      _set(collection, HadithDownloadFailed(DownloadProblem.of(error)));
     } finally {
       if (temp.existsSync()) temp.deleteSync();
     }

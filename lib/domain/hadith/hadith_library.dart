@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../core/text/spelling.dart';
 import '../models/hadith.dart';
 
 /// How a hadith is graded, for its tag. Every hadith of Sahih al-Bukhari
@@ -124,7 +125,7 @@ class HadithEntry {
 typedef HadithReference = ({HadithCollection? collection, String number});
 
 final _reference = RegExp(r'^(.*?)[\s:#.,-]*(\d+[a-z]?)$');
-final _nameWords = RegExp(r'^(?:(?:sahih|sahi|saheeh|صحیح|صحيح)\s+)?(.+)$');
+final _nameWords = RegExp(r'^(?:(?:sa+h[ie]{1,2}h?|صحیح|صحيح)\s+)?(.+)$');
 
 const _collectionNames = {
   HadithCollection.bukhari: [
@@ -156,5 +157,14 @@ HadithReference? parseHadithReference(String query) {
       in _collectionNames.entries) {
     if (names.contains(bare)) return (collection: collection, number: number);
   }
-  return null;
+  // A typo ("bukkhari", "muslm"): the one name within a letter or two.
+  final close = {
+    for (final MapEntry(key: collection, value: names)
+        in _collectionNames.entries)
+      for (final n in names)
+        if (bare.length >= 4 &&
+            editDistance(bare, n) <= (n.length >= 7 ? 2 : 1))
+          collection,
+  };
+  return close.length == 1 ? (collection: close.single, number: number) : null;
 }

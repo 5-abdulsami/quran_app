@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'core/quran/references.dart';
 import 'domain/models/hadith.dart';
 import 'features/about/about_screen.dart';
+import 'features/ask/ask_screen.dart';
 import 'features/audio/recitation_settings_screen.dart';
 import 'features/ayah_detail/ayah_detail_screen.dart';
 import 'features/bookmarks/bookmarks_screen.dart';
@@ -70,6 +71,10 @@ abstract final class AppRoutes {
   static String mushaf({int page = 1, String? verseKey}) => verseKey == null
       ? '/mushaf?page=$page'
       : '/mushaf?page=$page&verse=${Uri.encodeQueryComponent(verseKey)}';
+
+  /// Smart search: [query] answered by meaning.
+  static String ask(String query) =>
+      '/ask?q=${Uri.encodeQueryComponent(query)}';
 
   static String searchFor(String query) =>
       '/search?q=${Uri.encodeQueryComponent(query)}';
@@ -311,6 +316,12 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
         path: AppRoutes.qibla,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const QiblaScreen(),
+      ),
+      GoRoute(
+        path: '/ask',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) =>
+            AskScreen(initialQuery: state.uri.queryParameters['q'] ?? ''),
       ),
       GoRoute(
         path: AppRoutes.calendar,

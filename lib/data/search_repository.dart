@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../core/db/content_db.dart';
 import '../core/quran/references.dart';
 import '../core/text/normalize.dart';
+import '../core/text/search_ranking.dart';
 import '../core/text/search_terms.dart';
 import '../domain/models/ayah.dart';
 import '../domain/models/surah.dart';
@@ -135,6 +136,43 @@ class SearchRepository {
     );
   }
 
+  /// Every word of the Arabic and of [translationIds]' search text, with
+  /// how often it occurs: for correcting misspelled queries. Built once per
+  /// set of translations.
+  Future<Map<String, int>> vocabulary(List<String> translationIds) {
+    final key = ([...translationIds]..sort()).join(',');
+    if (_vocabularyKey != key) {
+      _vocabularyKey = key;
+      _vocabulary = _countWords(translationIds);
+    }
+    return _vocabulary!;
+  }
+
+  String? _vocabularyKey;
+  Future<Map<String, int>>? _vocabulary;
+
+  Future<Map<String, int>> _countWords(List<String> translationIds) async {
+    final placeholders = List.filled(translationIds.length, '?').join(',');
+    final rows = [
+      ...await _db.customSelect('SELECT text_search AS t FROM ayah').get(),
+      if (translationIds.isNotEmpty)
+        ...await _db
+            .customSelect(
+              'SELECT text_search AS t FROM translation '
+              'WHERE edition_id IN ($placeholders)',
+              variables: [for (final id in translationIds) Variable(id)],
+            )
+            .get(),
+    ];
+    final counts = <String, int>{};
+    for (final row in rows) {
+      for (final word in row.read<String>('t').split(' ')) {
+        if (word.isNotEmpty) counts[word] = (counts[word] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
   /// One page of verse results, with the requested translations.
   Future<List<Ayah>> page(
     SearchResults results,
@@ -196,14 +234,14 @@ class SearchRepository {
       for (final MapEntry(key: id, value: texts) in candidates.entries)
         (
           id: id,
-          score: texts.map((t) => _score(t, phrase, terms)).reduce(_best),
+          rank: texts
+              .map((t) => rankMatch(t, phrase, terms))
+              .reduce((a, b) => a.best(b)),
         ),
     ];
     scored.sort((a, b) {
-      final byTier = a.score.$1.compareTo(b.score.$1);
-      if (byTier != 0) return byTier;
-      final bySpan = a.score.$2.compareTo(b.score.$2);
-      return bySpan != 0 ? bySpan : a.id.compareTo(b.id);
+      final byRank = a.rank.compareTo(b.rank);
+      return byRank != 0 ? byRank : a.id.compareTo(b.id);
     });
     return [for (final s in scored) s.id];
   }
@@ -258,54 +296,6 @@ class SearchRepository {
     final String v => Variable<String>(v),
     _ => throw ArgumentError.value(value),
   };
-
-  /// (tier, span): tier 0 = exact phrase, 1 = all terms; span = the number of
-  /// words in the shortest stretch of text containing every term.
-  static (int, int) _score(
-    String folded,
-    String phrase,
-    List<SearchTerm> terms,
-  ) {
-    final words = folded.split(' ');
-    final exact = terms.length > 1 && ' $folded '.contains(' $phrase ');
-    final positions = [
-      for (final term in terms)
-        [
-          for (final (i, word) in words.indexed)
-            if (term.matches(word)) i,
-        ],
-    ];
-    return (exact ? 0 : 1, _minimalSpan(positions));
-  }
-
-  static (int, int) _best((int, int) a, (int, int) b) =>
-      a.$1 != b.$1 ? (a.$1 < b.$1 ? a : b) : (a.$2 <= b.$2 ? a : b);
-
-  /// Smallest window (in words) containing one position from every list.
-  static int _minimalSpan(List<List<int>> positions) {
-    if (positions.any((p) => p.isEmpty)) return 1 << 20;
-    if (positions.length == 1) return 1;
-    final events = [
-      for (final (term, list) in positions.indexed)
-        for (final p in list) (pos: p, term: term),
-    ]..sort((a, b) => a.pos.compareTo(b.pos));
-    final counts = List.filled(positions.length, 0);
-    var covered = 0;
-    var best = 1 << 20;
-    var left = 0;
-    for (final event in events) {
-      if (counts[event.term]++ == 0) covered++;
-      while (covered == positions.length) {
-        final start = events[left];
-        best = best < event.pos - start.pos + 1
-            ? best
-            : event.pos - start.pos + 1;
-        if (--counts[start.term] == 0) covered--;
-        left++;
-      }
-    }
-    return best;
-  }
 }
 
 /// True for a query made only of digits and reference punctuation ("2:255"),

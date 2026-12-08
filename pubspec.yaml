@@ -75,6 +75,8 @@ flutter:
     - assets/fonts/OFL-scheherazade-new.txt
     - assets/fonts/OFL-amiri-quran.txt
     - assets/fonts/OFL-noto-nastaliq-urdu.txt
+    # The smart search model's licence (the model itself is downloaded).
+    - assets/licenses/MIT-multilingual-e5-small.txt
     # Recitation artwork for the notification and lock screen.
     - assets/icon/icon.png
 

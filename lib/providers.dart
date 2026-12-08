@@ -155,6 +155,12 @@ final hadithStoreDirectoryProvider = Provider<Directory>(
       throw UnimplementedError('hadithStoreDirectoryProvider not overridden'),
 );
 
+/// Where the smart search pack is kept. Overridden after bootstrap.
+final semanticStoreDirectoryProvider = Provider<Directory>(
+  (ref) =>
+      throw UnimplementedError('semanticStoreDirectoryProvider not overridden'),
+);
+
 final hadithStoreProvider = Provider<HadithStore>((ref) {
   final store = HadithStore(ref.watch(hadithStoreDirectoryProvider));
   ref.onDispose(store.close);

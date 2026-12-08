@@ -16,4 +16,12 @@ abstract final class AppConfig {
   static const String hadithPacksBaseUrl =
       'https://github.com/5-abdulsami/quran_app/releases/download/'
       '$hadithPacksRelease';
+
+  /// Where the smart search pack is downloaded from: the assets of the
+  /// app's GitHub release [smartSearchRelease] (built by
+  /// tool/semantic/build_semantic_pack.py).
+  static const String smartSearchRelease = 'smart-search-v1';
+  static const String smartSearchBaseUrl =
+      'https://github.com/5-abdulsami/quran_app/releases/download/'
+      '$smartSearchRelease';
 }

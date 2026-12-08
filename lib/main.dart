@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/semantic/semantic_pack_store.dart';
 import 'features/bootstrap/app_bootstrap.dart';
 import 'ui/error_handling.dart';
 import 'ui/system_ui.dart';
@@ -45,7 +46,8 @@ Future<void> _initBackgroundAudio() async {
   }
 }
 
-/// Adds the bundled fonts' licences to Flutter's licence page.
+/// Adds the bundled fonts' and the smart search model's licences to
+/// Flutter's licence page.
 void registerLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final (label, asset) in [
@@ -56,5 +58,9 @@ void registerLicenses() {
         '$label (font)',
       ], await rootBundle.loadString(asset));
     }
+    // Smart search's downloadable model.
+    yield LicenseEntryWithLineBreaks([
+      'multilingual-e5-small (smart search model)',
+    ], await rootBundle.loadString(smartSearchModelLicence));
   });
 }

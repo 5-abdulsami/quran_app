@@ -30,6 +30,19 @@ class SearchTerm {
   /// True when [folded] (a `text_search` value) contains this term.
   bool matches(String folded) => indexIn(folded) >= 0;
 
+  /// True when [word] (one folded word) is this term itself, not a longer
+  /// word that only starts with it: "pray" for "pray", not "prayer". A
+  /// stemmed English term allows its ending back ("merc" for "mercy"); an
+  /// Arabic-script term allows the prefixes Arabic attaches ("الرحمن").
+  bool isWholeWord(String word) {
+    if (alternatives.contains(word)) return true;
+    return switch (match) {
+      TermMatch.substring => word.endsWith(text),
+      TermMatch.wordPrefix =>
+        word.startsWith(text) && word.length - text.length <= 2,
+    };
+  }
+
   /// Position of the first match in [folded], or -1.
   int indexIn(String folded) {
     var best = _ownIndexIn(folded);

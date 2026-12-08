@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../core/text/normalize.dart';
+import '../../core/text/search_ranking.dart';
 import '../../core/text/search_terms.dart';
 import '../../domain/hadith/hadith_library.dart';
 import '../../domain/models/hadith.dart';
@@ -108,7 +109,8 @@ class HadithStore {
   }
 
   /// Hadith of [collections] matching every term of [query], in any of its
-  /// languages; in collection order, at most [limit].
+  /// languages, best first (see [rankMatch]: the whole phrase, then whole
+  /// words, then the words closest together), at most [limit].
   List<HadithEntry> search(
     String query, {
     Iterable<HadithCollection>? collections,
@@ -120,24 +122,80 @@ class HadithStore {
     final args = <Object?>[];
     for (final term in terms) {
       final parts = <String>[];
-      for (final column in const ['s_ur', 's_ar', 's_en']) {
+      for (final column in _searchColumns) {
         final (sql, termArgs) = term.sql(column);
         parts.add(sql);
         args.addAll(termArgs);
       }
       where.add('(${parts.join(' OR ')})');
     }
-    final results = <HadithEntry>[];
-    for (final c in collections ?? HadithCollection.values) {
-      if (results.length >= limit) break;
-      results.addAll(
-        _entries(c, 'WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?', [
-          ...args,
-          limit - results.length,
-        ]),
-      );
+    final phrase = normalizeForSearch(query);
+    final ranked = <({HadithEntry entry, MatchRank rank, int order})>[];
+    for (final (order, c) in (collections ?? HadithCollection.values).indexed) {
+      final rows =
+          _db(c)?.select(
+            'SELECT $_columns, ${_searchColumns.join(', ')} FROM hadith '
+            'WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?',
+            [...args, _rankedCandidates],
+          ) ??
+          const <Row>[];
+      for (final r in rows) {
+        ranked.add((
+          entry: _entry(c, r),
+          rank: [
+            for (final column in _searchColumns)
+              if (r[column] case final String folded when folded.isNotEmpty)
+                rankMatch(folded, phrase, terms),
+          ].reduce((a, b) => a.best(b)),
+          order: order,
+        ));
+      }
     }
-    return results;
+    ranked.sort((a, b) {
+      final byRank = a.rank.compareTo(b.rank);
+      if (byRank != 0) return byRank;
+      final byCollection = a.order.compareTo(b.order);
+      return byCollection != 0
+          ? byCollection
+          : a.entry.sequence.compareTo(b.entry.sequence);
+    });
+    return [for (final r in ranked.take(limit)) r.entry];
+  }
+
+  /// The search-ready text of each hadith, by language.
+  static const _searchColumns = ['s_ur', 's_ar', 's_en'];
+
+  /// Matches ranked per collection: enough for any page of results, few
+  /// enough to rank at once.
+  static const _rankedCandidates = 800;
+
+  /// Every word of [collections]' search text, with how often it occurs:
+  /// for correcting misspelled queries. Built off the main isolate.
+  Future<Map<String, int>> vocabulary(Iterable<HadithCollection> collections) {
+    final paths = [
+      for (final c in collections)
+        if (isInstalled(c)) _file(c).path,
+    ];
+    return Isolate.run(() {
+      final counts = <String, int>{};
+      for (final path in paths) {
+        final db = sqlite3.open(path, mode: OpenMode.readOnly);
+        try {
+          for (final r in db.select(
+            'SELECT ${_searchColumns.join(', ')} FROM hadith',
+          )) {
+            for (final column in _searchColumns) {
+              for (final word in ((r[column] as String?) ?? '').split(' ')) {
+                if (word.isNotEmpty) counts[word] = (counts[word] ?? 0) + 1;
+              }
+            }
+          }
+        } finally {
+          db.dispose();
+        }
+      }
+      return counts;
+    });
   }
 
   List<HadithEntry> _entries(
@@ -150,20 +208,22 @@ class HadithStore {
               collection,
             )?.select('SELECT $_columns FROM hadith $clause', args) ??
             const <Row>[])
-      HadithEntry(
-        collection: collection,
-        sequence: r['seq'] as int,
-        urn: r['urn'] as int,
-        number: r['n'] as String,
-        book: r['book'] as int,
-        chapter: r['ch'] as int,
-        arabic: r['ar'] as String,
-        english: r['en'] as String,
-        urdu: r['ur'] as String?,
-        grade: r['grade'] as String,
-        gradeArabic: r['grade_ar'] as String,
-      ),
+      _entry(collection, r),
   ];
+
+  static HadithEntry _entry(HadithCollection collection, Row r) => HadithEntry(
+    collection: collection,
+    sequence: r['seq'] as int,
+    urn: r['urn'] as int,
+    number: r['n'] as String,
+    book: r['book'] as int,
+    chapter: r['ch'] as int,
+    arabic: r['ar'] as String,
+    english: r['en'] as String,
+    urdu: r['ur'] as String?,
+    grade: r['grade'] as String,
+    gradeArabic: r['grade_ar'] as String,
+  );
 
   /// Builds [collection]'s database from a downloaded [pack] (gzipped
   /// JSON), off the main isolate, replacing any earlier one. Throws a

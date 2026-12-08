@@ -116,6 +116,9 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setDownloadOnWifiOnly({required bool wifiOnly}) =>
       _update(state.copyWith(downloadOnWifiOnly: wifiOnly));
 
+  Future<void> setAutoDownloadSmartSearch({required bool on}) =>
+      _update(state.copyWith(autoDownloadSmartSearch: on));
+
   Future<void> setDailyReminder({required bool on}) =>
       _update(state.copyWith(dailyReminder: on));
 

@@ -476,10 +476,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goToVerseHint => 'e.g. 2:255, Yaseen, juz 30';
 
   @override
-  String get goToVerseOrHadith => 'Go to verse or hadith';
+  String get goToVerseOrHadith => 'Go to a verse or hadith, or ask';
 
   @override
-  String get goToVerseOrHadithHint => 'e.g. 2:255, Yaseen, juz 30, Bukhari 733';
+  String get goToVerseOrHadithHint => 'e.g. 2:255, Bukhari 2559, who is Jesus?';
 
   @override
   String get goToAyah => 'Go to ayah';
@@ -1350,4 +1350,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get urduFontNaskh => 'Naskh';
+
+  @override
+  String get smartSearch => 'Smart search';
+
+  @override
+  String get smartSearchIntro =>
+      'Ask in your own words, like “who is Jesus?”, and find the verses and hadith that speak to it.';
+
+  @override
+  String smartSearchOffline(String size) {
+    return 'Works offline after a one-time download of $size.';
+  }
+
+  @override
+  String get smartSearchHint => 'Ask a question…';
+
+  @override
+  String get smartSearchSearching => 'Searching…';
+
+  @override
+  String get smartSearchDisclaimer =>
+      'Found by meaning, not exact words. Read each in its context.';
+
+  @override
+  String smartSearchHadithMissing(String names) {
+    return 'Download $names in the Hadith tab to include them.';
+  }
+
+  @override
+  String get smartSearchUnavailable =>
+      'Smart search is not available to download right now. Please try again later.';
+
+  @override
+  String smartSearchAsk(String query) {
+    return 'Find verses and hadith about “$query” by meaning';
+  }
+
+  @override
+  String get smartSearchAutoDownload => 'Download smart search automatically';
+
+  @override
+  String get smartSearchAutoDownloadHint =>
+      'On Wi-Fi only, about 44 MB, so asking questions works offline.';
+
+  @override
+  String get searchShowingResultsFor => 'Showing results for';
 }

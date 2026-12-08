@@ -38,6 +38,7 @@ class SettingsRepository {
   static const _hadithArabic = 'settings.hadith.arabic';
   static const _hadithUrdu = 'settings.hadith.urdu';
   static const _hadithEnglish = 'settings.hadith.english';
+  static const _autoSmartSearch = 'settings.smartSearch.autoDownload';
   static const _recentSearches = 'search.recent';
 
   static const int maxRecentSearches = 10;
@@ -113,6 +114,8 @@ class SettingsRepository {
       hadithArabic: _prefs.getBool(_hadithArabic) ?? defaults.hadithArabic,
       hadithUrdu: _prefs.getBool(_hadithUrdu) ?? defaults.hadithUrdu,
       hadithEnglish: _prefs.getBool(_hadithEnglish) ?? defaults.hadithEnglish,
+      autoDownloadSmartSearch:
+          _prefs.getBool(_autoSmartSearch) ?? defaults.autoDownloadSmartSearch,
     );
   }
 
@@ -203,6 +206,9 @@ class SettingsRepository {
     }
     if (changed((s) => s.hadithEnglish)) {
       await _prefs.setBool(_hadithEnglish, settings.hadithEnglish);
+    }
+    if (changed((s) => s.autoDownloadSmartSearch)) {
+      await _prefs.setBool(_autoSmartSearch, settings.autoDownloadSmartSearch);
     }
   }
 

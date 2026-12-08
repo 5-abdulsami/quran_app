@@ -478,11 +478,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goToVerseHint => 'مثل 2:255 أو يس أو الجزء 30';
 
   @override
-  String get goToVerseOrHadith => 'الانتقال إلى آية أو حديث';
+  String get goToVerseOrHadith => 'انتقل إلى آية أو حديث، أو اسأل';
 
   @override
-  String get goToVerseOrHadithHint =>
-      'مثل 2:255 أو يس أو الجزء 30 أو البخاري 733';
+  String get goToVerseOrHadithHint => 'مثل 2:255، البخاري 2559، من هو عيسى؟';
 
   @override
   String get goToAyah => 'الانتقال إلى آية';
@@ -1373,4 +1372,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get urduFontNaskh => 'نسخ';
+
+  @override
+  String get smartSearch => 'البحث الذكي';
+
+  @override
+  String get smartSearchIntro =>
+      'اسأل بكلماتك، مثل «من هو عيسى؟»، لتجد الآيات والأحاديث المتعلقة به.';
+
+  @override
+  String smartSearchOffline(String size) {
+    return 'يعمل دون اتصال بعد تنزيل واحد بحجم $size.';
+  }
+
+  @override
+  String get smartSearchHint => 'اطرح سؤالًا…';
+
+  @override
+  String get smartSearchSearching => 'جارٍ البحث…';
+
+  @override
+  String get smartSearchDisclaimer =>
+      'النتائج مطابقة بالمعنى لا بالألفاظ. اقرأ كلًّا منها في سياقه.';
+
+  @override
+  String smartSearchHadithMissing(String names) {
+    return 'نزّل $names من تبويب الحديث لتضمينها.';
+  }
+
+  @override
+  String get smartSearchUnavailable =>
+      'البحث الذكي غير متاح للتنزيل الآن. يرجى المحاولة لاحقًا.';
+
+  @override
+  String smartSearchAsk(String query) {
+    return 'ابحث بالمعنى عن آيات وأحاديث حول «$query»';
+  }
+
+  @override
+  String get smartSearchAutoDownload => 'تنزيل البحث الذكي تلقائيًا';
+
+  @override
+  String get smartSearchAutoDownloadHint =>
+      'عبر Wi-Fi فقط، نحو 44 ميغابايت، ليعمل السؤال دون اتصال.';
+
+  @override
+  String get searchShowingResultsFor => 'نتائج البحث عن';
 }

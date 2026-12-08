@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/ask/ask_providers.dart';
 import 'features/home_widget/home_widget_sync.dart';
 import 'features/reminder/daily_reminders.dart';
 import 'features/settings/settings_controller.dart';
@@ -56,6 +57,8 @@ class _QuranAppState extends ConsumerState<QuranApp> {
     _syncs.addAll([
       ref.listenManual(reminderSyncProvider, (_, _) {}),
       ref.listenManual(homeWidgetSyncProvider, (_, _) {}),
+      // Smart search's pack, on Wi-Fi, before it is first needed.
+      ref.listenManual(smartSearchAutoDownloadProvider, (_, _) {}),
     ]);
   }
 

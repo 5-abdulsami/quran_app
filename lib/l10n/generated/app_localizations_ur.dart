@@ -474,10 +474,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goToVerseHint => 'مثلاً 2:255، یٰسین، پارہ 30';
 
   @override
-  String get goToVerseOrHadith => 'آیت یا حدیث پر جائیں';
+  String get goToVerseOrHadith => 'آیت یا حدیث پر جائیں، یا سوال پوچھیں';
 
   @override
-  String get goToVerseOrHadithHint => 'مثلاً 2:255، یٰسین، پارہ 30، بخاری 733';
+  String get goToVerseOrHadithHint =>
+      'مثلاً 2:255، بخاری 2559، حضرت عیسیٰ کون ہیں؟';
 
   @override
   String get goToAyah => 'آیت پر جائیں';
@@ -1342,4 +1343,50 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get urduFontNaskh => 'نسخ';
+
+  @override
+  String get smartSearch => 'سمارٹ تلاش';
+
+  @override
+  String get smartSearchIntro =>
+      'اپنے الفاظ میں پوچھیں، جیسے ”حضرت عیسیٰ کون ہیں؟“، اور اس سے متعلق آیات اور احادیث پائیں۔';
+
+  @override
+  String smartSearchOffline(String size) {
+    return 'ایک بار $size ڈاؤن لوڈ کے بعد بغیر انٹرنیٹ کام کرتی ہے۔';
+  }
+
+  @override
+  String get smartSearchHint => 'سوال پوچھیں…';
+
+  @override
+  String get smartSearchSearching => 'تلاش ہو رہی ہے…';
+
+  @override
+  String get smartSearchDisclaimer =>
+      'نتائج معنی سے ملائے گئے ہیں، الفاظ سے نہیں۔ ہر ایک کو اس کے سیاق میں پڑھیں۔';
+
+  @override
+  String smartSearchHadithMissing(String names) {
+    return 'انہیں شامل کرنے کے لیے حدیث کے ٹیب میں $names ڈاؤن لوڈ کریں۔';
+  }
+
+  @override
+  String get smartSearchUnavailable =>
+      'سمارٹ تلاش ابھی ڈاؤن لوڈ کے لیے دستیاب نہیں۔ براہ کرم بعد میں کوشش کریں۔';
+
+  @override
+  String smartSearchAsk(String query) {
+    return '”$query“ سے متعلق آیات اور احادیث معنی سے تلاش کریں';
+  }
+
+  @override
+  String get smartSearchAutoDownload => 'سمارٹ تلاش خودکار ڈاؤن لوڈ کریں';
+
+  @override
+  String get smartSearchAutoDownloadHint =>
+      'صرف وائی فائی پر، تقریباً 44 MB، تاکہ سوال بغیر انٹرنیٹ پوچھے جا سکیں۔';
+
+  @override
+  String get searchShowingResultsFor => 'نتائج برائے';
 }

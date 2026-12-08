@@ -396,6 +396,10 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
     super.dispose();
   }
 
+  /// Numbers only ("2:300", "115"): a reference that does not exist, not a
+  /// question.
+  static final _looksLikeReference = RegExp(r'^[\s\d:.\-–۰-۹٠-٩]+$');
+
   Future<void> _submit(String text) async {
     if (text.trim().isEmpty) return;
     final l10n = AppLocalizations.of(context);
@@ -417,20 +421,34 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
             : l10n.hadithNotDownloaded(name),
       );
       if (entry == null) return;
-      _controller.clear();
+      _leave();
       await context.push(AppRoutes.hadithEntry(collection, entry.number));
       return;
     }
     final names = await ref.read(surahNameIndexProvider.future);
     final target = parseNavigationTarget(text, names: names);
     if (!mounted) return;
+    if (target == null && _looksLikeReference.hasMatch(text)) {
+      setState(() => _error = l10n.invalidReference);
+      return;
+    }
     if (target == null) {
-      setState(() => _error = AppLocalizations.of(context).invalidReference);
+      // Not a reference: a question, answered by smart search.
+      setState(() => _error = null);
+      _leave();
+      await context.push(AppRoutes.ask(text.trim()));
       return;
     }
     setState(() => _error = null);
-    _controller.clear();
+    _leave();
     await context.push(AppRoutes.forTarget(target));
+  }
+
+  /// Clears the field and lets go of focus before another page opens, so
+  /// coming back does not refocus it and bring the keyboard up.
+  void _leave() {
+    _controller.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   @override
@@ -449,7 +467,7 @@ class _GoToVerseFieldState extends ConsumerState<_GoToVerseField> {
         labelText: l10n.goToVerseOrHadith,
         hintText: l10n.goToVerseOrHadithHint,
         errorText: _error,
-        prefixIcon: const Icon(Icons.near_me_outlined),
+        prefixIcon: const Icon(Icons.auto_awesome_outlined),
         suffixIcon: IconButton(
           tooltip: l10n.goTo,
           icon: const Icon(Icons.arrow_forward),

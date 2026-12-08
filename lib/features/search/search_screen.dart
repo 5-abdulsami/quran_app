@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/quran/references.dart';
 import '../../data/search_repository.dart';
 import '../../domain/hadith/hadith_library.dart';
-import '../../domain/models/hadith.dart';
 import '../../domain/models/juz.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -18,7 +17,6 @@ import '../../ui/keyboard.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/widgets/app_loader.dart';
 import '../../ui/widgets/async_value_view.dart';
-import '../hadith/hadith_providers.dart';
 import '../hadith/hadith_search_screen.dart';
 import '../reader/verse_actions.dart';
 import '../surahs/surah_list_tile.dart';
@@ -180,9 +178,26 @@ class _Results extends ConsumerWidget {
     final juzs = ref.watch(juzsProvider).value ?? const <Juz>[];
     final theme = Theme.of(context);
 
-    final hadith = _hadithFor(ref, state.query);
-    if (results.isEmpty && hadith == null) {
-      return ErrorMessage(message: l10n.noResults(results.query));
+    final controller = ref.read(searchControllerProvider.notifier);
+    // Words that matched nothing may still have an answer by meaning.
+    final askByMeaning = ListTile(
+      key: const ValueKey('search-ask'),
+      leading: Icon(
+        Icons.auto_awesome_outlined,
+        color: theme.colorScheme.primary,
+      ),
+      title: Text(l10n.smartSearch),
+      subtitle: Text(l10n.smartSearchAsk(state.query)),
+      onTap: () => onOpen(AppRoutes.ask(state.query)),
+    );
+    final reference = state.hadithReference;
+    if (results.isEmpty && reference == null && state.hadith.isEmpty) {
+      return ListView(
+        children: [
+          ErrorMessage(message: l10n.noResults(state.query)),
+          askByMeaning,
+        ],
+      );
     }
 
     Widget sectionTitle(String text) => Padding(
@@ -190,137 +205,186 @@ class _Results extends ConsumerWidget {
       child: Text(text, style: theme.textTheme.titleSmall),
     );
 
+    final verseCount = results.rankedAyahIds.length;
+    final hadithCount = state.hadithCount;
+    final hasQuran = !results.isEmpty;
+    final hasHadith = reference != null || state.hadith.isNotEmpty;
+    // A choice only when there is something on both sides.
+    final kind = hasQuran && hasHadith ? state.kind : SearchKind.all;
+    final showQuran = kind != SearchKind.hadith;
+    final showHadith = kind != SearchKind.quran;
+    final shownHadith = state.hadith.take(state.hadithShown).toList();
     final verses = state.verses;
+
+    Widget hadithTile(HadithEntry entry) => HadithResultTile(
+      entry: entry,
+      onTap: () =>
+          onOpen(AppRoutes.hadithEntry(entry.collection, entry.number)),
+    );
+
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (n.metrics.extentAfter < 600) {
-          ref.read(searchControllerProvider.notifier).loadMore();
-        }
+        if (showQuran && n.metrics.extentAfter < 600) controller.loadMore();
         return false;
       },
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          if (hadith case (
-            :final collection,
-            :final installed,
-            :final found,
-          )) ...[
+          if (state.correctedQuery case final corrected?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text.rich(
+                key: const ValueKey('search-corrected'),
+                TextSpan(
+                  text: l10n.searchShowingResultsFor,
+                  children: [
+                    TextSpan(
+                      text: ' $corrected',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          if (hasQuran && hasHadith)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Wrap(
+                key: const ValueKey('search-kinds'),
+                spacing: 8,
+                children: [
+                  for (final (value, label) in [
+                    (SearchKind.all, l10n.filterAll),
+                    (
+                      SearchKind.quran,
+                      verseCount > 0
+                          ? '${l10n.navQuran} · $verseCount'
+                          : l10n.navQuran,
+                    ),
+                    (SearchKind.hadith, '${l10n.hadith} · $hadithCount'),
+                  ])
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: kind == value,
+                      onSelected: (_) => controller.setKind(value),
+                    ),
+                ],
+              ),
+            ),
+          if (showHadith && reference != null) ...[
             sectionTitle(l10n.hadith),
-            if (found.isEmpty)
+            if (reference.found.isEmpty)
               ListTile(
                 key: const ValueKey('search-hadith-missing'),
                 leading: const Icon(Icons.info_outline),
                 title: Text(
-                  installed
-                      ? l10n.hadithNotFound(l10n.hadithCollection(collection))
+                  reference.installed
+                      ? l10n.hadithNotFound(
+                          l10n.hadithCollection(reference.collection),
+                        )
                       : l10n.hadithNotDownloaded(
-                          l10n.hadithCollection(collection),
+                          l10n.hadithCollection(reference.collection),
                         ),
                 ),
-                onTap: installed ? null : () => onOpen(AppRoutes.hadith),
+                onTap: reference.installed
+                    ? null
+                    : () => onOpen(AppRoutes.hadith),
               )
             else
-              for (final entry in found) ...[
-                HadithResultTile(
-                  entry: entry,
-                  onTap: () => onOpen(
-                    AppRoutes.hadithEntry(entry.collection, entry.number),
-                  ),
-                ),
+              for (final entry in reference.found) ...[
+                hadithTile(entry),
                 const Divider(indent: 16, endIndent: 16),
               ],
           ],
-          if (results.goTo case final target?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Card(
-                color: theme.colorScheme.primaryContainer,
-                child: ListTile(
-                  key: const ValueKey('search-go-to'),
-                  leading: const Icon(Icons.arrow_forward),
-                  title: Text(l10n.goTo),
-                  subtitle: Text(_describe(target, surahs, juzs, l10n)),
-                  onTap: () => onOpen(AppRoutes.forTarget(target)),
+          if (showQuran) ...[
+            if (results.goTo case final target?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Card(
+                  color: theme.colorScheme.primaryContainer,
+                  child: ListTile(
+                    key: const ValueKey('search-go-to'),
+                    leading: const Icon(Icons.arrow_forward),
+                    title: Text(l10n.goTo),
+                    subtitle: Text(_describe(target, surahs, juzs, l10n)),
+                    onTap: () => onOpen(AppRoutes.forTarget(target)),
+                  ),
                 ),
               ),
-            ),
-          if (results.surahs.isNotEmpty) ...[
-            sectionTitle(l10n.surahs),
-            for (final surah in results.surahs)
-              SurahListTile(
-                surah: surah,
-                onTap: () => onOpen(AppRoutes.surah(surah.number)),
+            if (results.surahs.isNotEmpty) ...[
+              sectionTitle(l10n.surahs),
+              for (final surah in results.surahs)
+                SurahListTile(
+                  surah: surah,
+                  onTap: () => onOpen(AppRoutes.surah(surah.number)),
+                ),
+            ],
+            if (verseCount > 0) ...[
+              sectionTitle(
+                '${l10n.versesSection} · ${l10n.resultsCount(verseCount)}',
               ),
+              for (final ayah in verses) ...[
+                SearchResultTile(
+                  key: SearchResultTile.keyFor(ayah.verseKey),
+                  ayah: ayah,
+                  surah: surahs[ayah.surahNumber - 1],
+                  terms: results.terms,
+                  onTap: () => onOpen(
+                    AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
+                  ),
+                  onLongPress: () {
+                    dismissKeyboard();
+                    showVerseActions(
+                      context,
+                      ayah: ayah,
+                      surah: surahs[ayah.surahNumber - 1],
+                      showReadInContext: true,
+                    );
+                  },
+                ),
+                const Divider(indent: 16, endIndent: 16),
+              ],
+              if (state.hasMore)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: state.loadingMore
+                        ? const AppLoader(size: 28, delay: Duration.zero)
+                        : OutlinedButton(
+                            onPressed: controller.loadMore,
+                            child: Text(l10n.loadMore),
+                          ),
+                  ),
+                ),
+            ],
           ],
-          if (results.rankedAyahIds.isNotEmpty) ...[
+          if (showHadith && state.hadith.isNotEmpty) ...[
             sectionTitle(
-              '${l10n.versesSection} · ${l10n.resultsCount(results.rankedAyahIds.length)}',
+              '${l10n.hadith} · ${l10n.hadithCount(state.hadith.length)}',
             ),
-            for (final ayah in verses) ...[
-              SearchResultTile(
-                key: SearchResultTile.keyFor(ayah.verseKey),
-                ayah: ayah,
-                surah: surahs[ayah.surahNumber - 1],
-                terms: results.terms,
-                onTap: () => onOpen(
-                  AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
-                ),
-                onLongPress: () {
-                  dismissKeyboard();
-                  showVerseActions(
-                    context,
-                    ayah: ayah,
-                    surah: surahs[ayah.surahNumber - 1],
-                    showReadInContext: true,
-                  );
-                },
-              ),
+            for (final entry in shownHadith) ...[
+              hadithTile(entry),
               const Divider(indent: 16, endIndent: 16),
             ],
-            if (state.hasMore)
+            if (shownHadith.length < state.hadith.length)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Center(
-                  child: state.loadingMore
-                      ? const AppLoader(size: 28, delay: Duration.zero)
-                      : OutlinedButton(
-                          onPressed: ref
-                              .read(searchControllerProvider.notifier)
-                              .loadMore,
-                          child: Text(l10n.loadMore),
-                        ),
+                  child: OutlinedButton(
+                    key: const ValueKey('search-more-hadith'),
+                    onPressed: controller.showMoreHadith,
+                    child: Text(l10n.showMore),
+                  ),
                 ),
               ),
-          ] else if (results.goTo == null &&
-              results.surahs.isEmpty &&
-              hadith == null)
-            ErrorMessage(message: l10n.noResults(results.query)),
+          ],
+          if (results.goTo == null) askByMeaning,
           const SizedBox(height: 24),
         ],
       ),
-    );
-  }
-
-  /// The hadith a query like "bukhari 2559" names, if it names a collection
-  /// (a bare number stays a Quran search). Parts like 833a and 833b are all
-  /// found for 833.
-  static ({
-    HadithCollection collection,
-    bool installed,
-    List<HadithEntry> found,
-  })?
-  _hadithFor(WidgetRef ref, String query) {
-    final reference = parseHadithReference(query);
-    final collection = reference?.collection;
-    if (reference == null || collection == null) return null;
-    final installed = ref.watch(installedHadithProvider).contains(collection);
-    return (
-      collection: collection,
-      installed: installed,
-      found: installed
-          ? ref.read(hadithStoreProvider).findAll(collection, reference.number)
-          : const [],
     );
   }
 
