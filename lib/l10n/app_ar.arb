@@ -397,5 +397,6 @@
   "smartSearchAsk": "ابحث بالمعنى عن آيات وأحاديث حول «{query}»",
   "smartSearchAutoDownload": "تنزيل البحث الذكي تلقائيًا",
   "smartSearchAutoDownloadHint": "عبر Wi-Fi فقط، نحو 44 ميغابايت، ليعمل السؤال دون اتصال.",
-  "searchShowingResultsFor": "نتائج البحث عن"
+  "searchShowingResultsFor": "نتائج البحث عن",
+  "downloadNoSpace": "لا توجد مساحة كافية على الهاتف. أفرغ بعض المساحة وحاول مرة أخرى."
 }

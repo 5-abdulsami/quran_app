@@ -51,6 +51,8 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Your location is used on this device only, to point the Qibla compass towards Makkah.</string>
 </dict>

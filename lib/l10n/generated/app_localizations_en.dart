@@ -1396,4 +1396,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchShowingResultsFor => 'Showing results for';
+
+  @override
+  String get downloadNoSpace =>
+      'Not enough free space on this phone. Free some space and try again.';
 }

@@ -103,7 +103,19 @@ class HadithTexts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final s = ref.watch(settingsControllerProvider);
+    // Only what this draws: a list of hadith must not rebuild for every
+    // unrelated setting.
+    final s = ref.watch(
+      settingsControllerProvider.select(
+        (s) => (
+          hadithArabic: s.hadithArabic,
+          hadithUrdu: s.hadithUrdu,
+          hadithEnglish: s.hadithEnglish,
+          arabicFontSize: s.arabicFontSize,
+          translationFontSize: s.translationFontSize,
+        ),
+      ),
+    );
     final muted = Theme.of(context).textTheme.bodySmall?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );

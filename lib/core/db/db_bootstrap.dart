@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -16,6 +17,7 @@ import 'package:path/path.dart' as p;
 
 import '../quran/references.dart';
 import 'content_db.dart';
+import 'search_text.dart';
 import 'user_db.dart';
 
 /// Loads a bundled asset's bytes (e.g. `rootBundle.load` in the app).
@@ -136,6 +138,10 @@ class DbBootstrap {
     final bytes = await loadAsset(contentAsset);
     final temp = File('${contentFile.path}.tmp');
     await temp.writeAsBytes(bytes, flush: true);
+    // The bundle leaves out the (derived) search text: filled in before the
+    // file is put in place, so an installed copy is always complete.
+    final path = temp.path;
+    await Isolate.run(() => fillSearchText(path));
 
     for (final suffix in ['', '-journal', '-wal', '-shm']) {
       final stale = File('${contentFile.path}$suffix');
@@ -154,6 +160,12 @@ class DbBootstrap {
         throw ContentDatabaseException(
           'expected $totalAyahCount ayat, found $count',
         );
+      }
+      final unsearchable = await db
+          .customSelect("SELECT count(*) AS n FROM ayah WHERE text_search = ''")
+          .getSingle();
+      if (unsearchable.read<int>('n') != 0) {
+        throw ContentDatabaseException('search text missing');
       }
       final version = await db.metaValue(MetaKeys.dataVersion);
       if (version != manifest.dataVersion) {

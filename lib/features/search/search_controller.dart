@@ -150,7 +150,7 @@ class QuranSearchController extends Notifier<SearchState> {
       var results = await quran(trimmed);
       final reference = _hadithReference(trimmed);
       var hadith = reference == null
-          ? _hadithByWords(trimmed)
+          ? await _hadithByWords(trimmed)
           : const <HadithEntry>[];
       String? corrected;
       // Nothing at all: perhaps a typo. Search again with it fixed.
@@ -158,7 +158,7 @@ class QuranSearchController extends Notifier<SearchState> {
         final fixed = await _correct(trimmed, translations);
         if (fixed != null) {
           final retry = await quran(fixed);
-          final retryHadith = _hadithByWords(fixed);
+          final retryHadith = await _hadithByWords(fixed);
           if (!retry.isEmpty || retryHadith.isNotEmpty) {
             (results, hadith, corrected) = (retry, retryHadith, fixed);
           }
@@ -210,7 +210,7 @@ class QuranSearchController extends Notifier<SearchState> {
 
   /// Downloaded hadith whose words match [query], best first. Not while the
   /// search is narrowed to a surah or juz, which only verses have.
-  List<HadithEntry> _hadithByWords(String query) {
+  Future<List<HadithEntry>> _hadithByWords(String query) async {
     if (state.filters.surah != null || state.filters.juz != null) {
       return const [];
     }
@@ -259,6 +259,16 @@ class QuranSearchController extends Notifier<SearchState> {
 
   String? _correctorKey;
   Future<SpellingCorrector>? _spelling;
+
+  /// Builds the typo corrector's word list in the background (off the main
+  /// isolate), so a first misspelled search does not wait for it.
+  Future<void> warmUpSpelling() async {
+    try {
+      await _corrector(await _searchedTranslations());
+    } on Object {
+      _correctorKey = null; // Built again, and reported, when needed.
+    }
+  }
 
   void setKind(SearchKind kind) => state = state.copyWith(kind: kind);
 

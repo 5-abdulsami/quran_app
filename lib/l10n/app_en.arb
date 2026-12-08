@@ -455,5 +455,6 @@
   "@smartSearchAsk": {"placeholders": {"query": {"type": "String"}}},
   "smartSearchAutoDownload": "Download smart search automatically",
   "smartSearchAutoDownloadHint": "On Wi-Fi only, about 44 MB, so asking questions works offline.",
-  "searchShowingResultsFor": "Showing results for"
+  "searchShowingResultsFor": "Showing results for",
+  "downloadNoSpace": "Not enough free space on this phone. Free some space and try again."
 }

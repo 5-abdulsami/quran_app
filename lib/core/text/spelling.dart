@@ -8,19 +8,27 @@ import 'search_terms.dart';
 /// Corrects query words to the closest word of a vocabulary: the words of
 /// the texts being searched, with how often each occurs.
 class SpellingCorrector {
-  SpellingCorrector(Map<String, int> frequencies)
-    : _byLength = _index({
-        ...frequencies,
-        // Roman Urdu spellings are corrected to as well ("sabar" → "sabr"),
-        // as if common: they are what readers type.
-        for (final (romans, _) in romanUrduConcepts)
-          for (final roman in romans) roman: _romanWeight,
-      });
+  factory SpellingCorrector(Map<String, int> frequencies) {
+    final words = {
+      ...frequencies,
+      // Roman Urdu spellings are corrected to as well ("sabar" → "sabr"),
+      // as if common: they are what readers type.
+      for (final (romans, _) in romanUrduConcepts)
+        for (final roman in romans) roman: _romanWeight,
+    };
+    return SpellingCorrector._(_index(words), words.keys.toList()..sort());
+  }
+
+  SpellingCorrector._(this._byLength, this._sorted);
 
   static const _romanWeight = 1000;
 
   /// Words by length, for looking only at plausible candidates.
   final Map<int, List<(String, int)>> _byLength;
+
+  /// Every word, sorted: a word, or a word starting with a prefix, is found
+  /// by binary search instead of a scan of the whole vocabulary.
+  final List<String> _sorted;
 
   static Map<int, List<(String, int)>> _index(Map<String, int> words) {
     final byLength = <int, List<(String, int)>>{};
@@ -48,18 +56,29 @@ class SpellingCorrector {
   /// words match at the start of a word) the start of one.
   bool _known(String word) {
     if (word.length < 4) return true; // Too short to correct reliably.
-    if (_contains(word)) return true;
+    final at = _lowerBound(word);
+    if (at < _sorted.length && _sorted[at] == word) return true;
     if (hasArabicScript(word)) return false;
+    // The first word not before the stem starts with it, if any does.
     final stem = latinStem(word);
-    for (final MapEntry(key: length, value: words) in _byLength.entries) {
-      if (length < stem.length) continue;
-      if (words.any((w) => w.$1.startsWith(stem))) return true;
-    }
-    return false;
+    final first = _lowerBound(stem);
+    return first < _sorted.length && _sorted[first].startsWith(stem);
   }
 
-  bool _contains(String word) =>
-      _byLength[word.length]?.any((w) => w.$1 == word) ?? false;
+  /// The index of the first word not before [key].
+  int _lowerBound(String key) {
+    var low = 0;
+    var high = _sorted.length;
+    while (low < high) {
+      final mid = (low + high) >> 1;
+      if (_sorted[mid].compareTo(key) < 0) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
+  }
 
   /// The most common word within reach of [word]: one edit for a short
   /// word, two for a long one; never a different first letter.

@@ -3,7 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+// The 10-year variant (5 years either side of its release, ~0.2 MB smaller
+// than the full one): reminders are planned at most a month ahead, and each
+// app update brings newer data.
+import 'package:timezone/data/latest_10y.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/calendar/hijri_date.dart';

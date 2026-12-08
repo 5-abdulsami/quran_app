@@ -111,13 +111,31 @@ class HadithStore {
   /// Hadith of [collections] matching every term of [query], in any of its
   /// languages, best first (see [rankMatch]: the whole phrase, then whole
   /// words, then the words closest together), at most [limit].
-  List<HadithEntry> search(
+  ///
+  /// Runs in a background isolate, on its own read-only connections: a
+  /// common word matches hundreds of long hadith, too many to read and rank
+  /// without the screen stuttering.
+  Future<List<HadithEntry>> search(
     String query, {
     Iterable<HadithCollection>? collections,
     int limit = 200,
   }) {
+    final files = [
+      for (final c in collections ?? HadithCollection.values)
+        if (isInstalled(c)) (c, _file(c).path),
+    ];
+    if (files.isEmpty || searchTermsFor(query).isEmpty) {
+      return Future.value(const []);
+    }
+    return Isolate.run(() => _search(files, query, limit));
+  }
+
+  static List<HadithEntry> _search(
+    List<(HadithCollection, String)> files,
+    String query,
+    int limit,
+  ) {
     final terms = searchTermsFor(query);
-    if (terms.isEmpty) return const [];
     final where = <String>[];
     final args = <Object?>[];
     for (final term in terms) {
@@ -131,24 +149,26 @@ class HadithStore {
     }
     final phrase = normalizeForSearch(query);
     final ranked = <({HadithEntry entry, MatchRank rank, int order})>[];
-    for (final (order, c) in (collections ?? HadithCollection.values).indexed) {
-      final rows =
-          _db(c)?.select(
-            'SELECT $_columns, ${_searchColumns.join(', ')} FROM hadith '
-            'WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?',
-            [...args, _rankedCandidates],
-          ) ??
-          const <Row>[];
-      for (final r in rows) {
-        ranked.add((
-          entry: _entry(c, r),
-          rank: [
-            for (final column in _searchColumns)
-              if (r[column] case final String folded when folded.isNotEmpty)
-                rankMatch(folded, phrase, terms),
-          ].reduce((a, b) => a.best(b)),
-          order: order,
-        ));
+    for (final (order, (collection, path)) in files.indexed) {
+      final db = sqlite3.open(path, mode: OpenMode.readOnly);
+      try {
+        for (final r in db.select(
+          'SELECT $_columns, ${_searchColumns.join(', ')} FROM hadith '
+          'WHERE ${where.join(' AND ')} ORDER BY seq LIMIT ?',
+          [...args, _rankedCandidates],
+        )) {
+          ranked.add((
+            entry: _entry(collection, r),
+            rank: [
+              for (final column in _searchColumns)
+                if (r[column] case final String folded when folded.isNotEmpty)
+                  rankMatch(folded, phrase, terms),
+            ].reduce((a, b) => a.best(b)),
+            order: order,
+          ));
+        }
+      } finally {
+        db.dispose();
       }
     }
     ranked.sort((a, b) {

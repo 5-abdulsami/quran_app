@@ -13,6 +13,8 @@ import '../../app.dart';
 import '../../core/db/db_bootstrap.dart';
 import '../../data/recitation_audio_store.dart';
 import '../../data/settings_repository.dart';
+import '../../data/storage/backup_exclusion.dart';
+import '../../data/storage/unfinished_files.dart';
 import '../../data/translation_download_service.dart';
 import '../../domain/models/reciter.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -117,6 +119,9 @@ class _AppBootstrapState extends State<AppBootstrap> {
       _audioStore = Directory(p.join(dataDir, 'audio'));
       _hadithStore = Directory(p.join(dataDir, 'hadith'));
       _semanticStore = Directory(p.join(dataDir, 'semantic'));
+      // Nothing is downloading yet: clear what an interrupted download left.
+      deleteUnfinishedFiles(_hadithStore).ignore();
+      deleteUnfinishedFiles(_semanticStore).ignore();
       // Free the space of recordings no longer offered (in the background).
       RecitationAudioStore(directory: _audioStore).removeUnknownReciters({
         for (final r in [...Reciters.arabic, ...Reciters.urdu]) r.id,
@@ -147,6 +152,16 @@ class _AppBootstrapState extends State<AppBootstrap> {
         return;
       }
       _slowStartTimer?.cancel();
+      // What can be downloaded or rebuilt stays out of cloud backup (iOS;
+      // Android's backup rules already leave it out).
+      for (final entity in [
+        _audioStore,
+        _hadithStore,
+        _semanticStore,
+        File(p.join(dataDir, 'quran.db')),
+      ]) {
+        BackupExclusion.exclude(entity).ignore();
+      }
       setState(() => _databases = databases);
       _releaseLaunchScreen();
     } on Object catch (error, stack) {

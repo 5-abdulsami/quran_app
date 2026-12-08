@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:sqlite3/sqlite3.dart';
 
 /// Why a download failed, so the reader is told what to do.
 enum DownloadProblem {
@@ -12,21 +13,35 @@ enum DownloadProblem {
   unavailable,
 
   /// The file arrived damaged or incomplete, or could not be read.
-  damaged;
+  damaged,
 
-  /// The problem behind an error thrown by [downloadVerified].
+  /// The phone has no room left for it.
+  noSpace;
+
+  /// The problem behind an error thrown by [downloadVerified] (or by
+  /// installing what it fetched).
   static DownloadProblem of(Object error) => switch (error) {
+    FileSystemException(:final osError?) when _isDiskFull(osError) => noSpace,
+    // Installing a hadith collection writes a database: SQLITE_FULL.
+    SqliteException(:final resultCode) when resultCode == 13 => noSpace,
     SocketException() || http.ClientException() => offline,
     HttpException() => unavailable,
     _ => damaged,
   };
+
+  /// "No space left on device": ENOSPC on Android and iOS; on Windows,
+  /// ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL.
+  static bool _isDiskFull(OSError error) => Platform.isWindows
+      ? error.errorCode == 112 || error.errorCode == 39
+      : error.errorCode == 28;
 }
 
 /// Streams [url] into [target] and checks its SHA-256 as it arrives, so even
 /// a large file is never held in memory. [onProgress] gets 0..1 at each
-/// whole percent ([expectedBytes] stands in for a missing Content-Length). Throws [HttpException] for an error status and
-/// [FormatException] when the file is not the one expected; [target] is
-/// then left for the caller to delete.
+/// whole percent ([expectedBytes] stands in for a missing Content-Length).
+/// Throws [HttpException] for an error status and [FormatException] when
+/// the file is not the one expected; [target] is then left for the caller
+/// to delete.
 Future<void> downloadVerified({
   required http.Client client,
   required Uri url,

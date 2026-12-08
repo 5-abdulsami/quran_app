@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:drift/drift.dart';
 
 import '../core/db/content_db.dart';
@@ -164,13 +166,17 @@ class SearchRepository {
             )
             .get(),
     ];
-    final counts = <String, int>{};
-    for (final row in rows) {
-      for (final word in row.read<String>('t').split(' ')) {
-        if (word.isNotEmpty) counts[word] = (counts[word] ?? 0) + 1;
+    final texts = [for (final row in rows) row.read<String>('t')];
+    // Some 20,000 texts: counted off the main isolate.
+    return Isolate.run(() {
+      final counts = <String, int>{};
+      for (final text in texts) {
+        for (final word in text.split(' ')) {
+          if (word.isNotEmpty) counts[word] = (counts[word] ?? 0) + 1;
+        }
       }
-    }
-    return counts;
+      return counts;
+    });
   }
 
   /// One page of verse results, with the requested translations.

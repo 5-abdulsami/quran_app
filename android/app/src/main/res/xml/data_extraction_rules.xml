@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer (android:dataExtractionRules): the same as
+     backup_rules.xml, for cloud backup and for moving to a new phone. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="quran/user.db" />
+        <include domain="file" path="quran/translations/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="." />
+        <include domain="file" path="quran/user.db" />
+        <include domain="file" path="quran/translations/" />
+    </device-transfer>
+</data-extraction-rules>

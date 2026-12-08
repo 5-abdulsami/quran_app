@@ -55,6 +55,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void initState() {
     super.initState();
     ref.read(searchRepositoryProvider).warmUp().ignore();
+    _controller.warmUpSpelling().ignore();
     if (widget.initialQuery.isNotEmpty) {
       Future.microtask(() => _controller.search(widget.initialQuery));
     }

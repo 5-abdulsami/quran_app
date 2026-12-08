@@ -583,7 +583,9 @@ Future<void> writeDatabase(Corpus corpus, File file, String dataVersion) async {
             textUthmani: a.text,
             textIndopak: corpus.indopak[a.raw.verseKey]!,
             textQpcNastaleeq: corpus.qpcNastaleeq[a.raw.verseKey]!,
-            textSearch: normalizeForSearch(a.text),
+            // Left empty: the app derives it on install
+            // (lib/core/db/search_text.dart), ~3 MB smaller.
+            textSearch: '',
             juz: a.raw.juz,
             hizb: a.raw.hizb,
             rubElHizb: a.raw.hizbQuarter,
@@ -616,7 +618,7 @@ Future<void> writeDatabase(Corpus corpus, File file, String dataVersion) async {
               editionId: edition.identifier,
               ayahId: corpus.ayahs[i].raw.number,
               body: rows[i].text,
-              textSearch: normalizeForSearch(rows[i].text),
+              textSearch: '',
             ),
           );
         }

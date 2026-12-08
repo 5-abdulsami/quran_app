@@ -2397,6 +2397,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing results for'**
   String get searchShowingResultsFor;
+
+  /// No description provided for @downloadNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on this phone. Free some space and try again.'**
+  String get downloadNoSpace;
 }
 
 class _AppLocalizationsDelegate

@@ -397,5 +397,6 @@
   "smartSearchAsk": "”{query}“ سے متعلق آیات اور احادیث معنی سے تلاش کریں",
   "smartSearchAutoDownload": "سمارٹ تلاش خودکار ڈاؤن لوڈ کریں",
   "smartSearchAutoDownloadHint": "صرف وائی فائی پر، تقریباً 44 MB، تاکہ سوال بغیر انٹرنیٹ پوچھے جا سکیں۔",
-  "searchShowingResultsFor": "نتائج برائے"
+  "searchShowingResultsFor": "نتائج برائے",
+  "downloadNoSpace": "فون میں کافی جگہ نہیں۔ کچھ جگہ خالی کر کے دوبارہ کوشش کریں۔"
 }

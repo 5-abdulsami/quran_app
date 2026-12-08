@@ -45,6 +45,10 @@ abstract interface class SemanticSearch {
     int limit,
   });
 
+  /// Loads the model ahead of a search (as the reader starts typing), so
+  /// the first answer does not wait for it. Safe to call repeatedly.
+  Future<void> warmUp();
+
   /// Frees the model. Searching again loads it again.
   Future<void> close();
 }

@@ -44,6 +44,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // Only the languages the app speaks: the AndroidX libraries otherwise
+    // bring their strings in some 80 others (about 0.4 MB the app never
+    // shows; its own text is in Dart, lib/l10n).
+    androidResources {
+        localeFilters += listOf("en", "ur", "ar")
+    }
+
     signingConfigs {
         if (keystoreProperties.isNotEmpty()) {
             create("release") {

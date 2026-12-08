@@ -1418,4 +1418,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchShowingResultsFor => 'نتائج البحث عن';
+
+  @override
+  String get downloadNoSpace =>
+      'لا توجد مساحة كافية على الهاتف. أفرغ بعض المساحة وحاول مرة أخرى.';
 }

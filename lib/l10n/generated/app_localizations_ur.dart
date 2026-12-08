@@ -1389,4 +1389,8 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get searchShowingResultsFor => 'نتائج برائے';
+
+  @override
+  String get downloadNoSpace =>
+      'فون میں کافی جگہ نہیں۔ کچھ جگہ خالی کر کے دوبارہ کوشش کریں۔';
 }

@@ -193,6 +193,7 @@ class _CollectionCard extends ConsumerWidget {
                     HadithDownloadProblem.unavailable =>
                       l10n.hadithDownloadUnavailable,
                     HadithDownloadProblem.damaged => l10n.hadithDownloadDamaged,
+                    HadithDownloadProblem.noSpace => l10n.downloadNoSpace,
                   },
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.error,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older (android:fullBackupContent). Only what cannot be
+     downloaded again: bookmarks, reading progress and settings (user.db and
+     preferences), and downloaded translations (small, and re-imported into
+     the Quran after a restore). Recitation audio, hadith collections and
+     smart search are left out: together they pass Auto Backup's 25 MB
+     quota, and a backup over it is not made at all. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="quran/user.db" />
+    <include domain="file" path="quran/translations/" />
+</full-backup-content>

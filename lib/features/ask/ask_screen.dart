@@ -202,6 +202,7 @@ class _DownloadOffer extends ConsumerWidget {
               DownloadProblem.offline => l10n.hadithDownloadOffline,
               DownloadProblem.unavailable => l10n.smartSearchUnavailable,
               DownloadProblem.damaged => l10n.hadithDownloadDamaged,
+              DownloadProblem.noSpace => l10n.downloadNoSpace,
             },
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),

@@ -51,10 +51,20 @@ final downloadFilesProvider =
       };
     });
 
+/// The recordings the current mode plays. Compared by value (the reciters
+/// are constants), so other settings changing does not recompute downloads.
+final _activeRecitersSelector = settingsControllerProvider.select(
+  (s) => (
+    arabic: s.recitationMode.includesArabic ? s.reciter : null,
+    urdu: s.recitationMode.includesUrdu ? s.urduReciter : null,
+  ),
+);
+
 /// The downloaded files of every recording the current mode plays, or null
 /// while any is still loading.
 final _activeDownloadedProvider = Provider<Map<String, Set<String>>?>((ref) {
-  final reciters = ref.watch(settingsControllerProvider).activeReciters;
+  final (:arabic, :urdu) = ref.watch(_activeRecitersSelector);
+  final reciters = [?arabic, ?urdu];
   final files = {
     for (final r in reciters)
       r.id: ref.watch(downloadedAudioProvider(r.id)).value,
@@ -96,7 +106,8 @@ final downloadEstimateProvider = FutureProvider.family<int, DownloadTarget>((
   ref,
   target,
 ) async {
-  final reciters = ref.watch(settingsControllerProvider).activeReciters;
+  final (:arabic, :urdu) = ref.watch(_activeRecitersSelector);
+  final reciters = [?arabic, ?urdu];
   final lengths = await ref.watch(verseLengthsProvider.future);
   final names = await ref.watch(downloadFilesProvider(target).future);
   final have = {

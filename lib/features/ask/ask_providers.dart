@@ -255,7 +255,7 @@ final askResultsProvider = FutureProvider.autoDispose
       }
       final hadithByWords = <String>[];
       for (final q in wordQueries) {
-        for (final entry in store.search(
+        for (final entry in await store.search(
           q,
           collections: installed,
           limit: _lexicalDepth,

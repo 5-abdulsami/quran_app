@@ -32,11 +32,15 @@ class _HadithSearchScreenState extends ConsumerState<HadithSearchScreen> {
     super.dispose();
   }
 
-  void _search(String query) {
+  /// Bumped per search, so a slow earlier search never replaces a newer one.
+  var _generation = 0;
+
+  Future<void> _search(String query) async {
+    final generation = ++_generation;
     if (query.trim().isEmpty) return setState(() => _results = null);
     final store = ref.read(hadithStoreProvider);
     final installed = store.installed;
-    // "bukhari 2559", "muslim 812a", or a bare number: that hadith first.
+    // "bukhari 2812", "muslim 812a", or a bare number: that hadith first.
     final reference = parseHadithReference(query);
     final found = [
       if (reference case (:final collection, :final number))
@@ -47,7 +51,8 @@ class _HadithSearchScreenState extends ConsumerState<HadithSearchScreen> {
     // A named reference is the whole query; words are searched otherwise.
     final words = reference?.collection != null
         ? const <HadithEntry>[]
-        : store.search(query, collections: installed);
+        : await store.search(query, collections: installed);
+    if (!mounted || generation != _generation) return;
     setState(
       () => _results = [
         ...found,

@@ -23,17 +23,32 @@ class IsolateSemanticSearch implements SemanticSearch {
   Timer? _idle;
   var _running = 0;
 
+  /// The latest answers, most recent last: asking again (from history, or
+  /// coming back to a question) is instant. Answers depend only on the pack,
+  /// which never changes while it is installed.
+  final _answers = <String, List<SemanticHit>>{};
+  static const _remembered = 16;
+
   @override
   Future<List<SemanticHit>> search(
     String query, {
     required Set<String> sources,
     int limit = 20,
   }) async {
+    final key =
+        '${query.trim()}\u0000${(sources.toList()..sort()).join(',')}'
+        '\u0000$limit';
+    if (_answers.remove(key) case final cached?) {
+      return _answers[key] = cached;
+    }
     _idle?.cancel();
     _running++;
     try {
       final worker = await (_worker ??= _Worker.spawn(packFile.path));
-      return await worker.search(query, sources, limit);
+      final hits = await worker.search(query, sources, limit);
+      _answers[key] = hits;
+      if (_answers.length > _remembered) _answers.remove(_answers.keys.first);
+      return hits;
     } on Object {
       // A broken worker (a damaged file, a crash) is not reused.
       final worker = _worker;
@@ -46,8 +61,23 @@ class IsolateSemanticSearch implements SemanticSearch {
   }
 
   @override
+  Future<void> warmUp() async {
+    if (_running > 0) return;
+    _idle?.cancel();
+    try {
+      await (_worker ??= _Worker.spawn(packFile.path));
+    } on Object {
+      // The search itself reports it; a failed warm-up is just forgotten.
+      _worker = null;
+    } finally {
+      if (_running == 0) _idle = Timer(idleTimeout, close);
+    }
+  }
+
+  @override
   Future<void> close() async {
     _idle?.cancel();
+    _answers.clear();
     final worker = _worker;
     _worker = null;
     try {

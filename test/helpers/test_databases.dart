@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:quran_app/core/db/content_db.dart';
+import 'package:quran_app/core/db/search_text.dart';
 import 'package:quran_app/core/db/user_db.dart';
 
 /// Path of the bundled content database, relative to the package root.
@@ -17,6 +18,8 @@ Future<ContentDatabase> openBundledContentDb() async {
   final copy = await File(
     bundledContentDbPath,
   ).copy(p.join(dir.path, 'quran.db'));
+  // As the app does on install: the bundle leaves the search text out.
+  fillSearchText(copy.path);
   return ContentDatabase(NativeDatabase(copy));
 }
 
