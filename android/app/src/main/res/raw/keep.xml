@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Resources looked up by name at runtime, which release resource shrinking
-     cannot see: the recitation notification icon is passed to
-     just_audio_background as "drawable/ic_stat_recitation" (lib/main.dart),
-     and the daily reminder as "ic_stat_recitation".
-     Without this, release builds crash when playback starts. -->
+     cannot see, so it would delete them:
+     - the recitation notification icon, passed to just_audio_background as
+       "drawable/ic_stat_recitation" (lib/main.dart), and the daily reminder's
+       "ic_stat_recitation" (without it, release builds crash on playback);
+     - audio_service's media control icons ("drawable/audio_service_stop"
+       and the rest): the notification's Stop button is drawn with its own
+       icon, and showed as a blank white square without it. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_recitation" />
+    tools:keep="@drawable/ic_stat_recitation,@drawable/audio_service_*" />
