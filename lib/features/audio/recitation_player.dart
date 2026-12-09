@@ -181,6 +181,14 @@ final recitationArtworkProvider = FutureProvider<Uri?>((ref) async {
 /// The bundled artwork (pubspec.yaml).
 const artworkAsset = 'assets/icon/icon.png';
 
+/// Background playback's setup (notification and lock-screen controls).
+/// [main] starts it without holding up the first frame; the player is only
+/// created once it is done. Overridden after bootstrap; already done in
+/// tests.
+final backgroundAudioReadyProvider = Provider<Future<void>>(
+  (ref) => Future.value(),
+);
+
 /// Creates the player on first use. Overridden in tests with a fake.
 final recitationPlayerFactoryProvider = Provider<RecitationPlayer Function()>(
   (ref) => JustAudioRecitationPlayer.new,

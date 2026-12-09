@@ -155,16 +155,20 @@ class DbBootstrap {
   Future<ContentDatabase> _openVerified(ContentManifest manifest) async {
     final db = ContentDatabase(NativeDatabase.createInBackground(contentFile));
     try {
-      final count = await db.ayahTable.count().getSingle();
+      // One pass over the verses: all there, and all searchable.
+      final check = await db
+          .customSelect(
+            "SELECT count(*) AS n, sum(text_search = '') AS unsearchable "
+            'FROM ayah',
+          )
+          .getSingle();
+      final count = check.read<int>('n');
       if (count != totalAyahCount) {
         throw ContentDatabaseException(
           'expected $totalAyahCount ayat, found $count',
         );
       }
-      final unsearchable = await db
-          .customSelect("SELECT count(*) AS n FROM ayah WHERE text_search = ''")
-          .getSingle();
-      if (unsearchable.read<int>('n') != 0) {
+      if ((check.read<int?>('unsearchable') ?? 0) != 0) {
         throw ContentDatabaseException('search text missing');
       }
       final version = await db.metaValue(MetaKeys.dataVersion);

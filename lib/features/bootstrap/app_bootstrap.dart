@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,8 @@ import '../../domain/models/reciter.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../ui/theme/app_theme.dart';
+import '../audio/recitation_player.dart';
+import '../bookmarks/bookmark_providers.dart';
 import 'loading_splash.dart';
 
 /// Opens the databases, then hands over to [QuranApp].
@@ -35,11 +38,16 @@ import 'loading_splash.dart';
 class AppBootstrap extends StatefulWidget {
   const AppBootstrap({
     required this.prefs,
+    this.backgroundAudio,
     this.firstFrameDeferred = false,
     super.key,
   });
 
   final SharedPreferences prefs;
+
+  /// Background playback's setup, started by [main]; never fails (errors
+  /// are reported and playback works without the notification).
+  final Future<void>? backgroundAudio;
 
   /// [main] called WidgetsBinding.deferFirstFrame, keeping the launch screen
   /// up; this widget allows the frame once there is something to show.
@@ -51,6 +59,9 @@ class AppBootstrap extends StatefulWidget {
 
 class _AppBootstrapState extends State<AppBootstrap> {
   OpenedDatabases? _databases;
+
+  /// The app's providers, created once the databases are open.
+  ProviderContainer? _container;
   late Directory _translationStore;
   late Directory _audioStore;
   late Directory _hadithStore;
@@ -90,6 +101,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
   void dispose() {
     _slowStartTimer?.cancel();
     _releaseLaunchScreen();
+    _container?.dispose();
     _databases?.close();
     super.dispose();
   }
@@ -162,7 +174,17 @@ class _AppBootstrapState extends State<AppBootstrap> {
       ]) {
         BackupExclusion.exclude(entity).ignore();
       }
-      setState(() => _databases = databases);
+      final container = ProviderContainer(overrides: _overrides(databases));
+      await _warmUp(container);
+      if (!mounted) {
+        container.dispose();
+        await databases.close();
+        return;
+      }
+      setState(() {
+        _databases = databases;
+        _container = container;
+      });
       _releaseLaunchScreen();
     } on Object catch (error, stack) {
       FlutterError.reportError(
@@ -190,19 +212,9 @@ class _AppBootstrapState extends State<AppBootstrap> {
     return Stack(
       textDirection: TextDirection.ltr,
       children: [
-        if (databases != null)
-          ProviderScope(
-            overrides: [
-              sharedPreferencesProvider.overrideWithValue(widget.prefs),
-              contentDatabaseProvider.overrideWithValue(databases.content),
-              userDatabaseProvider.overrideWithValue(databases.user),
-              translationStoreDirectoryProvider.overrideWithValue(
-                _translationStore,
-              ),
-              audioStoreDirectoryProvider.overrideWithValue(_audioStore),
-              hadithStoreDirectoryProvider.overrideWithValue(_hadithStore),
-              semanticStoreDirectoryProvider.overrideWithValue(_semanticStore),
-            ],
+        if (_container case final container?)
+          UncontrolledProviderScope(
+            container: container,
             child: const QuranApp(),
           ),
         if (_splashMounted)
@@ -221,6 +233,34 @@ class _AppBootstrapState extends State<AppBootstrap> {
       ],
     );
   }
+
+  /// The app's dependencies, now that the databases are open.
+  List<Override> _overrides(OpenedDatabases databases) => [
+    sharedPreferencesProvider.overrideWithValue(widget.prefs),
+    contentDatabaseProvider.overrideWithValue(databases.content),
+    userDatabaseProvider.overrideWithValue(databases.user),
+    translationStoreDirectoryProvider.overrideWithValue(_translationStore),
+    audioStoreDirectoryProvider.overrideWithValue(_audioStore),
+    hadithStoreDirectoryProvider.overrideWithValue(_hadithStore),
+    semanticStoreDirectoryProvider.overrideWithValue(_semanticStore),
+    if (widget.backgroundAudio case final ready?)
+      backgroundAudioReadyProvider.overrideWithValue(ready),
+  ];
+
+  /// Loads what Home's first frame shows (surah names, where the reader
+  /// left off, recent bookmarks) while the launch screen is still up, so
+  /// Home appears complete instead of filling in a moment later. A few
+  /// small queries; never more than [_warmUpLimit], and a failure is left
+  /// for Home to show.
+  static Future<void> _warmUp(ProviderContainer container) =>
+      Future.wait<Object?>([
+        container.read(surahsProvider.future),
+        container.read(juzsProvider.future),
+        container.read(mostRecentPositionProvider.future),
+        container.read(bookmarkedVersesProvider.future),
+      ]).timeout(_warmUpLimit).then((_) {}, onError: (Object _) {});
+
+  static const _warmUpLimit = Duration(seconds: 1);
 
   /// The splash, or the recovery screen when opening failed.
   Widget _startupScreen() {

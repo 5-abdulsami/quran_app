@@ -251,6 +251,9 @@ class RecitationController extends Notifier<RecitationState> {
     // Kept first, so a retry after a failed load reloads these sources.
     _lastSources = sources;
     try {
+      // Set up at launch, in parallel; done long before a first Play.
+      await ref.read(backgroundAudioReadyProvider);
+      if (!ref.mounted) return;
       final player = _ensurePlayer();
       await player.load(sources, initialIndex: index);
       await player.setSpeed(speed);

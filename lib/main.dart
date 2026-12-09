@@ -19,13 +19,17 @@ Future<void> main() async {
   AppErrorHandling.install();
   registerLicenses();
   unawaited(SystemBars.enableEdgeToEdge());
-  // Independent, so started together: the first frame waits for the slower,
-  // not for both in turn.
-  final (_, prefs) = await (
-    _initBackgroundAudio(),
-    SharedPreferences.getInstance(),
-  ).wait;
-  runApp(AppBootstrap(prefs: prefs, firstFrameDeferred: true));
+  // Background playback is set up alongside, not before, the first frame:
+  // only the first Play waits for it.
+  final backgroundAudio = _initBackgroundAudio();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    AppBootstrap(
+      prefs: prefs,
+      backgroundAudio: backgroundAudio,
+      firstFrameDeferred: true,
+    ),
+  );
 }
 
 /// Lets recitation keep playing in the background, with media controls in
