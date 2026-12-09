@@ -103,12 +103,13 @@ void main() {
       find.descendant(of: card, matching: find.text('Pages 41–60')),
       findsOneWidget,
     );
-    await tester.tap(
-      find.descendant(
-        of: card,
-        matching: find.byKey(const ValueKey('khatam-mark-read')),
-      ),
+    final markRead = find.descendant(
+      of: card,
+      matching: find.byKey(const ValueKey('khatam-mark-read')),
     );
+    await tester.ensureVisible(markRead);
+    await app.settle(tester);
+    await tester.tap(markRead);
     await app.settle(tester);
     expect(
       find.descendant(of: card, matching: find.text('1 day behind')),

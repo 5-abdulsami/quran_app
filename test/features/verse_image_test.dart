@@ -37,8 +37,7 @@ void main() {
     await tester.tap(find.text('Share as image'));
     await app.settle(tester);
 
-    VerseImage image() =>
-        tester.widget<VerseImage>(find.byKey(const ValueKey('verse-image')));
+    VerseImage image() => tester.widget<VerseImage>(find.byType(VerseImage));
     expect(image().style, VerseImageStyle.green);
     // The Urdu translation, under the Arabic.
     expect(image().translation?.language, 'ur');

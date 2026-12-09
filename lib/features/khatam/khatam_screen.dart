@@ -119,15 +119,22 @@ class _SetupState extends ConsumerState<_Setup> {
                   : null,
             ),
             const SizedBox(width: 20),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 120),
-              child: Text(
-                l10n.khatamDays(_days),
-                key: const ValueKey('khatam-days'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
+            // Scales down rather than push the buttons off a narrow screen
+            // (or one with very large text).
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 120),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.khatamDays(_days),
+                    key: const ValueKey('khatam-days'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),

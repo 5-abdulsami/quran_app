@@ -53,6 +53,15 @@ void main() {
       '/settings',
       '/settings/recitation',
       '/ayah/2/255',
+      '/settings/translations',
+      '/hadith',
+      '/hadith/search',
+      '/calendar',
+      '/ask?q=patience',
+      '/khatam',
+      '/stats',
+      '/about',
+      '/search?q=patience',
     ]) {
       final app = await TestApp.pump(tester, location: location);
       // A RenderFlex overflow would have been reported as an exception.

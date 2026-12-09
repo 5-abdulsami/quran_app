@@ -248,27 +248,32 @@ class _DayCell extends StatelessWidget {
                 : null,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${hijri.day}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: ink,
-                  fontWeight: today || event
-                      ? FontWeight.w800
-                      : FontWeight.w600,
+          // The cell keeps its shape; with very large text the numbers
+          // scale down to fit it.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${hijri.day}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: ink,
+                    fontWeight: today || event
+                        ? FontWeight.w800
+                        : FontWeight.w600,
+                  ),
                 ),
-              ),
-              Text(
-                '${gregorian.day}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: today
-                      ? scheme.onPrimary.withValues(alpha: 0.8)
-                      : scheme.onSurfaceVariant,
+                Text(
+                  '${gregorian.day}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: today
+                        ? scheme.onPrimary.withValues(alpha: 0.8)
+                        : scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

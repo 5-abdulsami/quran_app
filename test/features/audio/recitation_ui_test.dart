@@ -14,8 +14,8 @@ void main() {
     final repo = SettingsRepository(await SharedPreferences.getInstance());
     expect(repo.load().recitationMode, RecitationMode.arabic);
     expect(repo.load().reciter.id, Reciters.defaultArabicId);
-    // Maher Al-Muaiqly is the default, listed first.
-    expect(Reciters.defaultArabicId, 'muaiqly');
+    // Yasser Al-Dosari is the default, listed first.
+    expect(Reciters.defaultArabicId, 'dosari');
     expect(Reciters.arabic.first.id, Reciters.defaultArabicId);
 
     await repo.save(

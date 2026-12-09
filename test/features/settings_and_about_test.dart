@@ -224,10 +224,13 @@ void quranFontTests() {
   }
 
   testWidgets(
-    'KFGQPC Nastaleeq is the default, with the QPC Nastaleeq text and the '
-    'verse ornament',
+    'KFGQPC Nastaleeq shows the QPC Nastaleeq text and the verse ornament',
     (tester) async {
-      final app = await TestApp.pump(tester, location: '/surah/1');
+      final app = await TestApp.pump(
+        tester,
+        location: '/surah/1',
+        prefs: {'settings.quranFont': 'kfgqpcNastaleeq'},
+      );
       final kfgqpc = QuranFonts.of(QuranFont.kfgqpcNastaleeq);
       expect(verseStyle(tester).fontFamily, kfgqpc.family);
       // 1:1 in the QPC Nastaleeq text, its number drawn as the ornament.
@@ -294,7 +297,7 @@ void quranFontTests() {
     );
     expect(
       verseStyle(tester).fontFamily,
-      QuranFonts.of(QuranFont.kfgqpcNastaleeq).family,
+      QuranFonts.of(AppSettings.defaults.quranFont).family,
     );
     await app.dispose(tester);
   });

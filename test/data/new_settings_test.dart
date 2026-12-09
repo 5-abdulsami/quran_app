@@ -8,19 +8,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final repo = SettingsRepository(await SharedPreferences.getInstance());
     final defaults = repo.load();
-    expect(defaults.urduFont, UrduFont.nastaliq);
+    expect(defaults.urduFont, UrduFont.naskh);
     expect(defaults.playbackSpeed, 1);
     expect(defaults.downloadOnWifiOnly, isFalse);
 
     await repo.save(
       const AppSettings(
-        urduFont: UrduFont.naskh,
+        urduFont: UrduFont.nastaliq,
         playbackSpeed: 1.25,
         downloadOnWifiOnly: true,
       ),
     );
     final loaded = repo.load();
-    expect(loaded.urduFont, UrduFont.naskh);
+    expect(loaded.urduFont, UrduFont.nastaliq);
     expect(loaded.playbackSpeed, 1.25);
     expect(loaded.downloadOnWifiOnly, isTrue);
   });
@@ -34,8 +34,8 @@ void main() {
     final loaded = SettingsRepository(
       await SharedPreferences.getInstance(),
     ).load();
-    expect(loaded.urduFont, UrduFont.nastaliq);
+    expect(loaded.urduFont, UrduFont.naskh);
     expect(loaded.playbackSpeed, 1);
-    expect(loaded.quranFont, QuranFont.kfgqpcNastaleeq);
+    expect(loaded.quranFont, QuranFont.indoPakNastaleeq);
   });
 }

@@ -125,19 +125,19 @@ void main() {
       return rendered.style?.fontFamily;
     }
 
-    testWidgets('Urdu reads in Nastaliq by default, Naskh on request', (
+    testWidgets('Urdu reads in Naskh by default, Nastaliq on request', (
       tester,
     ) async {
       var app = await TestApp.pump(tester, location: '/surah/1');
-      expect(urduFamily(tester), TranslationTypography.nastaliqFamily);
+      expect(urduFamily(tester), isNot(TranslationTypography.nastaliqFamily));
       await app.dispose(tester);
 
       app = await TestApp.pump(
         tester,
         location: '/surah/1',
-        prefs: {'settings.urduFont': 'naskh'},
+        prefs: {'settings.urduFont': 'nastaliq'},
       );
-      expect(urduFamily(tester), isNot(TranslationTypography.nastaliqFamily));
+      expect(urduFamily(tester), TranslationTypography.nastaliqFamily);
       await app.dispose(tester);
     });
   });

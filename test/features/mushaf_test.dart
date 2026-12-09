@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quran_app/core/quran/references.dart';
 import 'package:quran_app/data/quran_repository.dart';
 import 'package:quran_app/data/reading_position_repository.dart';
+import 'package:quran_app/domain/models/app_settings.dart';
 import 'package:quran_app/domain/models/bookmark.dart';
 import 'package:quran_app/features/mushaf/mushaf_page_view.dart';
 import 'package:quran_app/features/mushaf/mushaf_screen.dart';
@@ -68,7 +69,12 @@ void main() {
       ).ayah('1:2', translationIds: const ['ur.jalandhry']),
     ))!;
     // The default font shows the QPC Nastaleeq text.
-    tapVerse(tester, '1:2', QuranScript.qpcNastaleeq.verseText(fatiha2));
+    // In the default font's own text.
+    tapVerse(
+      tester,
+      '1:2',
+      QuranFonts.of(AppSettings.defaults.quranFont).script.verseText(fatiha2),
+    );
     await app.settle(tester);
     expect(find.textContaining('Al-Faatiha · 1:2'), findsOneWidget);
     expect(find.text(fatiha2.translations.single.text), findsOneWidget);

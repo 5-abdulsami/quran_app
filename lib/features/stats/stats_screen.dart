@@ -181,14 +181,10 @@ class StatsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: readableChildren([
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.5,
-            children: [
+          // Two tiles a row, each row as tall as its taller tile: the
+          // tiles grow with the text size instead of clipping it.
+          for (final (i, pair) in [
+            [
               tile(
                 l10n.currentStreak,
                 l10n.khatamDays(log.streakOn(today)),
@@ -199,6 +195,8 @@ class StatsScreen extends ConsumerWidget {
                 l10n.khatamDays(log.bestStreak),
                 Icons.emoji_events_outlined,
               ),
+            ],
+            [
               tile(l10n.daysRead, '${log.daysRead}', Icons.event_available),
               tile(
                 l10n.khatamsCompleted,
@@ -206,7 +204,19 @@ class StatsScreen extends ConsumerWidget {
                 Icons.workspace_premium_outlined,
               ),
             ],
-          ),
+          ].indexed) ...[
+            if (i > 0) const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: pair[0]),
+                  const SizedBox(width: 12),
+                  Expanded(child: pair[1]),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Text(l10n.thisWeek, style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),

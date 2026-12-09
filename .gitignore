@@ -56,3 +56,7 @@ app.*.map.json
 # sunnah.com's hadith dump (~100 MB), input to tool/build_daily_content.dart.
 # Its output, assets/daily/daily_content.json, is committed.
 /HadithTable.sql
+
+# Python bytecode (tool/semantic)
+__pycache__/
+*.pyc

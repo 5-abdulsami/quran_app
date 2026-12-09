@@ -44,6 +44,9 @@ const uthmani = {'settings.quranFont': 'scheherazadeNew'};
 /// The IndoPak Nastaleeq font, for its own text.
 const indopak = {'settings.quranFont': 'indoPakNastaleeq'};
 
+/// KFGQPC Nastaleeq, chosen (IndoPak Nastaleeq is the default).
+const kfgqpc = {'settings.quranFont': 'kfgqpcNastaleeq'};
+
 /// The text of the basmalah under a surah header.
 String headerBasmalah(WidgetTester tester) => tester
     .widget<Text>(
@@ -94,10 +97,8 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('KFGQPC (default): 1:1 is the basmalah, then the ornament', (
-    tester,
-  ) async {
-    final app = await TestApp.pump(tester, location: '/surah/1');
+  testWidgets('KFGQPC: 1:1 is the basmalah, then the ornament', (tester) async {
+    final app = await TestApp.pump(tester, location: '/surah/1', prefs: kfgqpc);
     expect(find.byType(BismillahHeader), findsNothing);
     expect(spansOf(tester, '1:1').map((s) => s.toPlainText()), [
       qpcNastaleeqBasmalah,
@@ -106,10 +107,8 @@ void main() {
     await app.dispose(tester);
   });
 
-  testWidgets('KFGQPC (default): surah 2 shows its basmalah once', (
-    tester,
-  ) async {
-    final app = await TestApp.pump(tester, location: '/surah/2');
+  testWidgets('KFGQPC: surah 2 shows its basmalah once', (tester) async {
+    final app = await TestApp.pump(tester, location: '/surah/2', prefs: kfgqpc);
     expect(headerBasmalah(tester), qpcNastaleeqBasmalah);
     // الٓمّٓ, the ornament numbered 1, then the text's own sign above it.
     expect(spansOf(tester, '2:1').map((s) => s.toPlainText()), [
@@ -171,7 +170,11 @@ void main() {
   testWidgets(
     'ayah tile renders Quran text in KFGQPC Nastaleeq, RTL, Arabic locale',
     (tester) async {
-      final app = await TestApp.pump(tester, location: '/surah/1');
+      final app = await TestApp.pump(
+        tester,
+        location: '/surah/1',
+        prefs: kfgqpc,
+      );
       final tile = find.byKey(AyahTile.keyFor('1:2'));
       final text = tester.widget<Text>(
         find.descendant(of: tile, matching: find.byKey(QuranText.textKey)),

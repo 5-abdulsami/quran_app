@@ -10,6 +10,7 @@ import 'package:quran_app/app.dart';
 import 'package:quran_app/core/db/content_db.dart';
 import 'package:quran_app/core/db/user_db.dart';
 import 'package:quran_app/data/daily_content_repository.dart';
+import 'package:quran_app/features/audio/network_status.dart';
 import 'package:quran_app/features/home_widget/home_widget_sync.dart';
 import 'package:quran_app/features/reminder/daily_reminders.dart';
 import 'package:quran_app/providers.dart';
@@ -75,6 +76,9 @@ class TestApp {
           audioStoreDirectoryProvider.overrideWithValue(
             Directory.systemTemp.createTempSync('quran_audio_'),
           ),
+          semanticStoreDirectoryProvider.overrideWithValue(
+            Directory.systemTemp.createTempSync('quran_semantic_'),
+          ),
           clockProvider.overrideWithValue(clock ?? () => now ?? defaultNow),
           // A bundle per app: rootBundle caches each asset's Future, and one
           // completed inside an earlier test's zone never resolves in a later
@@ -83,6 +87,9 @@ class TestApp {
             DailyContentRepository(PlatformAssetBundle()),
           ),
           reminderSchedulerProvider.overrideWithValue(scheduler),
+          // Never on Wi-Fi: no test downloads smart search by itself, and
+          // no test needs the connectivity plugin.
+          networkStatusProvider.overrideWithValue(const _OffWifi()),
           homeWidgetBridgeProvider.overrideWithValue(homeWidget),
           ...overrides,
         ],
@@ -168,4 +175,15 @@ class FakeHomeWidget implements HomeWidgetBridge {
 
   @override
   Stream<Uri?> get taps => _taps.stream;
+}
+
+/// A connection that is never unmetered and never changes.
+class _OffWifi implements NetworkStatus {
+  const _OffWifi();
+
+  @override
+  Future<bool> isUnmetered() async => false;
+
+  @override
+  Stream<void> get changes => const Stream.empty();
 }

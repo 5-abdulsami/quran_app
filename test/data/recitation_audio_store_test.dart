@@ -37,7 +37,8 @@ const _nas = Surah(
 final _mp3 = Uint8List.fromList([0x49, 0x44, 0x33, ...List.filled(200, 0)]);
 
 void main() {
-  final reciter = Reciters.arabic.first;
+  // Named, not "the first": the tests below spell out its folder.
+  final reciter = Reciters.arabicById('muaiqly');
   late Directory dir;
   final requested = <String>[];
 

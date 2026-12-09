@@ -25,6 +25,9 @@ void main() {
   testWidgets('the widget gets two weeks of the daily card, in Urdu, and '
       'the place last read', (tester) async {
     final app = await TestApp.pump(tester);
+    // The widget is kept in step from a few seconds after launch.
+    await tester.pump(const Duration(seconds: 5));
+    await app.settle(tester);
     final data = app.homeWidget.data;
 
     final entries = (jsonDecode(data['daily.entries']!) as List)

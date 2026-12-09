@@ -37,7 +37,8 @@ void main() {
     });
     tearDownAll(() => db.close());
 
-    final morning = DateTime(2026, 1, 5, 9);
+    // After the default 9:00.
+    final morning = DateTime(2026, 1, 5, 10);
     const settings = AppSettings(dailyReminder: true);
 
     test("a month ahead, at the chosen time, from tomorrow once today's "
@@ -45,19 +46,19 @@ void main() {
       final reminders = await planner.plan(now: morning, settings: settings);
       expect(reminders, hasLength(ReminderPlanner.days));
       for (var i = 0; i < reminders.length; i++) {
-        expect(reminders[i].at, DateTime(2026, 1, 6 + i, 8));
+        expect(reminders[i].at, DateTime(2026, 1, 6 + i, 9));
       }
     });
 
     test("before the time, today's comes first", () async {
       final reminders = await planner.plan(
-        now: DateTime(2026, 1, 5, 7, 59),
+        now: DateTime(2026, 1, 5, 8, 59),
         settings: settings,
         count: 2,
       );
       expect(reminders.map((r) => r.at), [
-        DateTime(2026, 1, 5, 8),
-        DateTime(2026, 1, 6, 8),
+        DateTime(2026, 1, 5, 9),
+        DateTime(2026, 1, 6, 9),
       ]);
     });
 
@@ -125,6 +126,8 @@ void main() {
       tester,
     ) async {
       final app = await TestApp.pump(tester, location: '/settings');
+      // Reminders are kept in step from a few seconds after launch.
+      await tester.pump(const Duration(seconds: 5));
       await showReminder(tester, app);
       expect(app.reminders.scheduled, isEmpty);
 
@@ -135,7 +138,7 @@ void main() {
       expect(prefs.getBool('settings.daily.reminder'), isTrue);
       expect(app.reminders.scheduled, hasLength(ReminderPlanner.days));
       expect(app.reminders.channelName, 'Daily reminder');
-      expect(find.text('8:00 AM'), findsOneWidget);
+      expect(find.text('9:00 AM'), findsOneWidget);
 
       // A new time moves every reminder.
       final container = ProviderScope.containerOf(

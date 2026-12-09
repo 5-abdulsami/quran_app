@@ -25,7 +25,7 @@ void main() {
     await pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    for (final label in ['Home', 'Surahs', 'Juz', 'Search', 'Saved']) {
+    for (final label in ['Home', 'Quran', 'Hadith', 'Search', 'Saved']) {
       expect(find.text(label), findsWidgets);
     }
   });
@@ -37,7 +37,7 @@ void main() {
     await pumpApp(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    for (final label in ['Home', 'Surahs', 'Juz', 'Search', 'Saved']) {
+    for (final label in ['Home', 'Quran', 'Hadith', 'Search', 'Saved']) {
       expect(find.text(label), findsWidgets);
     }
   });

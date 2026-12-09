@@ -162,29 +162,29 @@ void continueReadingAndKeyboardTests() {
     await app.dispose(tester);
   });
 
-  testWidgets('quick access is one row that scrolls sideways', (tester) async {
+  testWidgets('quick access: a row of shortcuts that scrolls sideways, '
+      'then the tools', (tester) async {
     final app = await TestApp.pump(tester);
-    final row = find.byKey(const ValueKey('quick-access'));
-    expect(
-      tester.widget<SingleChildScrollView>(row).scrollDirection,
-      Axis.horizontal,
-    );
-    final chips = find.descendant(of: row, matching: find.byType(ActionChip));
-    expect(chips, findsNWidgets(8));
-    // All on one line.
-    final tops = {
-      for (final chip in chips.evaluate())
-        tester.getTopLeft(find.byWidget(chip.widget)).dy,
-    };
-    expect(tops, hasLength(1));
+    final access = find.byKey(const ValueKey('quick-access'));
+    final row = find.descendant(of: access, matching: find.byType(ListView));
+    expect(tester.widget<ListView>(row).scrollDirection, Axis.horizontal);
+    expect(find.byKey(const ValueKey('tool-qibla')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tool-calendar')), findsOneWidget);
 
-    // The last, off screen at first, is reached by scrolling the row.
-    final mushaf = find.descendant(of: row, matching: find.text('Mushaf'));
-    await tester.dragUntilVisible(mushaf, row, const Offset(-200, 0));
+    // The last shortcut, off screen at first, is reached by scrolling the
+    // row; with the collection not downloaded, it opens the Hadith tab.
+    final muslim = find.descendant(
+      of: row,
+      matching: find.text('Sahih Muslim'),
+    );
+    await tester.dragUntilVisible(muslim, row, const Offset(-200, 0));
     await app.settle(tester);
-    await tester.tap(mushaf);
+    await tester.tap(muslim);
     await app.settle(tester);
-    expect(find.text('Page 1'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('hadith-download-muslim')),
+      findsOneWidget,
+    );
     await app.dispose(tester);
   });
 

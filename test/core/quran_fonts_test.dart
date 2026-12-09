@@ -45,12 +45,15 @@ void main() {
     await db.close();
   });
 
-  test('every QuranFont has exactly one spec; KFGQPC is the default', () {
+  test('every QuranFont has exactly one spec; IndoPak is the default', () {
     expect(QuranFonts.all.map((s) => s.font).toSet(), QuranFont.values.toSet());
     expect(QuranFonts.all, hasLength(QuranFont.values.length));
-    expect(QuranFonts.standard.font, QuranFont.kfgqpcNastaleeq);
-    expect(QuranFonts.standard.script, QuranScript.qpcNastaleeq);
-    expect(const AppSettings().quranFont, QuranFont.kfgqpcNastaleeq);
+    expect(QuranFonts.standard.font, QuranFont.indoPakNastaleeq);
+    expect(
+      QuranFonts.standard.script,
+      QuranFonts.of(QuranFont.indoPakNastaleeq).script,
+    );
+    expect(const AppSettings().quranFont, QuranFont.indoPakNastaleeq);
     // One font per Indo-Pak text.
     expect(
       QuranFonts.of(QuranFont.indoPakNastaleeq).script,

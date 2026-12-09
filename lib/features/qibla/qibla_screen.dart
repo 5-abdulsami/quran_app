@@ -97,19 +97,25 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen>
       _hasCompass = false;
       return;
     }
-    _compass = events.listen((event) {
-      final raw = event.heading;
-      if (raw == null) {
+    _compass = events.listen(
+      (event) {
+        final raw = event.heading;
+        if (raw == null) {
+          if (_hasCompass && mounted) setState(() => _hasCompass = false);
+          return;
+        }
+        final heading = (raw + (Platform.isAndroid ? _declination : 0)) % 360;
+        final previous = _heading;
+        final next = previous == null
+            ? heading
+            : previous + turnTowards(previous % 360, heading);
+        if (mounted) setState(() => _heading = next);
+      },
+      onError: (Object _) {
+        // The sensor cannot be read: say so, and point by the bearing alone.
         if (_hasCompass && mounted) setState(() => _hasCompass = false);
-        return;
-      }
-      final heading = (raw + (Platform.isAndroid ? _declination : 0)) % 360;
-      final previous = _heading;
-      final next = previous == null
-          ? heading
-          : previous + turnTowards(previous % 360, heading);
-      if (mounted) setState(() => _heading = next);
-    });
+      },
+    );
   }
 
   Future<void> _locate() async {

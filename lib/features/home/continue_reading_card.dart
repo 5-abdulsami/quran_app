@@ -186,8 +186,14 @@ class ContinueReadingCard extends ConsumerWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            started ? l10n.resumeReading : l10n.startReading,
+                          // Shrinks (with an ellipsis) only when very large
+                          // text leaves no room beside the arrow.
+                          Flexible(
+                            child: Text(
+                              started ? l10n.resumeReading : l10n.startReading,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           const Icon(Icons.arrow_forward, size: 18),
