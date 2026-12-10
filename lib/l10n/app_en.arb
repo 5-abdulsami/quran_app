@@ -125,7 +125,7 @@
   "madani": "Madani",
   "versesCount": "{count, plural, =1{1 verse} other{{count} verses}}",
   "@versesCount": {"placeholders": {"count": {"type": "int"}}},
-  "searchPlaceholder": "Search the Quran…",
+  "searchPlaceholder": "Search the Quran and Hadith…",
   "noTranslationSelected": "No translation selected",
   "selectTranslation": "Choose a translation",
   "showArabic": "Show Arabic",

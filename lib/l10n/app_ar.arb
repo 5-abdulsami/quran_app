@@ -111,7 +111,7 @@
   "makki": "مكية",
   "madani": "مدنية",
   "versesCount": "{count, plural, =0{لا آيات} =1{آية واحدة} =2{آيتان} few{{count} آيات} many{{count} آية} other{{count} آية}}",
-  "searchPlaceholder": "ابحث في القرآن…",
+  "searchPlaceholder": "ابحث في القرآن والحديث…",
   "noTranslationSelected": "لم تُختر ترجمة",
   "selectTranslation": "اختر ترجمة",
   "showArabic": "إظهار العربية",

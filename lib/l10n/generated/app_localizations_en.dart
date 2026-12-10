@@ -380,7 +380,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchPlaceholder => 'Search the Quran…';
+  String get searchPlaceholder => 'Search the Quran and Hadith…';
 
   @override
   String get noTranslationSelected => 'No translation selected';

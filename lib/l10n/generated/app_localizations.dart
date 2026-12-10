@@ -745,7 +745,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Search the Quran…'**
+  /// **'Search the Quran and Hadith…'**
   String get searchPlaceholder;
 
   /// No description provided for @noTranslationSelected.
