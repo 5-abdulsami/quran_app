@@ -84,7 +84,9 @@ class _InstalledList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final selectedIds = ref.watch(settingsControllerProvider).translationIds;
+    // In "Arabic only" nothing is shown, so nothing is ticked.
+    final shown = ref.watch(settingsControllerProvider);
+    final selectedIds = shown.visibleTranslationIds;
     final byId = {for (final e in editions) e.id: e};
     final ordered = [
       for (final id in selectedIds) ?byId[id],
@@ -129,7 +131,10 @@ class _InstalledList extends ConsumerWidget {
               final current = ordered
                   .where((e) => selectedIds.contains(e.id))
                   .toList();
-              if (checked ?? false) {
+              if ((checked ?? false) && !shown.showTranslation) {
+                // Leaves "Arabic only" with just this translation shown.
+                settings.toggleTranslation(edition.id);
+              } else if (checked ?? false) {
                 setSelected([...current, edition]);
               } else if (current.length == 1) {
                 ScaffoldMessenger.of(
