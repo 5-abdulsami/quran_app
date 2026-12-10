@@ -177,7 +177,7 @@ class _VerseActionsSheet extends ConsumerWidget {
               onTap: () {
                 final host = Navigator.of(context).context;
                 Navigator.of(context).pop();
-                showVerseImage(host, ayah: ayah, surah: surah);
+                showVerseImage(host, ayahs: [ayah], surah: surah);
               },
             ),
             _Action(

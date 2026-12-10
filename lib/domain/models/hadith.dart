@@ -4,10 +4,10 @@ import 'package:meta/meta.dart';
 /// entirety by the consensus of the scholars of hadith, so no per-hadith
 /// grade is needed.
 enum HadithCollection {
-  bukhari('bukhari', 'Sahih al-Bukhari'),
-  muslim('muslim', 'Sahih Muslim');
+  bukhari('bukhari', 'Sahih al-Bukhari', 'صحيح البخاري'),
+  muslim('muslim', 'Sahih Muslim', 'صحيح مسلم');
 
-  const HadithCollection(this.id, this.englishName);
+  const HadithCollection(this.id, this.englishName, this.arabicName);
 
   /// sunnah.com's identifier, used in links: "bukhari".
   final String id;
@@ -15,6 +15,9 @@ enum HadithCollection {
   /// The name used in copied and shared text, in every UI language (as
   /// Quran citations are), so a shared hadith can always be looked up.
   final String englishName;
+
+  /// Its name in Arabic, as shared pictures show it.
+  final String arabicName;
 
   static HadithCollection? byId(String id) {
     for (final collection in values) {

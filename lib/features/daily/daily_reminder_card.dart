@@ -22,8 +22,10 @@ import '../../ui/widgets/ornament_divider.dart';
 import '../../ui/widgets/quran_text.dart';
 import '../../ui/widgets/translation_credit.dart';
 import '../../ui/widgets/translation_text.dart';
+import '../hadith/hadith_image.dart';
 import '../hadith/hadith_providers.dart';
 import '../settings/settings_controller.dart';
+import '../share_image/verse_image.dart';
 import 'daily_providers.dart';
 
 /// The home screen's Ayah / Hadith of the Day.
@@ -121,6 +123,7 @@ class _AyahCard extends ConsumerWidget {
           subject: "Qur'an $label",
         ),
       ),
+      onShareImage: () => showVerseImage(context, ayahs: ayahs, surah: surah),
       body: [
         _SourcePaper(
           child: Column(
@@ -200,6 +203,7 @@ class _HadithCard extends ConsumerWidget {
           subject: hadith.citation,
         ),
       ),
+      onShareImage: () => showDailyHadithImage(context, hadith),
       body: [
         // The Arabic fades while the space for it eases open or closed, so
         // the translation glides instead of jumping.
@@ -322,6 +326,7 @@ class _DailyCardFrame extends ConsumerWidget {
     required this.icon,
     required this.title,
     required this.onShare,
+    required this.onShareImage,
     required this.body,
     required this.reference,
     required this.actions,
@@ -331,6 +336,7 @@ class _DailyCardFrame extends ConsumerWidget {
   final IconData icon;
   final String title;
   final VoidCallback onShare;
+  final VoidCallback onShareImage;
   final List<Widget> body;
   final Widget reference;
   final List<Widget> actions;
@@ -375,10 +381,30 @@ class _DailyCardFrame extends ConsumerWidget {
                     ],
                   ),
                 ),
-                IconButton(
+                // As text, or as a picture.
+                PopupMenuButton<VoidCallback>(
+                  key: const ValueKey('daily-share'),
                   tooltip: l10n.share,
                   icon: const Icon(Icons.share_outlined),
-                  onPressed: onShare,
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: onShare,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.share_outlined),
+                        title: Text(l10n.share),
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: onShareImage,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.image_outlined),
+                        title: Text(l10n.shareAsImage),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

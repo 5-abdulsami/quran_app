@@ -11,6 +11,7 @@ import '../../domain/models/ayah.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/theme/quran_typography.dart';
 import '../../ui/theme/translation_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/mihrab_mark.dart';
@@ -51,12 +52,13 @@ enum VerseImageStyle {
   final Color accent;
 }
 
-/// A verse as a picture to share: the Arabic in the reader's Quran font,
-/// its translation, the reference, and the app's mark, on the brand's
-/// background. Always [size]; long verses are scaled down to fit.
+/// A verse, or a passage of consecutive verses, as a picture to share: the
+/// Arabic in the reader's Quran font, its translation, the reference in
+/// Arabic, and the app's mark, on the brand's background. Always [size];
+/// long passages are scaled down to fit.
 class VerseImage extends StatelessWidget {
   const VerseImage({
-    required this.ayah,
+    required this.ayahs,
     required this.surah,
     required this.translation,
     required this.style,
@@ -64,7 +66,8 @@ class VerseImage extends StatelessWidget {
     super.key,
   });
 
-  final Ayah ayah;
+  /// Consecutive verses of [surah]; never empty.
+  final List<Ayah> ayahs;
   final Surah surah;
 
   /// Shown under the Arabic, if any.
@@ -80,7 +83,7 @@ class VerseImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.quranColors;
-    final length = ayah.displayText.length;
+    final length = ayahs.fold(0, (n, a) => n + a.displayText.length);
     final (arabicSize, translationSize) = switch (length) {
       < 70 => (30.0, 17.0),
       < 180 => (25.0, 15.0),
@@ -98,11 +101,12 @@ class VerseImage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          QuranText.ayah(
-            ayah,
-            fontSize: arabicSize,
-            textAlign: TextAlign.center,
-          ),
+          for (final ayah in ayahs)
+            QuranText.ayah(
+              ayah,
+              fontSize: arabicSize,
+              textAlign: TextAlign.center,
+            ),
           if (t != null) ...[
             const SizedBox(height: 6),
             Container(
@@ -121,15 +125,27 @@ class VerseImage extends StatelessWidget {
 
     return ShareImageFrame(
       style: style,
-      reference: '${surah.nameSimple} · ${ayah.verseKey}',
+      reference: arabicPassageReference(
+        surah,
+        ayahs.first.ayahNumber,
+        ayahs.last.ayahNumber,
+      ),
       appName: appName,
       child: card,
     );
   }
 }
 
+/// "سُورَةُ البَقَرَةِ · 255", or "… · 255–257" for a passage: shared
+/// pictures name the surah in Arabic, whatever the app's language; the
+/// verse numbers stay in English digits.
+String arabicPassageReference(Surah surah, int fromAyah, int toAyah) {
+  final verses = fromAyah == toAyah ? '$fromAyah' : '$fromAyah–$toAyah';
+  return '${surah.nameArabic} · $verses';
+}
+
 /// The frame every shared picture has: the brand's background and pattern,
-/// the reference at the top, [child] centred and scaled down to fit, and the
+/// the reference (in Arabic) at the top, [child] centred and scaled down to fit, and the
 /// app's mark and name at the foot. Always [VerseImage.size].
 class ShareImageFrame extends StatelessWidget {
   const ShareImageFrame({
@@ -176,11 +192,17 @@ class ShareImageFrame extends StatelessWidget {
                   Text(
                     reference,
                     textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    locale: QuranTypography.locale,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      fontFamily: 'ScheherazadeNew',
                       color: style.accent,
-                      fontSize: 13,
+                      fontSize: 16,
+                      height: 1.4,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
+                      locale: QuranTypography.locale,
                     ),
                   ),
                   Expanded(
@@ -280,34 +302,57 @@ final verseImageSharerProvider =
               .then((_) {}),
     );
 
-/// Previews [ayah] as an image, in a choice of looks, and shares it.
+/// Previews [ayahs] (one verse, or consecutive verses of [surah]) as an
+/// image, in a choice of looks, and shares it.
 Future<void> showVerseImage(
   BuildContext context, {
-  required Ayah ayah,
+  required List<Ayah> ayahs,
   required Surah surah,
 }) {
-  final all = ayah.translations;
-  // Urdu first, else the first translation the reader shows.
-  final translation =
-      all.where((t) => t.language == 'ur').firstOrNull ?? all.firstOrNull;
+  final first = ayahs.first;
+  final last = ayahs.last;
+  final translation = _passageTranslation(ayahs);
   final l10n = AppLocalizations.of(context);
+  final verses = first.ayahNumber == last.ayahNumber
+      ? '${first.ayahNumber}'
+      : '${first.ayahNumber}-${last.ayahNumber}';
   return showShareImageSheet(
     context,
-    fileName: 'quran-${ayah.surahNumber}-${ayah.ayahNumber}.png',
-    text: versePayload(
-      surah: ayah.surahNumber,
-      ayah: ayah.ayahNumber,
+    fileName: 'quran-${first.surahNumber}-$verses.png',
+    text: passagePayload(
+      surah: first.surahNumber,
+      fromAyah: first.ayahNumber,
+      toAyah: last.ayahNumber,
       surahName: surah.nameSimple,
     ),
     optionLabel: translation == null ? null : l10n.showTranslation,
     optionInitially: true,
     image: (style, withTranslation) => VerseImage(
-      ayah: ayah,
+      ayahs: ayahs,
       surah: surah,
       translation: withTranslation ? translation : null,
       style: style,
       appName: l10n.appTitle,
     ),
+  );
+}
+
+/// The Urdu translation (else the first one shown) of [ayahs], joined into
+/// one paragraph; null when none is shown.
+AyahTranslation? _passageTranslation(List<Ayah> ayahs) {
+  final all = ayahs.first.translations;
+  final chosen =
+      all.where((t) => t.language == 'ur').firstOrNull ?? all.firstOrNull;
+  if (chosen == null) return null;
+  return AyahTranslation(
+    editionId: chosen.editionId,
+    language: chosen.language,
+    isRtl: chosen.isRtl,
+    text: [
+      for (final ayah in ayahs)
+        for (final t in ayah.translations)
+          if (t.editionId == chosen.editionId) t.text,
+    ].join(' '),
   );
 }
 

@@ -41,6 +41,8 @@ void main() {
     expect(image().style, VerseImageStyle.green);
     // The Urdu translation, under the Arabic.
     expect(image().translation?.language, 'ur');
+    // The reference is in Arabic, whatever the app's language.
+    expect(find.textContaining('· 5'), findsOneWidget);
     await tester.tap(find.text('Night'));
     await app.settle(tester);
     expect(image().style, VerseImageStyle.night);

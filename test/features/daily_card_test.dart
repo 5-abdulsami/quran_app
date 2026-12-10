@@ -8,6 +8,8 @@ import 'package:quran_app/data/settings_repository.dart';
 import 'package:quran_app/domain/daily/daily_content.dart';
 import 'package:quran_app/domain/daily/daily_selector.dart';
 import 'package:quran_app/domain/models/app_settings.dart';
+import 'package:quran_app/features/hadith/hadith_image.dart';
+import 'package:quran_app/features/share_image/verse_image.dart';
 import 'package:quran_app/features/surahs/surah_reader_screen.dart';
 import 'package:quran_app/providers.dart';
 import 'package:quran_app/ui/widgets/quran_text.dart';
@@ -378,5 +380,45 @@ void main() {
     ).load();
     expect(fallback.dailyContentMode, DailyContentMode.both);
     expect(fallback.hijriAdjustment, AppSettings.maxHijriAdjustment);
+  });
+
+  testWidgets('the daily card shares as text or as a picture, referenced '
+      'in Arabic', (tester) async {
+    final (date, entry) = firstDayWith<DailyAyahEntry>();
+    final app = await TestApp.pump(tester, now: date);
+    final share = find.byKey(const ValueKey('daily-share'));
+    await tester.ensureVisible(share);
+    await tester.tap(share);
+    await app.settle(tester);
+    expect(find.text('Share'), findsWidgets);
+    await tester.tap(find.text('Share as image'));
+    await app.settle(tester);
+    final image = tester.widget<VerseImage>(find.byType(VerseImage));
+    expect(image.ayahs.first.ayahNumber, entry.fromAyah);
+    expect(image.ayahs.last.ayahNumber, entry.toAyah);
+    expect(image.translation?.language, 'ur');
+    expect(find.textContaining(image.surah.nameArabic), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('the daily hadith picture: Urdu alone, Arabic on request', (
+    tester,
+  ) async {
+    final (date, entry) = firstDayWith<DailyHadithEntry>();
+    final app = await TestApp.pump(tester, now: date);
+    final share = find.byKey(const ValueKey('daily-share'));
+    await tester.ensureVisible(share);
+    await tester.tap(share);
+    await app.settle(tester);
+    await tester.tap(find.text('Share as image'));
+    await app.settle(tester);
+    HadithImage image() => tester.widget<HadithImage>(find.byType(HadithImage));
+    expect(image().language, 'ur');
+    expect(image().withArabic, isFalse);
+    expect(image().reference, startsWith(entry.hadith.collection.arabicName));
+    await tester.tap(find.text('Show Arabic').last);
+    await app.settle(tester);
+    expect(image().withArabic, isTrue);
+    await app.dispose(tester);
   });
 }
