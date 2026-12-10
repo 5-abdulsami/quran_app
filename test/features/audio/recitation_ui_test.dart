@@ -12,7 +12,7 @@ void main() {
   test('recitation settings persist, and bad values fall back', () async {
     SharedPreferences.setMockInitialValues({});
     final repo = SettingsRepository(await SharedPreferences.getInstance());
-    expect(repo.load().recitationMode, RecitationMode.arabic);
+    expect(repo.load().recitationMode, RecitationMode.arabicThenUrdu);
     expect(repo.load().reciter.id, Reciters.defaultArabicId);
     // Yasser Al-Dosari is the default, listed first.
     expect(Reciters.defaultArabicId, 'dosari');
@@ -39,7 +39,7 @@ void main() {
     final fallback = SettingsRepository(
       await SharedPreferences.getInstance(),
     ).load();
-    expect(fallback.recitationMode, RecitationMode.arabic);
+    expect(fallback.recitationMode, RecitationMode.arabicThenUrdu);
     expect(fallback.reciterId, Reciters.defaultArabicId);
     expect(fallback.urduReciterId, Reciters.defaultUrduId);
   });
@@ -71,7 +71,12 @@ void main() {
   testWidgets('choosing what to listen to and the reciter', (tester) async {
     final app = await TestApp.pump(tester, location: '/settings/recitation');
     expect(find.text('Maher Al-Muaiqly'), findsOneWidget);
-    // Urdu reciters appear only when Urdu is played.
+    // Arabic + Urdu is the default; Urdu reciters appear only when Urdu
+    // is played.
+    expect(find.text('Shamshad Ali Khan'), findsOneWidget);
+    final modes = find.byType(SegmentedButton<RecitationMode>);
+    await tester.tap(find.descendant(of: modes, matching: find.text('Arabic')));
+    await tester.pumpAndSettle();
     expect(find.text('Shamshad Ali Khan'), findsNothing);
 
     await tester.tap(find.text('Arabic + Urdu'));

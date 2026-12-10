@@ -111,7 +111,7 @@
   "makki": "مکی",
   "madani": "مدنی",
   "versesCount": "{count, plural, =1{1 آیت} other{{count} آیات}}",
-  "searchPlaceholder": "قرآن و حدیث میں تلاش کریں…",
+  "searchPlaceholder": "قرآن و حدیث میں تلاش",
   "noTranslationSelected": "کوئی ترجمہ منتخب نہیں",
   "selectTranslation": "ترجمہ منتخب کریں",
   "showArabic": "عربی دکھائیں",

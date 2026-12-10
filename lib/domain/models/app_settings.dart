@@ -38,7 +38,7 @@ class AppSettings {
     this.showMarkers = true,
     this.keepScreenAwake = true,
     this.translationIds = const ['ur.jalandhry'],
-    this.recitationMode = RecitationMode.arabic,
+    this.recitationMode = RecitationMode.arabicThenUrdu,
     this.reciterId = Reciters.defaultArabicId,
     this.urduReciterId = Reciters.defaultUrduId,
     this.showDailyCard = true,

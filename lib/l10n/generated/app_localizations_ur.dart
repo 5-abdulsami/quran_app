@@ -378,7 +378,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get searchPlaceholder => 'قرآن و حدیث میں تلاش کریں…';
+  String get searchPlaceholder => 'قرآن و حدیث میں تلاش';
 
   @override
   String get noTranslationSelected => 'کوئی ترجمہ منتخب نہیں';

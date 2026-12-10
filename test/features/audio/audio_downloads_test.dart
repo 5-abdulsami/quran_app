@@ -48,7 +48,11 @@ void main() {
   Future<void> setUpContainer({
     Map<String, Object> preferences = const {},
   }) async {
-    SharedPreferences.setMockInitialValues(preferences);
+    // These tests follow the Arabic recitation alone.
+    SharedPreferences.setMockInitialValues({
+      'settings.recitationMode': 'arabic',
+      ...preferences,
+    });
     prefs = await SharedPreferences.getInstance();
     audioDir = Directory.systemTemp.createTempSync('quran_audio_');
     network = FakeNetwork();

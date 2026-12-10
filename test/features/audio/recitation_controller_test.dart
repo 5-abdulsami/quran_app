@@ -104,7 +104,11 @@ void main() {
   ];
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({'settings.recitation.speed': 1.25});
+    SharedPreferences.setMockInitialValues({
+      'settings.recitation.speed': 1.25,
+      // These tests follow the Arabic recitation alone.
+      'settings.recitationMode': 'arabic',
+    });
     final prefs = await SharedPreferences.getInstance();
     player = FakePlayer();
     container = ProviderContainer(
