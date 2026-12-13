@@ -62,6 +62,14 @@ class HadithBookmarkTable extends Table {
   TextColumn get number => text()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// The reader's note on it. Added in schema version 4.
+  TextColumn get note => text().nullable()();
+
+  /// The reader's own collection it is filed under (e.g. "Memorise"), or
+  /// null. Not to be confused with [collection], the hadith book it comes
+  /// from. Added in schema version 4.
+  TextColumn get savedCollection => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {collection, number};
 }
@@ -73,7 +81,7 @@ class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +90,13 @@ class UserDatabase extends _$UserDatabase {
       // Each step only adds: nothing the user made is ever dropped.
       if (from < 2) await m.addColumn(bookmarkTable, bookmarkTable.collection);
       if (from < 3) await m.createTable(hadithBookmarkTable);
+      if (from >= 3 && from < 4) {
+        await m.addColumn(hadithBookmarkTable, hadithBookmarkTable.note);
+        await m.addColumn(
+          hadithBookmarkTable,
+          hadithBookmarkTable.savedCollection,
+        );
+      }
     },
   );
 }

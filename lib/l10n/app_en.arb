@@ -386,6 +386,8 @@
   "newCollection": "New collection",
   "newCollectionHint": "e.g. Memorise",
   "noCollection": "No collection",
+  "searchBookmarks": "Search bookmarks and notes",
+  "bookmarksNoMatch": "No bookmarks or notes match your search.",
   "browseSurahs": "Browse surahs",
   "audioStalled": "Couldn't play this verse. Check your connection.",
   "display": "Display",

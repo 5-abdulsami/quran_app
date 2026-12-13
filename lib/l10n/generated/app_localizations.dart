@@ -2056,6 +2056,18 @@ abstract class AppLocalizations {
   /// **'No collection'**
   String get noCollection;
 
+  /// No description provided for @searchBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search bookmarks and notes'**
+  String get searchBookmarks;
+
+  /// No description provided for @bookmarksNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks or notes match your search.'**
+  String get bookmarksNoMatch;
+
   /// No description provided for @browseSurahs.
   ///
   /// In en, this message translates to:

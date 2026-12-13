@@ -718,8 +718,34 @@ class $HadithBookmarkTableTable extends HadithBookmarkTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
-  List<GeneratedColumn> get $columns => [collection, number, createdAt];
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _savedCollectionMeta = const VerificationMeta(
+    'savedCollection',
+  );
+  @override
+  late final GeneratedColumn<String> savedCollection = GeneratedColumn<String>(
+    'saved_collection',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    collection,
+    number,
+    createdAt,
+    note,
+    savedCollection,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -756,6 +782,21 @@ class $HadithBookmarkTableTable extends HadithBookmarkTable
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('saved_collection')) {
+      context.handle(
+        _savedCollectionMeta,
+        savedCollection.isAcceptableOrUnknown(
+          data['saved_collection']!,
+          _savedCollectionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -777,6 +818,14 @@ class $HadithBookmarkTableTable extends HadithBookmarkTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      savedCollection: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}saved_collection'],
+      ),
     );
   }
 
@@ -794,10 +843,20 @@ class HadithBookmarkRow extends DataClass
   /// The hadith's number in it ("1", "8a").
   final String number;
   final DateTime createdAt;
+
+  /// The reader's note on it. Added in schema version 4.
+  final String? note;
+
+  /// The reader's own collection it is filed under (e.g. "Memorise"), or
+  /// null. Not to be confused with [collection], the hadith book it comes
+  /// from. Added in schema version 4.
+  final String? savedCollection;
   const HadithBookmarkRow({
     required this.collection,
     required this.number,
     required this.createdAt,
+    this.note,
+    this.savedCollection,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -805,6 +864,12 @@ class HadithBookmarkRow extends DataClass
     map['collection'] = Variable<String>(collection);
     map['number'] = Variable<String>(number);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || savedCollection != null) {
+      map['saved_collection'] = Variable<String>(savedCollection);
+    }
     return map;
   }
 
@@ -813,6 +878,10 @@ class HadithBookmarkRow extends DataClass
       collection: Value(collection),
       number: Value(number),
       createdAt: Value(createdAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      savedCollection: savedCollection == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savedCollection),
     );
   }
 
@@ -825,6 +894,8 @@ class HadithBookmarkRow extends DataClass
       collection: serializer.fromJson<String>(json['collection']),
       number: serializer.fromJson<String>(json['number']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      note: serializer.fromJson<String?>(json['note']),
+      savedCollection: serializer.fromJson<String?>(json['savedCollection']),
     );
   }
   @override
@@ -834,6 +905,8 @@ class HadithBookmarkRow extends DataClass
       'collection': serializer.toJson<String>(collection),
       'number': serializer.toJson<String>(number),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'note': serializer.toJson<String?>(note),
+      'savedCollection': serializer.toJson<String?>(savedCollection),
     };
   }
 
@@ -841,10 +914,16 @@ class HadithBookmarkRow extends DataClass
     String? collection,
     String? number,
     DateTime? createdAt,
+    Value<String?> note = const Value.absent(),
+    Value<String?> savedCollection = const Value.absent(),
   }) => HadithBookmarkRow(
     collection: collection ?? this.collection,
     number: number ?? this.number,
     createdAt: createdAt ?? this.createdAt,
+    note: note.present ? note.value : this.note,
+    savedCollection: savedCollection.present
+        ? savedCollection.value
+        : this.savedCollection,
   );
   HadithBookmarkRow copyWithCompanion(HadithBookmarkTableCompanion data) {
     return HadithBookmarkRow(
@@ -853,6 +932,10 @@ class HadithBookmarkRow extends DataClass
           : this.collection,
       number: data.number.present ? data.number.value : this.number,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      note: data.note.present ? data.note.value : this.note,
+      savedCollection: data.savedCollection.present
+          ? data.savedCollection.value
+          : this.savedCollection,
     );
   }
 
@@ -861,37 +944,48 @@ class HadithBookmarkRow extends DataClass
     return (StringBuffer('HadithBookmarkRow(')
           ..write('collection: $collection, ')
           ..write('number: $number, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('note: $note, ')
+          ..write('savedCollection: $savedCollection')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(collection, number, createdAt);
+  int get hashCode =>
+      Object.hash(collection, number, createdAt, note, savedCollection);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is HadithBookmarkRow &&
           other.collection == this.collection &&
           other.number == this.number &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.note == this.note &&
+          other.savedCollection == this.savedCollection);
 }
 
 class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
   final Value<String> collection;
   final Value<String> number;
   final Value<DateTime> createdAt;
+  final Value<String?> note;
+  final Value<String?> savedCollection;
   final Value<int> rowid;
   const HadithBookmarkTableCompanion({
     this.collection = const Value.absent(),
     this.number = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.note = const Value.absent(),
+    this.savedCollection = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HadithBookmarkTableCompanion.insert({
     required String collection,
     required String number,
     required DateTime createdAt,
+    this.note = const Value.absent(),
+    this.savedCollection = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : collection = Value(collection),
        number = Value(number),
@@ -900,12 +994,16 @@ class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
     Expression<String>? collection,
     Expression<String>? number,
     Expression<DateTime>? createdAt,
+    Expression<String>? note,
+    Expression<String>? savedCollection,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (collection != null) 'collection': collection,
       if (number != null) 'number': number,
       if (createdAt != null) 'created_at': createdAt,
+      if (note != null) 'note': note,
+      if (savedCollection != null) 'saved_collection': savedCollection,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -914,12 +1012,16 @@ class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
     Value<String>? collection,
     Value<String>? number,
     Value<DateTime>? createdAt,
+    Value<String?>? note,
+    Value<String?>? savedCollection,
     Value<int>? rowid,
   }) {
     return HadithBookmarkTableCompanion(
       collection: collection ?? this.collection,
       number: number ?? this.number,
       createdAt: createdAt ?? this.createdAt,
+      note: note ?? this.note,
+      savedCollection: savedCollection ?? this.savedCollection,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -936,6 +1038,12 @@ class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (savedCollection.present) {
+      map['saved_collection'] = Variable<String>(savedCollection.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -948,6 +1056,8 @@ class HadithBookmarkTableCompanion extends UpdateCompanion<HadithBookmarkRow> {
           ..write('collection: $collection, ')
           ..write('number: $number, ')
           ..write('createdAt: $createdAt, ')
+          ..write('note: $note, ')
+          ..write('savedCollection: $savedCollection, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1371,6 +1481,8 @@ typedef $$HadithBookmarkTableTableCreateCompanionBuilder =
       required String collection,
       required String number,
       required DateTime createdAt,
+      Value<String?> note,
+      Value<String?> savedCollection,
       Value<int> rowid,
     });
 typedef $$HadithBookmarkTableTableUpdateCompanionBuilder =
@@ -1378,6 +1490,8 @@ typedef $$HadithBookmarkTableTableUpdateCompanionBuilder =
       Value<String> collection,
       Value<String> number,
       Value<DateTime> createdAt,
+      Value<String?> note,
+      Value<String?> savedCollection,
       Value<int> rowid,
     });
 
@@ -1402,6 +1516,16 @@ class $$HadithBookmarkTableTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get savedCollection => $composableBuilder(
+    column: $table.savedCollection,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1429,6 +1553,16 @@ class $$HadithBookmarkTableTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get savedCollection => $composableBuilder(
+    column: $table.savedCollection,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HadithBookmarkTableTableAnnotationComposer
@@ -1450,6 +1584,14 @@ class $$HadithBookmarkTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get savedCollection => $composableBuilder(
+    column: $table.savedCollection,
+    builder: (column) => column,
+  );
 }
 
 class $$HadithBookmarkTableTableTableManager
@@ -1498,11 +1640,15 @@ class $$HadithBookmarkTableTableTableManager
                 Value<String> collection = const Value.absent(),
                 Value<String> number = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> savedCollection = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HadithBookmarkTableCompanion(
                 collection: collection,
                 number: number,
                 createdAt: createdAt,
+                note: note,
+                savedCollection: savedCollection,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1510,11 +1656,15 @@ class $$HadithBookmarkTableTableTableManager
                 required String collection,
                 required String number,
                 required DateTime createdAt,
+                Value<String?> note = const Value.absent(),
+                Value<String?> savedCollection = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HadithBookmarkTableCompanion.insert(
                 collection: collection,
                 number: number,
                 createdAt: createdAt,
+                note: note,
+                savedCollection: savedCollection,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

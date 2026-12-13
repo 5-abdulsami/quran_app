@@ -159,6 +159,11 @@ final hadithBookmarksProvider = StreamProvider<List<HadithBookmark>>(
   (ref) => ref.watch(hadithBookmarkRepositoryProvider).watchAll(),
 );
 
+/// The reader's collection names in use on hadith, alphabetically, kept live.
+final hadithBookmarkCollectionsProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(hadithBookmarkRepositoryProvider).watchCollections(),
+);
+
 /// The hadith last opened, for "Continue reading" in the Hadith tab.
 class LastHadithController
     extends Notifier<({HadithCollection collection, String number})?> {

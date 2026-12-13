@@ -67,23 +67,7 @@ class BookmarkTile extends StatelessWidget {
                             color: scheme.primary,
                           ),
                         ),
-                        if (collection != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              collection,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: scheme.onPrimaryContainer,
-                              ),
-                            ),
-                          ),
+                        if (collection != null) CollectionPill(collection),
                       ],
                     ),
                     QuranText.ayah(
@@ -92,54 +76,108 @@ class BookmarkTile extends StatelessWidget {
                       showNumber: false,
                       maxLines: 1,
                     ),
-                    if (note != null)
-                      Text(
-                        note,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
+                    if (note != null) BookmarkNote(note),
                   ],
                 ),
               ),
               if (onAction case final onAction?)
-                PopupMenuButton<BookmarkAction>(
-                  tooltip: l10n.moreOptions,
+                BookmarkMenu(
+                  hasNote: note != null,
+                  hasCollection: collection != null,
                   onSelected: onAction,
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: BookmarkAction.editNote,
-                      child: ListTile(
-                        leading: Icon(
-                          note == null
-                              ? Icons.note_add_outlined
-                              : Icons.edit_note,
-                        ),
-                        title: Text(
-                          note == null ? l10n.addNote : l10n.editNote,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: BookmarkAction.editCollection,
-                      child: ListTile(
-                        leading: const Icon(Icons.folder_outlined),
-                        title: Text(
-                          collection == null
-                              ? l10n.addToCollection
-                              : l10n.changeCollection,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ],
                 ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The reader's collection name, as a small pill beside a bookmark's title.
+class CollectionPill extends StatelessWidget {
+  const CollectionPill(this.name, {super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        name,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
+
+/// A bookmark's labelled menu: its note and its collection.
+class BookmarkMenu extends StatelessWidget {
+  const BookmarkMenu({
+    required this.hasNote,
+    required this.hasCollection,
+    required this.onSelected,
+    super.key,
+  });
+
+  final bool hasNote;
+  final bool hasCollection;
+  final ValueChanged<BookmarkAction> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<BookmarkAction>(
+      tooltip: l10n.moreOptions,
+      onSelected: onSelected,
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: BookmarkAction.editNote,
+          child: ListTile(
+            leading: Icon(hasNote ? Icons.edit_note : Icons.note_add_outlined),
+            title: Text(hasNote ? l10n.editNote : l10n.addNote),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+        PopupMenuItem(
+          value: BookmarkAction.editCollection,
+          child: ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: Text(
+              hasCollection ? l10n.changeCollection : l10n.addToCollection,
+            ),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A bookmark's note, under its text.
+class BookmarkNote extends StatelessWidget {
+  const BookmarkNote(this.note, {super.key});
+
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      note,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
     );
   }

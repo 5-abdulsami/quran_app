@@ -2,23 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/hadith/hadith_bookmark_repository.dart';
+import '../../domain/hadith/hadith_library.dart';
 import '../../domain/models/bookmark.dart';
+import '../../domain/models/hadith.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/l10n_labels.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/async_value_view.dart';
 import '../../ui/widgets/readable_width.dart';
-import '../hadith/hadith_bookmark_list.dart';
+import '../hadith/hadith_bookmark_tile.dart';
+import '../hadith/hadith_providers.dart';
+import 'bookmark_dialogs.dart';
 import 'bookmark_providers.dart';
+import 'bookmark_search.dart';
 import 'bookmark_tile.dart';
 
 enum BookmarkSort { newest, mushaf }
 
-/// Every bookmark: tap to read in context, swipe to delete (with undo).
+/// Every bookmark, verses and hadith: tap to read in context, swipe to
+/// delete (with undo), file under collections and add notes from each
+/// one's menu. One search finds both, by note, collection or text.
 class BookmarksScreen extends ConsumerStatefulWidget {
   const BookmarksScreen({super.key});
 
@@ -29,50 +38,115 @@ class BookmarksScreen extends ConsumerStatefulWidget {
 class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
   BookmarkSort _sort = BookmarkSort.newest;
 
-  /// Shows only this collection; null shows every bookmark.
-  String? _collection;
+  /// Shows only the verses in this collection; null shows every one.
+  String? _verseFilter;
+
+  /// Shows only the hadith in this collection; null shows every one.
+  String? _hadithFilter;
 
   /// The hadith bookmarks instead of the verses.
   var _hadith = false;
 
-  Future<void> _onAction(Bookmark bookmark, BookmarkAction action) =>
-      switch (action) {
-        BookmarkAction.editNote => _editNote(bookmark.verseKey, bookmark.note),
-        BookmarkAction.editCollection => _editCollection(bookmark),
-      };
+  final _query = TextEditingController();
+  final _verseText = FoldedTextCache();
+  final _hadithText = FoldedTextCache();
 
-  Future<void> _editCollection(Bookmark bookmark) async {
-    final existing = ref.read(bookmarkCollectionsProvider).value ?? const [];
-    final chosen = await showDialog<(String?,)>(
-      context: context,
-      builder: (_) =>
-          _CollectionDialog(current: bookmark.collection, existing: existing),
-    );
-    if (chosen == null) return;
-    await ref
-        .read(bookmarkRepositoryProvider)
-        .setCollection(bookmark.verseKey, chosen.$1);
+  /// Each hadith bookmark's hadith, looked up once per set of installed
+  /// collections rather than on every build.
+  final _entries = <String, HadithEntry?>{};
+  Set<HadithCollection>? _entriesFor;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
   }
 
-  Future<void> _editNote(String verseKey, String? current) async {
-    final note = await showDialog<String>(
-      context: context,
-      builder: (_) => _NoteDialog(initial: current),
-    );
-    if (note != null) {
-      await ref.read(bookmarkRepositoryProvider).setNote(verseKey, note);
+  // --- Actions ----------------------------------------------------------------
+
+  /// Every collection name in use, verses' and hadith's, so a collection
+  /// can hold both.
+  List<String> get _allCollections => {
+    ...?ref.read(bookmarkCollectionsProvider).value,
+    ...?ref.read(hadithBookmarkCollectionsProvider).value,
+  }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+  Future<void> _onVerseAction(Bookmark bookmark, BookmarkAction action) async {
+    final repo = ref.read(bookmarkRepositoryProvider);
+    switch (action) {
+      case BookmarkAction.editNote:
+        final note = await showNoteDialog(context, current: bookmark.note);
+        if (note != null) await repo.setNote(bookmark.verseKey, note);
+      case BookmarkAction.editCollection:
+        final chosen = await showCollectionDialog(
+          context,
+          current: bookmark.collection,
+          existing: _allCollections,
+        );
+        if (chosen != null) {
+          await repo.setCollection(bookmark.verseKey, chosen.$1);
+        }
     }
   }
+
+  Future<void> _onHadithAction(
+    HadithBookmark bookmark,
+    BookmarkAction action,
+  ) async {
+    final repo = ref.read(hadithBookmarkRepositoryProvider);
+    switch (action) {
+      case BookmarkAction.editNote:
+        final note = await showNoteDialog(context, current: bookmark.note);
+        if (note != null) {
+          await repo.setNote(bookmark.collection, bookmark.number, note);
+        }
+      case BookmarkAction.editCollection:
+        final chosen = await showCollectionDialog(
+          context,
+          current: bookmark.savedCollection,
+          existing: _allCollections,
+        );
+        if (chosen != null) {
+          await repo.setCollection(
+            bookmark.collection,
+            bookmark.number,
+            chosen.$1,
+          );
+        }
+    }
+  }
+
+  HadithEntry? _entryFor(HadithBookmark bookmark) {
+    final installed = ref.read(installedHadithProvider);
+    if (!identical(installed, _entriesFor)) {
+      _entries.clear();
+      _entriesFor = installed;
+    }
+    return _entries.putIfAbsent(
+      bookmark.key,
+      () => installed.contains(bookmark.collection)
+          ? ref
+                .read(hadithStoreProvider)
+                .byNumber(bookmark.collection, bookmark.number)
+          : null,
+    );
+  }
+
+  // --- Layout -----------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Rebuilds the hadith when a collection is downloaded or removed.
+    ref.watch(installedHadithProvider);
+    final query = BookmarkQuery(_query.text);
+    final searching = !query.isEmpty;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navBookmarks),
         actions: [
-          if (!_hadith)
+          if (!_hadith || searching)
             PopupMenuButton<BookmarkSort>(
               tooltip: l10n.sort,
               icon: const Icon(Icons.sort),
@@ -96,35 +170,65 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<bool>(
-                key: const ValueKey('saved-kind'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: false, label: Text(l10n.navQuran)),
-                  ButtonSegment(value: true, label: Text(l10n.navHadith)),
-                ],
-                selected: {_hadith},
-                onSelectionChanged: (s) => setState(() => _hadith = s.single),
+            child: TextField(
+              key: const ValueKey('bookmark-search'),
+              controller: _query,
+              onTapOutside: dismissKeyboard,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l10n.searchBookmarks,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _query.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clear,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(_query.clear),
+                      ),
               ),
             ),
           ),
+          if (!searching)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  key: const ValueKey('saved-kind'),
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(value: false, label: Text(l10n.navQuran)),
+                    ButtonSegment(value: true, label: Text(l10n.navHadith)),
+                  ],
+                  selected: {_hadith},
+                  onSelectionChanged: (s) => setState(() => _hadith = s.single),
+                ),
+              ),
+            ),
           Expanded(
-            child: _hadith ? const HadithBookmarkList() : _verses(context),
+            child: searching
+                ? _results(context, query)
+                : _hadith
+                ? _hadithList(context)
+                : _verses(context),
           ),
         ],
       ),
     );
   }
 
+  List<BookmarkedVerse> _sorted(List<BookmarkedVerse> verses) =>
+      _sort == BookmarkSort.newest
+      ? verses
+      : ([...verses]..sort((a, b) => a.ayah.id.compareTo(b.ayah.id)));
+
   Widget _verses(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final verses = ref.watch(bookmarkedVersesProvider);
     final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
     final collections =
         ref.watch(bookmarkCollectionsProvider).value ?? const <String>[];
-    final filter = collections.contains(_collection) ? _collection : null;
+    final filter = collections.contains(_verseFilter) ? _verseFilter : null;
     return AsyncValueView(
       value: verses,
       onRetry: () => ref.invalidate(bookmarkedVersesProvider),
@@ -132,82 +236,24 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
         if (all.isEmpty || surahs.isEmpty) {
           return const _EmptyBookmarks();
         }
-        final filtered = filter == null
-            ? all
-            : all.where((v) => v.bookmark.collection == filter).toList();
-        final sorted = _sort == BookmarkSort.newest
-            ? filtered
-            : ([...filtered]..sort((a, b) => a.ayah.id.compareTo(b.ayah.id)));
+        final shown = _sorted(
+          filter == null
+              ? all
+              : all.where((v) => v.bookmark.collection == filter).toList(),
+        );
         return Column(
           children: [
-            if (collections.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.filterAll),
-                      selected: filter == null,
-                      onSelected: (_) => setState(() => _collection = null),
-                    ),
-                    for (final name in collections)
-                      ChoiceChip(
-                        label: Text(name),
-                        selected: filter == name,
-                        onSelected: (_) => setState(() => _collection = name),
-                      ),
-                  ],
-                ),
-              ),
+            _CollectionChips(
+              names: collections,
+              selected: filter,
+              onSelected: (name) => setState(() => _verseFilter = name),
+            ),
             Expanded(
               child: ListView.separated(
-                itemCount: sorted.length,
-                separatorBuilder: (_, _) =>
-                    const Divider(indent: 16, endIndent: 16),
-                itemBuilder: (context, index) {
-                  final (:bookmark, :ayah) = sorted[index];
-                  return ReadableWidth(
-                    child: Dismissible(
-                      key: ValueKey('bookmark-${bookmark.verseKey}'),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: AlignmentDirectional.centerEnd,
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        color: Theme.of(context).colorScheme.errorContainer,
-                        child: Icon(
-                          Icons.delete_outline,
-                          semanticLabel: l10n.delete,
-                        ),
-                      ),
-                      onDismissed: (_) async {
-                        final repo = ref.read(bookmarkRepositoryProvider);
-                        final messenger = ScaffoldMessenger.of(context);
-                        await repo.remove(bookmark.verseKey);
-                        messenger.showToast(
-                          l10n.bookmarkRemoved,
-                          action: SnackBarAction(
-                            label: l10n.undo,
-                            onPressed: () => repo.add(bookmark),
-                          ),
-                        );
-                      },
-                      child: BookmarkTile(
-                        bookmark: bookmark,
-                        ayah: ayah,
-                        surah: surahs[ayah.surahNumber - 1],
-                        onTap: () => context.push(
-                          AppRoutes.surah(
-                            ayah.surahNumber,
-                            ayah: ayah.ayahNumber,
-                          ),
-                        ),
-                        onAction: (action) => _onAction(bookmark, action),
-                      ),
-                    ),
-                  );
-                },
+                itemCount: shown.length,
+                separatorBuilder: (_, _) => const _Divider(),
+                itemBuilder: (context, index) =>
+                    _verseItem(context, shown[index], surahs),
               ),
             ),
           ],
@@ -215,167 +261,355 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
       },
     );
   }
-}
 
-/// Picks an existing collection, names a new one, or removes it from any.
-/// Pops `(name,)`, `(null,)` for none, or nothing when cancelled.
-class _CollectionDialog extends StatefulWidget {
-  const _CollectionDialog({required this.current, required this.existing});
-
-  final String? current;
-  final List<String> existing;
-
-  @override
-  State<_CollectionDialog> createState() => _CollectionDialogState();
-}
-
-class _CollectionDialogState extends State<_CollectionDialog> {
-  final _name = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
+  Widget _hadithList(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bookmarks =
+        ref.watch(hadithBookmarksProvider).value ?? const <HadithBookmark>[];
+    final collections =
+        ref.watch(hadithBookmarkCollectionsProvider).value ?? const <String>[];
+    final filter = collections.contains(_hadithFilter) ? _hadithFilter : null;
+    if (bookmarks.isEmpty) {
+      return _EmptyBookmarks(message: l10n.noHadithBookmarks, browse: false);
+    }
+    final shown = filter == null
+        ? bookmarks
+        : bookmarks.where((b) => b.savedCollection == filter).toList();
+    return Column(
+      children: [
+        _CollectionChips(
+          names: collections,
+          selected: filter,
+          onSelected: (name) => setState(() => _hadithFilter = name),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: shown.length,
+            separatorBuilder: (_, _) => const _Divider(),
+            itemBuilder: (context, index) => _hadithItem(context, shown[index]),
+          ),
+        ),
+      ],
+    );
   }
 
-  void _pop(String? name) => Navigator.of(context).pop((name,));
+  /// Verses and hadith together, each matching every word of [query] in its
+  /// note, collection, reference or text.
+  Widget _results(BuildContext context, BookmarkQuery query) {
+    final l10n = AppLocalizations.of(context);
+    final verses =
+        ref.watch(bookmarkedVersesProvider).value ?? const <BookmarkedVerse>[];
+    final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
+    final hadith =
+        ref.watch(hadithBookmarksProvider).value ?? const <HadithBookmark>[];
+
+    final verseHits = surahs.isEmpty
+        ? const <BookmarkedVerse>[]
+        : [
+            for (final v in _sorted(verses))
+              if (query.matches(_verseSearchText(v, surahs))) v,
+          ];
+    final hadithHits = [
+      for (final b in hadith)
+        if (query.matches(_hadithSearchText(b, l10n))) b,
+    ];
+
+    if (verseHits.isEmpty && hadithHits.isEmpty) {
+      return _EmptyBookmarks(
+        icon: Icons.search_off,
+        message: l10n.bookmarksNoMatch,
+        browse: false,
+      );
+    }
+
+    return ListView(
+      key: const ValueKey('bookmark-results'),
+      children: [
+        if (verseHits.isNotEmpty) ...[
+          _SectionHeader(l10n.navQuran, count: verseHits.length),
+          for (final (i, v) in verseHits.indexed) ...[
+            if (i > 0) const _Divider(),
+            _verseItem(context, v, surahs),
+          ],
+        ],
+        if (hadithHits.isNotEmpty) ...[
+          _SectionHeader(l10n.navHadith, count: hadithHits.length),
+          for (final (i, b) in hadithHits.indexed) ...[
+            if (i > 0) const _Divider(),
+            _hadithItem(context, b),
+          ],
+        ],
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  String _verseSearchText(BookmarkedVerse verse, List<Surah> surahs) {
+    final (:bookmark, :ayah) = verse;
+    final surah = surahs[ayah.surahNumber - 1];
+    final content = _verseText.get(
+      bookmark.verseKey,
+      ayah,
+      () => [
+        ayah.verseKey,
+        surah.nameSimple,
+        surah.nameTranslated,
+        surah.nameArabic,
+        ayah.textUthmani,
+        for (final t in ayah.translations) t.text,
+      ],
+    );
+    return '$content ${foldBookmarkText([bookmark.note, bookmark.collection])}';
+  }
+
+  String _hadithSearchText(HadithBookmark bookmark, AppLocalizations l10n) {
+    final entry = _entryFor(bookmark);
+    final content = _hadithText.get(
+      bookmark.key,
+      entry ?? bookmark,
+      () => [entry?.arabic, entry?.english, entry?.urdu],
+    );
+    final fresh = foldBookmarkText([
+      l10n.hadithCollection(bookmark.collection),
+      bookmark.number,
+      bookmark.note,
+      bookmark.savedCollection,
+    ]);
+    return '$content $fresh';
+  }
+
+  Widget _verseItem(
+    BuildContext context,
+    BookmarkedVerse verse,
+    List<Surah> surahs,
+  ) {
+    final (:bookmark, :ayah) = verse;
+    return _Removable(
+      key: ValueKey('bookmark-${bookmark.verseKey}'),
+      onRemoved: () async {
+        final l10n = AppLocalizations.of(context);
+        final repo = ref.read(bookmarkRepositoryProvider);
+        final messenger = ScaffoldMessenger.of(context);
+        await repo.remove(bookmark.verseKey);
+        messenger.showToast(
+          l10n.bookmarkRemoved,
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () => repo.add(bookmark),
+          ),
+        );
+      },
+      child: BookmarkTile(
+        bookmark: bookmark,
+        ayah: ayah,
+        surah: surahs[ayah.surahNumber - 1],
+        onTap: () => context.push(
+          AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
+        ),
+        onAction: (action) => _onVerseAction(bookmark, action),
+      ),
+    );
+  }
+
+  Widget _hadithItem(BuildContext context, HadithBookmark bookmark) {
+    final entry = _entryFor(bookmark);
+    return _Removable(
+      key: ValueKey('hadith-bookmark-${bookmark.key}'),
+      onRemoved: () async {
+        final l10n = AppLocalizations.of(context);
+        final repo = ref.read(hadithBookmarkRepositoryProvider);
+        final messenger = ScaffoldMessenger.of(context);
+        await repo.remove(bookmark.collection, bookmark.number);
+        messenger.showToast(
+          l10n.bookmarkRemoved,
+          action: SnackBarAction(
+            label: l10n.undo,
+            // Puts it back as it was: note, collection and date.
+            onPressed: () => repo.add(bookmark),
+          ),
+        );
+      },
+      child: HadithBookmarkTile(
+        bookmark: bookmark,
+        entry: entry,
+        onTap: () => context.push(
+          entry == null
+              ? AppRoutes.hadith
+              : AppRoutes.hadithEntry(entry.collection, entry.number),
+        ),
+        onAction: (action) => _onHadithAction(bookmark, action),
+      ),
+    );
+  }
+}
+
+/// Swipe toward the start to delete.
+class _Removable extends StatelessWidget {
+  const _Removable({
+    required super.key,
+    required this.onRemoved,
+    required this.child,
+  });
+
+  final Future<void> Function() onRemoved;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.collection),
-      contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return ReadableWidth(
+      child: Dismissible(
+        key: key!,
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          color: Theme.of(context).colorScheme.errorContainer,
+          child: Icon(Icons.delete_outline, semanticLabel: l10n.delete),
+        ),
+        onDismissed: (_) => onRemoved(),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// "All" and each collection in use; nothing when there are none.
+class _CollectionChips extends StatelessWidget {
+  const _CollectionChips({
+    required this.names,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<String> names;
+  final String? selected;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (names.isEmpty) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          ChoiceChip(
+            label: Text(l10n.filterAll),
+            selected: selected == null,
+            onSelected: (_) => onSelected(null),
+          ),
+          for (final name in names)
+            ChoiceChip(
+              label: Text(name),
+              selected: selected == name,
+              onSelected: (_) => onSelected(name),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(indent: 16, endIndent: 16);
+}
+
+/// "Quran  3" above a group of search results.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title, {required this.count});
+
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ReadableWidth(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
+        child: Row(
+          spacing: 8,
           children: [
-            for (final name in widget.existing)
-              ListTile(
-                leading: Icon(
-                  name == widget.current ? Icons.folder : Icons.folder_outlined,
-                ),
-                title: Text(name),
-                selected: name == widget.current,
-                onTap: () => _pop(name),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-            if (widget.current != null)
-              ListTile(
-                leading: const Icon(Icons.folder_off_outlined),
-                title: Text(l10n.noCollection),
-                onTap: () => _pop(null),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(999),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: TextField(
-                key: const ValueKey('new-collection'),
-                controller: _name,
-                onTapOutside: dismissKeyboard,
-                maxLength: Bookmark.maxCollectionLength,
-                textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  labelText: l10n.newCollection,
-                  hintText: l10n.newCollectionHint,
+              child: Text(
+                '$count',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (value) {
-                  if (value.trim().isNotEmpty) _pop(value);
-                },
               ),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _name.text.trim().isEmpty ? null : () => _pop(_name.text),
-          child: Text(l10n.save),
-        ),
-      ],
-    );
-  }
-}
-
-class _NoteDialog extends StatefulWidget {
-  const _NoteDialog({this.initial});
-  final String? initial;
-
-  @override
-  State<_NoteDialog> createState() => _NoteDialogState();
-}
-
-class _NoteDialogState extends State<_NoteDialog> {
-  late final _controller = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.initial == null ? l10n.addNote : l10n.editNote),
-      content: TextField(
-        onTapOutside: dismissKeyboard,
-        controller: _controller,
-        autofocus: true,
-        maxLines: 4,
-        maxLength: 500,
-        decoration: InputDecoration(hintText: l10n.note),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: Text(l10n.save),
-        ),
-      ],
     );
   }
 }
 
 class _EmptyBookmarks extends StatelessWidget {
-  const _EmptyBookmarks();
+  const _EmptyBookmarks({
+    this.icon = Icons.bookmark_border,
+    this.message,
+    this.browse = true,
+  });
+
+  final IconData icon;
+
+  /// Defaults to the verses' empty message.
+  final String? message;
+
+  /// Whether to offer browsing the surahs.
+  final bool browse;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.bookmark_border,
+              icon,
               size: 64,
               color: theme.colorScheme.primary.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.bookmarksEmpty,
+              message ?? l10n.bookmarksEmpty,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton.tonalIcon(
-              onPressed: () => context.go(AppRoutes.surahs),
-              icon: const Icon(Icons.menu_book_outlined),
-              label: Text(l10n.browseSurahs),
-            ),
+            if (browse) ...[
+              const SizedBox(height: 16),
+              FilledButton.tonalIcon(
+                onPressed: () => context.go(AppRoutes.surahs),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.browseSurahs),
+              ),
+            ],
           ],
         ),
       ),

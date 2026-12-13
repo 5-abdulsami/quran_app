@@ -1184,6 +1184,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noCollection => 'بلا مجموعة';
 
   @override
+  String get searchBookmarks => 'ابحث في المحفوظات والملاحظات';
+
+  @override
+  String get bookmarksNoMatch => 'لا توجد محفوظات أو ملاحظات تطابق بحثك.';
+
+  @override
   String get browseSurahs => 'تصفّح السور';
 
   @override

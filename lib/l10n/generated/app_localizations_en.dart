@@ -1169,6 +1169,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCollection => 'No collection';
 
   @override
+  String get searchBookmarks => 'Search bookmarks and notes';
+
+  @override
+  String get bookmarksNoMatch => 'No bookmarks or notes match your search.';
+
+  @override
   String get browseSurahs => 'Browse surahs';
 
   @override

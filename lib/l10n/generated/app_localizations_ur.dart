@@ -1163,6 +1163,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noCollection => 'کوئی مجموعہ نہیں';
 
   @override
+  String get searchBookmarks => 'محفوظ شدہ اور نوٹس میں تلاش کریں';
+
+  @override
+  String get bookmarksNoMatch =>
+      'آپ کی تلاش سے کوئی محفوظ شدہ آیت، حدیث یا نوٹ نہیں ملا۔';
+
+  @override
   String get browseSurahs => 'سورتیں دیکھیں';
 
   @override
