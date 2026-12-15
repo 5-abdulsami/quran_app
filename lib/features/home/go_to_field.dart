@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,6 +22,14 @@ class GoToField extends ConsumerStatefulWidget {
 }
 
 class _GoToFieldState extends ConsumerState<GoToField> {
+  static const _maxLines = 6;
+
+  /// Pasted text may hold line breaks; a question has none.
+  static final _lineBreaksToSpaces = FilteringTextInputFormatter.deny(
+    RegExp(r'[\r\n]+'),
+    replacementString: ' ',
+  );
+
   final _controller = TextEditingController();
   String? _error;
 
@@ -101,6 +110,13 @@ class _GoToFieldState extends ConsumerState<GoToField> {
       onTapOutside: dismissKeyboard,
       key: const ValueKey('go-to-verse'),
       controller: _controller,
+      // A long question wraps, and the field grows with it, pushing the
+      // page below down; past [_maxLines] it scrolls. The keyboard type
+      // stays plain text so its action key still submits.
+      minLines: 1,
+      maxLines: _maxLines,
+      keyboardType: TextInputType.text,
+      inputFormatters: [_lineBreaksToSpaces],
       textInputAction: TextInputAction.go,
       onSubmitted: _submit,
       onChanged: (_) {

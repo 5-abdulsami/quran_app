@@ -1420,7 +1420,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get smartSearchAutoDownloadHint =>
-      'عبر Wi-Fi فقط، نحو 44 ميغابايت، ليعمل السؤال دون اتصال.';
+      'عبر Wi-Fi فقط، نحو 52 ميغابايت، ليعمل السؤال دون اتصال.';
 
   @override
   String get searchShowingResultsFor => 'نتائج البحث عن';

@@ -2,7 +2,7 @@
 //
 //   dart run tool/semantic/verify_semantic_pack.dart
 //
-// Reads build/semantic_pack/semantic-v1.bin and golden.json (written by
+// Reads build/semantic_pack/semantic-v2.bin and golden.json (written by
 // build_semantic_pack.py). The Dart tokenizer must split every sample
 // exactly as Python does, and the Dart encoder must give the same query
 // vectors (cosine ≥ 0.9999). Then times a few searches and prints their top
@@ -20,7 +20,7 @@ import 'package:quran_app/data/semantic/semantic_engine.dart';
 
 void main(List<String> args) {
   final dir = args.isEmpty ? 'build/semantic_pack' : args.first;
-  final file = File('$dir/semantic-v1.bin');
+  final file = File('$dir/semantic-v2.bin');
   final bytes = file.readAsBytesSync();
   final load = Stopwatch()..start();
   final pack = SemanticPack.parse(bytes);
@@ -81,8 +81,9 @@ void main(List<String> args) {
   final sources = engine.sources;
   for (final q in queries) {
     final watch = Stopwatch()..start();
-    final hits = engine.search(q['text'] as String, sources: sources, limit: 5)
-      ..sort((a, b) => b.score.compareTo(a.score));
+    final hits = engine
+        .search(q['text'] as String, sources: sources, limit: 5)
+        .hits;
     stdout.writeln(
       '${q['text']} (${watch.elapsedMilliseconds} ms): '
       '${hits.take(5).map((h) => '${h.source}:${h.key} ${h.score.toStringAsFixed(3)}').join(', ')}',

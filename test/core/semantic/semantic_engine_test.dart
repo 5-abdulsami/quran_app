@@ -140,43 +140,121 @@ void main() {
           ('3:1', unit([0, 0, 1, 0, 0, 0, 0, 0])),
         ]),
       );
-      final index = VectorIndex(pack.indexes.single);
-      final hits = index.nearest(unit([1, 0.05, 0, 0, 0, 0, 0, 0]), 2);
-      expect([for (final (key, _) in hits) key], ['1:1', '2:251']);
-      expect(hits.first.$2, greaterThan(hits.last.$2));
+      final scores = Float32List(pack.entries.length);
+      VectorIndex(
+        pack.indexes.single,
+      ).scoreInto(scores, unit([1, 0.05, 0, 0, 0, 0, 0, 0]));
+      expect(
+        [for (final (_, key) in pack.entries) key],
+        ['1:1', '2:251', '3:1'],
+      );
+      expect(scores[0], greaterThan(scores[1]));
+      expect(scores[1], greaterThan(0.9), reason: 'its better row');
+      expect(scores[1], greaterThan(scores[2]));
     });
   });
 
   group('SemanticEngine', () {
-    test('finds the passage a question was encoded from first', () {
-      // The index holds the engine's own vectors for a few texts, so each
-      // text must find itself.
-      final probe = SemanticEngine(_pack());
-      const texts = {'2:251': 'who killed jalut', '2:153': 'patience'};
-      final pack = _pack(
-        indexes: (b) => b
-          ..index('quran', [
-            for (final MapEntry(:key, :value) in texts.entries)
-              (key, probe.embed(value)),
-          ])
-          ..index('bukhari', [('1', probe.embed('patience'))]),
-      );
-      final engine = SemanticEngine(pack);
+    final probe = SemanticEngine(_pack());
 
-      final hits = engine.search(
+    /// Every passage means the same to the model, so words decide.
+    SemanticEngine engineFor(Map<String, Map<String, String>> sources) =>
+        SemanticEngine(
+          _pack(
+            indexes: (b) {
+              final vector = probe.embed('patience');
+              for (final MapEntry(key: source, value: texts)
+                  in sources.entries) {
+                b.index(source, [
+                  for (final key in texts.keys) (key, vector),
+                ], texts: texts);
+              }
+            },
+          ),
+        );
+
+    test('finds the passage closest in meaning first', () {
+      final engine = SemanticEngine(
+        _pack(
+          indexes: (b) => b.index('quran', [
+            ('2:153', probe.embed('patience')),
+            ('2:251', probe.embed(probe.read('who killed jalut').text)),
+          ]),
+        ),
+      );
+      final found = engine.search(
         'who killed jalut',
         sources: {'quran'},
         limit: 2,
       );
-      expect(hits.first.key, '2:251');
-      expect(hits.every((h) => h.source == 'quran'), isTrue);
+      expect(found.hits.first.key, '2:251');
+    });
 
-      expect(
-        engine.search('patience', sources: {'bukhari', 'muslim'}, limit: 5),
-        [isA<Object>()],
-        reason: 'only the sources asked for, and only those the pack has',
+    test('ranks verses and hadith in one list, best first', () {
+      final engine = engineFor({
+        'quran': {'1:1': 'praise and mercy', '2:60': 'twelve springs of water'},
+        'bukhari': {'5921': 'shaving the head leaving a tuft of hair'},
+      });
+      List<String> found(String q) => [
+        for (final h
+            in engine.search(q, sources: engine.sources, limit: 10).hits)
+          '${h.source}:${h.key}',
+      ];
+      expect(found('shaving hair').first, 'bukhari:5921');
+      expect(found('springs of water').first, 'quran:2:60');
+    });
+
+    test('searches only the sources asked for', () {
+      final engine = engineFor({
+        'quran': {'1:1': 'mercy'},
+        'bukhari': {'1': 'intentions'},
+      });
+      final found = engine.search(
+        'intentions',
+        sources: {'quran', 'muslim'},
+        limit: 5,
       );
-      expect(engine.search('   ', sources: {'quran'}, limit: 5), isEmpty);
+      expect(found.hits.map((h) => h.source), ['quran']);
+      expect(
+        engine.search('   ', sources: engine.sources, limit: 5).hits,
+        isEmpty,
+      );
+    });
+
+    test('shows one of a hadith\'s lettered narrations', () {
+      final engine = engineFor({
+        'muslim': {'2120a': 'forbade qaza', '2120b': 'qaza', '2121a': 'roads'},
+      });
+      final found = engine.search('qaza', sources: {'muslim'}, limit: 5);
+      expect(found.hits, hasLength(2));
+      expect(found.hits.first.key, startsWith('2120'));
+    });
+
+    test('puts the kind of text asked for first', () {
+      final engine = engineFor({
+        'quran': {'2:153': 'patience'},
+        'bukhari': {'1469': 'patience'},
+      });
+      String first(String q) => engine
+          .search(q, sources: engine.sources, limit: 1)
+          .hits
+          .single
+          .source;
+      expect(first('hadith about patience'), 'bukhari');
+      expect(first('verse about patience'), 'quran');
+    });
+
+    test('fixes typos, and says what it searched for', () {
+      final engine = engineFor({
+        'quran': {'2:153': 'seek help through patience', '1:1': 'praise'},
+      });
+      final found = engine.search('pateince', sources: {'quran'}, limit: 2);
+      expect(found.hits.first.key, '2:153');
+      expect(found.corrected, 'patience');
+      expect(
+        engine.search('patience', sources: {'quran'}, limit: 2).corrected,
+        isNull,
+      );
     });
   });
 }

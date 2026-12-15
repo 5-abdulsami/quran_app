@@ -1,17 +1,20 @@
-"""Builds the smart search pack: a small multilingual sentence encoder and the
-vectors of every ayah and hadith, in one file the app downloads on demand.
+"""Builds the smart search pack: a small multilingual sentence encoder, the
+vectors of every ayah and hadith, and a word index of them, in one file the
+app downloads on demand.
 
     python -m venv .venv && .venv/Scripts/pip install -r tool/semantic/requirements.txt
+    dart run tool/semantic/prepare_passages.dart
     .venv/Scripts/python tool/semantic/build_semantic_pack.py [--verify]
+    dart run tool/semantic/evaluate_search.dart
 
-Reads assets/db/quran.db (Saheeh International and Jalandhry) and the hadith
-packs in build/hadith_packs (tool/build_hadith_packs.dart). Writes
-build/semantic_pack/semantic-v1.bin and golden.json (query vectors the Dart
-encoder must reproduce, checked by tool/semantic/verify_semantic_pack.dart).
+Reads what prepare_passages.dart wrote to build/semantic_pack. Writes
+semantic-v2.bin there, and golden.json (query vectors the Dart encoder must
+reproduce, checked by tool/semantic/verify_semantic_pack.dart).
 
 The encoder is intfloat/multilingual-e5-small (MIT), cut down for the app:
-  * the vocabulary is trimmed to the pieces the corpus uses plus every single
-    character of the Latin and Arabic scripts, so a query still tokenizes;
+  * the vocabulary is trimmed to the pieces the corpus uses, common English
+    words, and every single character of the Latin and Arabic scripts, so a
+    query still tokenizes;
   * matrices are int8 with one float32 scale per row; the app restores them
     to float32 when it loads the model;
   * positions stop at MAX_QUERY_TOKENS, and the token-type row is folded into
@@ -24,19 +27,24 @@ Pack layout (little-endian):
 Every section starts at a 16-byte aligned offset from the start of data.
 The header lists the model's shape, the tokenizer section and every tensor
 and index section; see lib/core/semantic/semantic_pack.dart for the reader.
+
+The word index: entries (each verse or hadith once) are numbered across the
+sources in order. Each term has a run of postings, an entry number (u16) and
+an impact (u8): the entry's whole BM25 score for that term, worked out here,
+so a search only adds impacts up.
 """
 
 from __future__ import annotations
 
 import argparse
-import gzip
 import hashlib
 import json
 import math
-import sqlite3
+import re
 import struct
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -49,17 +57,25 @@ OUT = ROOT / "build" / "semantic_pack"
 
 MODEL_ID = "intfloat/multilingual-e5-small"
 MODEL_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
-PACK_FORMAT = 1
+PACK_FORMAT = 2
 HADITH_RELEASE = "hadith-data-v1"
 
 MAX_QUERY_TOKENS = 64
 MAX_PASSAGE_TOKENS = 256
-MIN_PASSAGE_WORDS = 16
 QUERY_PREFIX = "query: "
 PASSAGE_PREFIX = "passage: "
 
-QURAN_EDITIONS = ("en.sahih", "ur.jalandhry")
-HADITH_COLLECTIONS = ("bukhari", "muslim")
+# BM25: how soon repeating a word stops helping, and how much longer texts
+# are held back.
+BM25_K1 = 1.2
+BM25_B = 0.6
+# A term in more than this share of all entries tells them apart too little.
+MAX_TERM_SHARE = 0.2
+
+# The model lists its pieces roughly from common to rare: whole Latin words
+# among the first this many are kept even if no text uses them.
+COMMON_PIECES = 40_000
+COMMON_WORD = re.compile("\u2581[a-z]{3,}")
 
 # Scripts a query may be typed in: every single character piece of these is
 # kept, so no query falls back to <unk>.
@@ -203,58 +219,58 @@ def load_model() -> tuple[dict[str, np.ndarray], dict, Tokenizer]:
 # --- Corpus -------------------------------------------------------------------
 
 
-def quran_passages() -> list[tuple[str, str]]:
-    """Each ayah in each translation. A short ayah ("By the dawn", "Alif Lam
-    Mim") says too little on its own and would match every question, so it
-    is embedded with its neighbours in the surah until it has
-    MIN_PASSAGE_WORDS; the result still points at the ayah itself."""
-    db = sqlite3.connect(ROOT / "assets" / "db" / "quran.db")
-    passages = []
-    for edition in QURAN_EDITIONS:
-        rows = db.execute(
-            "SELECT a.verse_key, a.surah_number, t.text FROM translation t "
-            "JOIN ayah a ON a.id = t.ayah_id WHERE t.edition_id = ? ORDER BY a.id",
-            (edition,),
-        ).fetchall()
-        for i, (key, surah, text) in enumerate(rows):
-            if not text or not text.strip():
-                continue
-            before, after = i, i
-            words = len(text.split())
-            while words < MIN_PASSAGE_WORDS:
-                grew = False
-                if after + 1 < len(rows) and rows[after + 1][1] == surah:
-                    after += 1
-                    words += len(rows[after][2].split())
-                    grew = True
-                if words < MIN_PASSAGE_WORDS and before > 0 and rows[before - 1][1] == surah:
-                    before -= 1
-                    words += len(rows[before][2].split())
-                    grew = True
-                if not grew:
-                    break
-            passages.append((key, " ".join(r[2] for r in rows[before : after + 1])))
-    return passages
+def prepared(name: str):
+    """A file prepare_passages.dart wrote."""
+    return json.loads((OUT / name).read_text(encoding="utf-8"))
 
 
-def hadith_passages(collection: str) -> tuple[list[tuple[str, str]], list[str]]:
-    pack = json.loads(gzip.decompress((ROOT / "build" / "hadith_packs" / f"{collection}.json.gz").read_bytes()))
-    chapters = {c["id"]: (c.get("en") or "").strip() for c in pack["chapters"]}
-    passages, arabic = [], []
-    for h in pack["hadiths"]:
-        chapter = chapters.get(h.get("ch"), "")
-        en = (h.get("en") or "").strip()
-        if en:
-            passages.append((h["n"], f"{chapter}. {en}" if chapter else en))
-        if ur := (h.get("ur") or "").strip():
-            passages.append((h["n"], ur))
-        arabic.append(h.get("ar") or "")
-    return passages, arabic
+# --- The word index -----------------------------------------------------------
 
 
-def arabic_quran() -> list[str]:
-    db = sqlite3.connect(ROOT / "assets" / "db" / "quran.db")
-    return [r[0] for r in db.execute("SELECT text_search FROM ayah")]
+def real_words(tokenizer: Tokenizer) -> list[str]:
+    """Words the full model knows, so that a word the texts never use
+    ("selfie") is not taken for a typo of one they do."""
+    vocab = json.loads(tokenizer.to_str())["model"]["vocab"]
+    return sorted(p[1:] for p, _ in vocab if COMMON_WORD.fullmatch(p) and len(p) > 4)
+
+
+def lexical_sections(corpus: dict, real_words: list[str], writer: "PackWriter") -> dict:
+    entries = [terms for source in corpus.values() for terms in source["terms"]]
+    if len(entries) > 0xFFFF:
+        sys.exit("Too many entries for u16 entry numbers")
+    average = sum(map(len, entries)) / sum(1 for e in entries if e)
+    postings: dict[str, list[tuple[int, int]]] = {}
+    for number, terms in enumerate(entries):
+        for term, count in Counter(terms).items():
+            postings.setdefault(term, []).append((number, count))
+    kept = sorted(t for t, p in postings.items() if len(p) <= MAX_TERM_SHARE * len(entries))
+
+    starts, numbers, scores = [0], [], []
+    for term in kept:
+        run = postings[term]
+        idf = math.log(1 + (len(entries) - len(run) + 0.5) / (len(run) + 0.5))
+        for number, count in run:
+            norm = BM25_K1 * (1 - BM25_B + BM25_B * len(entries[number]) / average)
+            numbers.append(number)
+            scores.append(idf * count * (BM25_K1 + 1) / (count + norm))
+        starts.append(len(numbers))
+    scale = max(scores) / 255
+    words = Counter()
+    for source in corpus.values():
+        words.update(source["words"])
+    # A word seen once may itself be a typo in a translation.
+    vocabulary = sorted((w, n) for w, n in words.items() if n > 1)
+    print(f"  word index: {len(kept)} terms, {len(numbers)} postings, {len(vocabulary)} words")
+    return {
+        "entries": [[source, len(c["keys"])] for source, c in corpus.items()],
+        "keys": writer.add(json.dumps([k for c in corpus.values() for k in c["keys"]]).encode()),
+        "terms": writer.add("\n".join(kept).encode()),
+        "starts": writer.add(np.array(starts, dtype="<u4").tobytes()),
+        "numbers": writer.add(np.array(numbers, dtype="<u2").tobytes()),
+        "impacts": writer.add(np.maximum(1, np.rint(np.array(scores) / scale)).astype(np.uint8).tobytes()),
+        "words": writer.add("\n".join(f"{w} {n}" for w, n in vocabulary).encode()),
+        "realWords": writer.add("\n".join(real_words).encode()),
+    }
 
 
 # --- Vocabulary ---------------------------------------------------------------
@@ -267,6 +283,14 @@ def trim_vocabulary(tokenizer: Tokenizer, texts: list[str]) -> tuple[np.ndarray,
     for i in range(0, len(texts), 4096):
         for enc in tokenizer.encode_batch(texts[i : i + 4096], add_special_tokens=False):
             kept.update(enc.ids)
+
+    # Everyday words the texts never use ("music", "phone") but questions do:
+    # without them a question reaches the model in fragments.
+    kept.update(
+        i
+        for i, (piece, _) in enumerate(vocab[:COMMON_PIECES])
+        if COMMON_WORD.fullmatch(piece)
+    )
 
     def in_scripts(ch: str) -> bool:
         return any(lo <= ord(ch) <= hi for lo, hi in KEPT_SCRIPT_RANGES)
@@ -377,11 +401,8 @@ def main():
     tensors, config, tokenizer = load_model()
     full = Encoder(tensors, config)
 
-    sources = {"quran": quran_passages()}
-    arabic = arabic_quran()
-    for c in HADITH_COLLECTIONS:
-        sources[c], ar = hadith_passages(c)
-        arabic += ar
+    sources = prepared("passages.json")
+    arabic = prepared("arabic.json")
     if args.limit:
         sources = {k: v[: args.limit] for k, v in sources.items()}
 
@@ -455,6 +476,12 @@ def main():
     print("Embedding passages")
     session = passage_session()
     writer = PackWriter()
+    corpus = prepared("corpus.json")
+    # Every verse and hadith's number, across the sources.
+    number = {}
+    for source, entries in corpus.items():
+        for key in entries["keys"]:
+            number[source, key] = len(number)
     indexes = []
     vectors_by_source = {}
     for source, passages in sources.items():
@@ -474,12 +501,13 @@ def main():
         q, s = quantize_rows(vectors)
         indexes.append({
             "source": source,
-            "keys": [key for key, _ in passages],
+            "rows": writer.add(np.array([number[source, key] for key, _ in passages], dtype="<u2").tobytes()),
             "vectors": writer.add(q.tobytes()),
             "scales": writer.add(s.tobytes()),
         })
 
     print("Writing the pack")
+    lexical = lexical_sections(corpus, real_words(tokenizer), writer)
     tensor_table = {}
     for name, value in trimmed.items():
         if name in quantized:
@@ -503,6 +531,7 @@ def main():
         "tokenizer": {"pieces": vocab, "unkId": 3, "bosId": 0, "eosId": 2},
         "tensors": tensor_table,
         "indexes": indexes,
+        "lexical": lexical,
         "hadithPacks": HADITH_RELEASE,
     }
     pack = OUT / f"semantic-v{PACK_FORMAT}.bin"

@@ -7,7 +7,8 @@ abstract final class SemanticSources {
 }
 
 /// One passage that answers a question: a verse ("2:251") or a hadith
-/// ("bukhari", "2559"), with how close its meaning is (cosine, -1..1).
+/// ("bukhari", "2559"), with how well it answers (comparable within one
+/// answer only).
 @immutable
 class SemanticHit {
   const SemanticHit({
@@ -34,12 +35,22 @@ class SemanticHit {
   String toString() => 'SemanticHit($source:$key, $score)';
 }
 
+/// What a question found, best first, from every source together.
+@immutable
+class SemanticAnswer {
+  const SemanticAnswer(this.hits, {this.corrected});
+
+  final List<SemanticHit> hits;
+
+  /// The question with its typos fixed, when that is what was searched for.
+  final String? corrected;
+}
+
 /// Finds the verses and hadith whose meaning is closest to a question in
 /// plain language, in any of the app's languages.
 abstract interface class SemanticSearch {
-  /// The best matches in each of [sources], best first; at most [limit] per
-  /// source.
-  Future<List<SemanticHit>> search(
+  /// The [limit] best matches across all of [sources].
+  Future<SemanticAnswer> search(
     String query, {
     required Set<String> sources,
     int limit,

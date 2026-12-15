@@ -1,68 +1,17 @@
 import '../text/normalize.dart';
-import '../text/roman_urdu.dart';
-
-/// Adds what a question's words are called in the texts it is searched
-/// against, so the encoder can see the match:
-///
-///  * names as readers say them ("Jalut", "Dawood", "جالوت") gain the name
-///    Saheeh International uses ("Goliath", "David");
-///  * Roman Urdu words ("sabr", "namaz") gain their Urdu (and Arabic) form,
-///    from the app's Roman Urdu list.
-///
-/// "who killed jalut" becomes "who killed jalut (Goliath)".
-String expandQuery(String query) {
-  final additions = <String>{
-    ...namesIn(query),
-    for (final word in _words(query)) ?_romanUrdu[word],
-  }..removeWhere((a) => query.toLowerCase().contains(a.toLowerCase()));
-  return additions.isEmpty ? query : '$query (${additions.join(', ')})';
-}
-
-/// [query] without question and linking words ("who is", "من هو",
-/// "کون ہے", "kya hai"), for word search, which needs every word to match.
-String contentWords(String query) => query
-    .split(_nonWord)
-    .where((w) => w.isNotEmpty && !_questionWords.contains(w.toLowerCase()))
-    .join(' ');
-
-const _questionWords = {
-  // English
-  'who', 'whom', 'whose', 'what', 'which', 'when', 'where', 'why', 'how',
-  'is', 'are', 'was', 'were', 'be', 'been', 'do', 'does', 'did', 'the', 'a',
-  'an', 'of', 'in', 'on', 'about', 'to', 'for', 'with', 'by', 'and', 'or',
-  'there', 'any', 'mention', 'mentioned', 'say', 'says', 'said', 'tell',
-  'me', 'quran', 'hadith', 'islam', 'please',
-  // Roman Urdu
-  'kaun', 'kon', 'koun', 'kya', 'kia', 'kis', 'kisne', 'kab', 'kahan',
-  'kyun', 'kyon', 'kaise', 'hai', 'hain', 'tha', 'thi', 'thay', 'ka',
-  'ki', 'ke', 'ko', 'ne', 'se', 'mein', 'main', 'men', 'par', 'aur',
-  'bare', 'baare', 'bataen', 'batao',
-  // Urdu
-  'کون', 'کیا', 'کس', 'کسے', 'کب', 'کہاں', 'کیوں', 'کیسے', 'ہے', 'ہیں',
-  'تھا', 'تھی', 'تھے', 'کا', 'کی', 'کے', 'کو', 'نے', 'سے', 'میں', 'پر',
-  'اور', 'بارے',
-  // Arabic
-  'من', 'ما', 'ماذا', 'متى', 'أين', 'اين', 'لماذا', 'كيف', 'هو', 'هي',
-  'هل', 'عن', 'في', 'على', 'إلى', 'الى', 'و',
-};
 
 /// The people and places [query] names, as the English translation writes
 /// them ("who killed jalut" → Goliath), in the order named.
 List<String> namesIn(String query) => {
-  for (final word in _words(query))
+  for (final word
+      in query.toLowerCase().split(_nonWord).where((w) => w.isNotEmpty))
     ?_names[hasArabicScript(word) ? normalizeForSearch(word) : word],
 }.toList();
 
-Iterable<String> _words(String query) =>
-    query.toLowerCase().split(_nonWord).where((w) => w.isNotEmpty);
+/// Every way of writing a name that [namesIn] knows.
+Iterable<String> get nameAliases => _names.keys;
 
 final _nonWord = RegExp(r"[^\p{L}\p{M}'’-]+", unicode: true);
-
-/// Each Roman Urdu spelling's first (whole-word) Urdu form.
-final Map<String, String> _romanUrdu = {
-  for (final (romans, forms) in romanUrduConcepts)
-    for (final roman in romans) roman: forms.first,
-};
 
 /// Names in the Quran and hadith, as readers write them (Roman, Urdu,
 /// Arabic), and as the English translation writes them.

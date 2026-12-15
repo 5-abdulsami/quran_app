@@ -26,11 +26,11 @@ class IsolateSemanticSearch implements SemanticSearch {
   /// The latest answers, most recent last: asking again (from history, or
   /// coming back to a question) is instant. Answers depend only on the pack,
   /// which never changes while it is installed.
-  final _answers = <String, List<SemanticHit>>{};
+  final _answers = <String, SemanticAnswer>{};
   static const _remembered = 16;
 
   @override
-  Future<List<SemanticHit>> search(
+  Future<SemanticAnswer> search(
     String query, {
     required Set<String> sources,
     int limit = 20,
@@ -45,10 +45,10 @@ class IsolateSemanticSearch implements SemanticSearch {
     _running++;
     try {
       final worker = await (_worker ??= _Worker.spawn(packFile.path));
-      final hits = await worker.search(query, sources, limit);
-      _answers[key] = hits;
+      final answer = await worker.search(query, sources, limit);
+      _answers[key] = answer;
       if (_answers.length > _remembered) _answers.remove(_answers.keys.first);
-      return hits;
+      return answer;
     } on Object {
       // A broken worker (a damaged file, a crash) is not reused.
       final worker = _worker;
@@ -90,8 +90,13 @@ class IsolateSemanticSearch implements SemanticSearch {
 
 /// The connection to one search isolate.
 class _Worker {
-  _Worker._(this._isolate, this._requests, this._responses) {
-    _responses.listen(_onMessage);
+  _Worker._(
+    this._isolate,
+    this._requests,
+    this._port,
+    Stream<Object?> messages,
+  ) {
+    messages.listen(_onMessage);
   }
 
   static Future<_Worker> spawn(String path) async {
@@ -119,7 +124,7 @@ class _Worker {
     );
     try {
       final requests = await ready.future;
-      return _Worker._(isolate, requests, messages);
+      return _Worker._(isolate, requests, responses, messages);
     } on Object {
       isolate.kill();
       responses.close();
@@ -129,16 +134,14 @@ class _Worker {
 
   final Isolate _isolate;
   final SendPort _requests;
-  final Stream<Object?> _responses;
-  final _pending = <int, Completer<List<SemanticHit>>>{};
+
+  /// Kept open, this keeps the app's own isolate alive: closed with it.
+  final ReceivePort _port;
+  final _pending = <int, Completer<SemanticAnswer>>{};
   var _nextId = 0;
   var _closed = false;
 
-  Future<List<SemanticHit>> search(
-    String query,
-    Set<String> sources,
-    int limit,
-  ) {
+  Future<SemanticAnswer> search(String query, Set<String> sources, int limit) {
     if (_closed) return Future.error(StateError('The search isolate stopped'));
     final id = _nextId++;
     final completer = _pending[id] = Completer();
@@ -148,11 +151,19 @@ class _Worker {
 
   void _onMessage(Object? message) {
     switch (message) {
-      case (final int id, final List<(String, String, double)> hits):
-        _pending.remove(id)?.complete([
-          for (final (source, key, score) in hits)
-            SemanticHit(source: source, key: key, score: score),
-        ]);
+      case (
+        final int id,
+        final List<(String, String, double)> hits,
+        final String? corrected,
+      ):
+        _pending
+            .remove(id)
+            ?.complete(
+              SemanticAnswer([
+                for (final (source, key, score) in hits)
+                  SemanticHit(source: source, key: key, score: score),
+              ], corrected: corrected),
+            );
       case (final int id, final String error):
         _pending.remove(id)?.completeError(StateError(error));
       default:
@@ -173,6 +184,7 @@ class _Worker {
   void close() {
     _requests.send(null);
     _isolate.kill(priority: Isolate.beforeNextEvent);
+    _port.close();
     _fail();
   }
 }
@@ -199,14 +211,15 @@ Future<void> _main((SendPort, String) args) async {
       final int limit,
     )) {
       try {
-        final hits = engine.search(
+        final answer = engine.search(
           query,
           sources: sources.toSet(),
           limit: limit,
         );
         responses.send((
           id,
-          [for (final h in hits) (h.source, h.key, h.score)],
+          [for (final h in answer.hits) (h.source, h.key, h.score)],
+          answer.corrected,
         ));
       } on Object catch (error) {
         responses.send((id, '$error'));

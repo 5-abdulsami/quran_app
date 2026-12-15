@@ -1,6 +1,10 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:quran_app/core/semantic/lexical_terms.dart';
+import 'package:quran_app/core/semantic/semantic_pack.dart';
 
 /// Writes a smart search pack in the app's format (see SemanticPack), with a
 /// tiny random encoder, so the engine can be tested without the real model.
@@ -27,6 +31,9 @@ class TinyPackBuilder {
   final _data = BytesBuilder();
   final _tensors = <String, Object>{};
   final _indexes = <Map<String, Object>>[];
+
+  /// Each source's entries, in order: key to its text in the word index.
+  final _entries = <String, Map<String, String>>{};
 
   Map<String, int> _add(Uint8List bytes) {
     final pad = (16 - _data.length % 16) % 16;
@@ -67,8 +74,18 @@ class TinyPackBuilder {
     };
   }
 
-  /// Adds one source's rows: each key with its (unit-length) vector.
-  void index(String source, List<(String, Float32List)> rows) {
+  /// Adds one source's rows: each key with its (unit-length) vector, and
+  /// the [texts] its word index holds. Add sources in order.
+  void index(
+    String source,
+    List<(String, Float32List)> rows, {
+    Map<String, String> texts = const {},
+  }) {
+    final first = _entries.values.fold(0, (n, e) => n + e.length);
+    final entries = _entries[source] = {
+      for (final (key, _) in rows) key: texts[key] ?? '',
+    };
+    final keys = entries.keys.toList();
     final values = Int8List(rows.length * hidden);
     final scales = Float32List(rows.length);
     for (var r = 0; r < rows.length; r++) {
@@ -81,7 +98,11 @@ class TinyPackBuilder {
     }
     _indexes.add({
       'source': source,
-      'keys': [for (final (key, _) in rows) key],
+      'rows': _add(
+        Uint16List.fromList([
+          for (final (key, _) in rows) first + keys.indexOf(key),
+        ]).buffer.asUint8List(),
+      ),
       'vectors': _add(values.buffer.asUint8List()),
       'scales': _add(scales.buffer.asUint8List()),
     });
@@ -113,7 +134,56 @@ class TinyPackBuilder {
     }
   }
 
-  Uint8List build({int format = 1}) {
+  /// The word index of every entry's text; an impact is just how often the
+  /// entry uses the term.
+  Map<String, Object> _lexical() {
+    final texts = [for (final e in _entries.values) ...e.values];
+    final postings = SplayTreeMap<String, Map<int, int>>();
+    final words = <String, int>{};
+    for (final (number, text) in texts.indexed) {
+      for (final term in lexicalTerms(text)) {
+        (postings[term] ??= {}).update(number, (n) => n + 1, ifAbsent: () => 1);
+      }
+      for (final word in lexicalWords(text)) {
+        words.update(word, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final starts = [0];
+    for (final p in postings.values) {
+      starts.add(starts.last + p.length);
+    }
+    return {
+      'entries': [
+        for (final MapEntry(:key, :value) in _entries.entries)
+          [key, value.length],
+      ],
+      'keys': _add(
+        utf8.encode(jsonEncode([for (final e in _entries.values) ...e.keys])),
+      ),
+      'terms': _add(utf8.encode(postings.keys.join('\n'))),
+      'starts': _add(Uint32List.fromList(starts).buffer.asUint8List()),
+      'numbers': _add(
+        Uint16List.fromList([
+          for (final p in postings.values) ...p.keys,
+        ]).buffer.asUint8List(),
+      ),
+      'impacts': _add(
+        Uint8List.fromList([for (final p in postings.values) ...p.values]),
+      ),
+      'realWords': _add(utf8.encode('music\nselfie')),
+      'words': _add(
+        utf8.encode(
+          [for (final e in words.entries) '${e.key} ${e.value}'].join('\n'),
+        ),
+      ),
+    };
+  }
+
+  Uint8List build({int format = SemanticPack.formatVersion}) {
+    if (_entries.isEmpty) {
+      index('quran', [('1:1', Float32List(hidden))], texts: {'1:1': 'praise'});
+    }
+    final lexical = _lexical();
     final vocab = _add(
       utf8.encode(
         jsonEncode([
@@ -136,6 +206,7 @@ class TinyPackBuilder {
         'tokenizer': {'pieces': vocab, 'unkId': 3, 'bosId': 0, 'eosId': 2},
         'tensors': _tensors,
         'indexes': _indexes,
+        'lexical': lexical,
       }),
     );
     final padded = BytesBuilder()

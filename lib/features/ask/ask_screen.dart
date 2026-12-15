@@ -258,13 +258,32 @@ class _Answers extends ConsumerWidget {
     final surahs = ref.watch(surahsProvider).value ?? const <Surah>[];
     final answers = ref.watch(askResultsProvider(query));
 
-    Widget sectionTitle(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(text, style: theme.textTheme.titleSmall),
-    );
+    Widget tileFor(AskAnswer answer) => switch (answer) {
+      HadithAnswer(:final entry) => HadithResultTile(entry: entry),
+      VerseAnswer(:final ayah) => switch (surahs.elementAtOrNull(
+        ayah.surahNumber - 1,
+      )) {
+        null => const SizedBox.shrink(),
+        final surah => SearchResultTile(
+          key: SearchResultTile.keyFor(ayah.verseKey),
+          ayah: ayah,
+          surah: surah,
+          terms: const [],
+          onTap: () => context.push(
+            AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
+          ),
+          onLongPress: () => showVerseActions(
+            context,
+            ayah: ayah,
+            surah: surah,
+            showReadInContext: true,
+          ),
+        ),
+      },
+    };
 
     return switch (answers) {
-      AsyncData(:final value) when value.isEmpty => ErrorMessage(
+      AsyncData(:final value) when value.answers.isEmpty => ErrorMessage(
         message: l10n.noResults(query),
       ),
       AsyncData(:final value) => ListView(
@@ -281,35 +300,29 @@ class _Answers extends ConsumerWidget {
               ),
             ),
           ),
-          if (value.verses.isNotEmpty) ...[
-            sectionTitle(l10n.versesSection),
-            for (final ayah in value.verses)
-              if (surahs.elementAtOrNull(ayah.surahNumber - 1)
-                  case final surah?) ...[
-                SearchResultTile(
-                  key: SearchResultTile.keyFor(ayah.verseKey),
-                  ayah: ayah,
-                  surah: surah,
-                  terms: const [],
-                  onTap: () => context.push(
-                    AppRoutes.surah(ayah.surahNumber, ayah: ayah.ayahNumber),
-                  ),
-                  onLongPress: () => showVerseActions(
-                    context,
-                    ayah: ayah,
-                    surah: surah,
-                    showReadInContext: true,
-                  ),
+          if (value.correctedQuery case final corrected?)
+            Padding(
+              key: const ValueKey('ask-corrected'),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text.rich(
+                TextSpan(
+                  text: l10n.searchShowingResultsFor,
+                  children: [
+                    TextSpan(
+                      text: ' $corrected',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
                 ),
-                const Divider(indent: 16, endIndent: 16),
-              ],
-          ],
-          if (value.hadith.isNotEmpty) ...[
-            sectionTitle(l10n.hadith),
-            for (final entry in value.hadith) ...[
-              HadithResultTile(entry: entry),
-              const Divider(indent: 16, endIndent: 16),
-            ],
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          const SizedBox(height: 4),
+          for (final answer in value.answers) ...[
+            tileFor(answer),
+            const Divider(indent: 16, endIndent: 16),
           ],
           if (value.missingCollections.isNotEmpty)
             ListTile(

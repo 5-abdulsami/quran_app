@@ -2401,7 +2401,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartSearchAutoDownloadHint.
   ///
   /// In en, this message translates to:
-  /// **'On Wi-Fi only, about 44 MB, so asking questions works offline.'**
+  /// **'On Wi-Fi only, about 52 MB, so asking questions works offline.'**
   String get smartSearchAutoDownloadHint;
 
   /// No description provided for @searchShowingResultsFor.

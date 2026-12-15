@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
-import '../../core/semantic/query_expansion.dart';
 import '../../data/download/verified_download.dart';
 import '../../data/quran_repository.dart';
 import '../../data/semantic/isolate_semantic_search.dart';
@@ -14,7 +13,6 @@ import '../../domain/semantic/semantic_search.dart';
 import '../../providers.dart';
 import '../audio/network_status.dart';
 import '../hadith/hadith_providers.dart';
-import '../search/search_controller.dart';
 import '../settings/settings_controller.dart';
 
 // --- The pack ---------------------------------------------------------------
@@ -156,172 +154,99 @@ final smartSearchAutoDownloadProvider = Provider<void>((ref) {
 
 // --- Asking -------------------------------------------------------------------
 
-/// The answers to one question: verses and hadith, closest first.
+/// One answer to a question: a verse or a hadith.
+@immutable
+sealed class AskAnswer {
+  const AskAnswer();
+}
+
+final class VerseAnswer extends AskAnswer {
+  const VerseAnswer(this.ayah);
+
+  final Ayah ayah;
+}
+
+final class HadithAnswer extends AskAnswer {
+  const HadithAnswer(this.entry);
+
+  final HadithEntry entry;
+}
+
+/// The answers to one question, best first, verses and hadith together.
 @immutable
 class AskResults {
   const AskResults({
-    required this.verses,
-    required this.hadith,
+    required this.answers,
     required this.missingCollections,
+    this.correctedQuery,
   });
 
-  final List<Ayah> verses;
-  final List<HadithEntry> hadith;
+  final List<AskAnswer> answers;
 
   /// Hadith collections not downloaded, so not searched.
   final List<HadithCollection> missingCollections;
 
-  bool get isEmpty => verses.isEmpty && hadith.isEmpty;
+  /// The question with its typos fixed, when it had any.
+  final String? correctedQuery;
 }
 
-/// How many of each kind to show.
-const _limit = 10;
+/// How many answers to show.
+const _limit = 20;
 
-/// Meaning matches considered per source before fusion.
-const _semanticDepth = 20;
-
-/// Matches this far below the best are left out: past it, results drift
-/// from the question. (Cosine; the model's scores sit close together.)
-const _relevanceWindow = 0.05;
-
-/// Word matches considered per kind before fusion.
-const _lexicalDepth = 20;
-
-/// Reciprocal rank fusion's damping: the usual 60.
-const _fusionK = 60;
-
-/// The answers to [query]: verses and hadith found by meaning (the smart
-/// search model) and by words (the app's search, and the names the question
-/// mentions), merged by reciprocal rank fusion, so a passage both find comes
-/// first. Only built while the pack is installed.
+/// The answers to [query], from the Quran and the hadith collections on this
+/// device. Only built while the pack is installed.
 final askResultsProvider = FutureProvider.autoDispose
     .family<AskResults, String>((ref, query) async {
       final installed = ref.watch(installedHadithProvider);
-      final missing = [
-        for (final c in HadithCollection.values)
-          if (!installed.contains(c)) c,
-      ];
-      final hits = await ref
+      final found = await ref
           .watch(semanticSearchProvider)
           .search(
             query,
             sources: {SemanticSources.quran, for (final c in installed) c.id},
-            limit: _semanticDepth,
+            limit: _limit,
           );
-      final best = hits.isEmpty
-          ? 0.0
-          : hits.map((h) => h.score).reduce((a, b) => a > b ? a : b);
-      final byMeaning = [
-        for (final hit in hits)
-          if (hit.score >= best - _relevanceWindow) hit,
-      ]..sort((a, b) => b.score.compareTo(a.score));
 
-      // The same question as words: itself, its content words, then the
-      // names it mentions (all together, then each), as the reader's own
-      // search finds them.
-      final names = namesIn(query);
-      final content = contentWords(query);
-      final wordQueries = {
-        query,
-        if (content.isNotEmpty) content,
-        if (names.length > 1) names.join(' '),
-        ...names,
-      }.toList();
-
-      // A question that names someone is best answered where they are
-      // named: then word matches win ties.
-      List<List<T>> ordered<T>(List<T> meaning, List<T> words) =>
-          names.isEmpty ? [meaning, words] : [words, meaning];
-
-      final verseIds = _fuse(
-        ordered([
-          for (final hit in byMeaning)
+      final ayahs = await ref.read(quranRepositoryProvider).ayahsByIds(
+        [
+          for (final hit in found.hits)
             if (hit.source == SemanticSources.quran)
               ?QuranRepository.ayahIdFor(hit.key),
-        ], await _verseMatches(ref, wordQueries)),
-      ).take(_limit).toList();
-
+        ],
+        translationIds: ref
+            .read(settingsControllerProvider)
+            .visibleTranslationIds,
+      );
+      final ayahByKey = {for (final ayah in ayahs) ayah.verseKey: ayah};
       final store = ref.read(hadithStoreProvider);
-      String hadithKey(HadithEntry e) => '${e.collection.id}:${e.number}';
-      final hadithById = <String, HadithEntry>{};
-      final hadithByMeaning = <String>[];
-      for (final hit in byMeaning) {
-        final collection = HadithCollection.byId(hit.source);
-        if (collection == null) continue;
-        if (store.byNumber(collection, hit.key) case final entry?) {
-          hadithById[hadithKey(entry)] = entry;
-          hadithByMeaning.add(hadithKey(entry));
+
+      AskAnswer? answerFor(SemanticHit hit) {
+        if (HadithCollection.byId(hit.source) case final collection?) {
+          final entry = store.byNumber(collection, hit.key);
+          return entry == null ? null : HadithAnswer(entry);
         }
+        final ayah = ayahByKey[hit.key];
+        return ayah == null ? null : VerseAnswer(ayah);
       }
-      final hadithByWords = <String>[];
-      for (final q in wordQueries) {
-        for (final entry in await store.search(
-          q,
-          collections: installed,
-          limit: _lexicalDepth,
-        )) {
-          hadithById[hadithKey(entry)] = entry;
-          hadithByWords.add(hadithKey(entry));
-        }
-        if (hadithByWords.length >= _lexicalDepth) break;
-      }
+
+      // "bukhari 5920" names its hadith: that one comes first.
+      final named = switch (parseHadithReference(query)) {
+        (collection: final collection?, :final number)
+            when installed.contains(collection) =>
+          store.find(collection, number),
+        _ => null,
+      };
 
       return AskResults(
-        verses: await ref
-            .read(quranRepositoryProvider)
-            .ayahsByIds(
-              verseIds,
-              translationIds: ref
-                  .read(settingsControllerProvider)
-                  .visibleTranslationIds,
-            ),
-        hadith: [
-          for (final key in _fuse(
-            ordered(
-              hadithByMeaning,
-              hadithByWords.take(_lexicalDepth).toList(),
-            ),
-          ).take(_limit))
-            hadithById[key]!,
+        answers: [
+          if (named != null) HadithAnswer(named),
+          for (final hit in found.hits)
+            if (hit.source != named?.collection.id || hit.key != named?.number)
+              ?answerFor(hit),
         ],
-        missingCollections: missing,
+        missingCollections: [
+          for (final c in HadithCollection.values)
+            if (!installed.contains(c)) c,
+        ],
+        correctedQuery: found.corrected,
       );
     });
-
-/// Verses the app's word search finds for [queries], in order, at most
-/// [_lexicalDepth].
-Future<List<int>> _verseMatches(Ref ref, List<String> queries) async {
-  final repository = ref.read(searchRepositoryProvider);
-  final translations = [
-    for (final e in await ref.read(editionsProvider.future)) e.id,
-  ];
-  final found = <int>{};
-  for (final q in queries) {
-    final results = await repository.search(q, translationIds: translations);
-    found.addAll(results.rankedAyahIds.take(_lexicalDepth));
-    if (found.length >= _lexicalDepth) break;
-  }
-  return found.take(_lexicalDepth).toList();
-}
-
-/// Reciprocal rank fusion: each list adds 1 / (k + rank) to an item's
-/// score. Best first; ties keep the first list's order.
-List<T> _fuse<T>(List<List<T>> rankings) {
-  final scores = <T, double>{};
-  for (final ranking in rankings) {
-    for (var rank = 0; rank < ranking.length; rank++) {
-      scores.update(
-        ranking[rank],
-        (s) => s + 1 / (_fusionK + rank),
-        ifAbsent: () => 1 / (_fusionK + rank),
-      );
-    }
-  }
-  // Map keys keep insertion order: the index breaks ties.
-  final order = [for (final (i, item) in scores.keys.indexed) (i, item)]
-    ..sort((a, b) {
-      final byScore = scores[b.$2]!.compareTo(scores[a.$2]!);
-      return byScore != 0 ? byScore : a.$1.compareTo(b.$1);
-    });
-  return [for (final (_, item) in order) item];
-}

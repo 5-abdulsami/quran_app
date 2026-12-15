@@ -1392,7 +1392,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get smartSearchAutoDownloadHint =>
-      'صرف وائی فائی پر، تقریباً 44 MB، تاکہ سوال بغیر انٹرنیٹ پوچھے جا سکیں۔';
+      'صرف وائی فائی پر، تقریباً 52 MB، تاکہ سوال بغیر انٹرنیٹ پوچھے جا سکیں۔';
 
   @override
   String get searchShowingResultsFor => 'نتائج برائے';

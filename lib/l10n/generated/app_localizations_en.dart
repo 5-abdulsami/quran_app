@@ -1398,7 +1398,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartSearchAutoDownloadHint =>
-      'On Wi-Fi only, about 44 MB, so asking questions works offline.';
+      'On Wi-Fi only, about 52 MB, so asking questions works offline.';
 
   @override
   String get searchShowingResultsFor => 'Showing results for';

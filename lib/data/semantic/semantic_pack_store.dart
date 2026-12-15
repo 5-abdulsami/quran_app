@@ -32,9 +32,9 @@ class SemanticPackInfo {
   Uri get url => Uri.parse('${AppConfig.smartSearchBaseUrl}/$fileName');
 
   static const current = SemanticPackInfo(
-    fileName: 'semantic-v1.bin',
-    bytes: 46319400,
-    sha256: 'ed9be7d2fd11e7318a3c9b3fbd06e3a1b0a461c7b7809221015d56e321907b1a',
+    fileName: 'semantic-v2.bin',
+    bytes: 54791927,
+    sha256: 'e7f9c7f1260db44a869ce8c3f7fc349be0467695652676ee5b9a04a1ce3cde49',
   );
 }
 

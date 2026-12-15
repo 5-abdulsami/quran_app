@@ -3,14 +3,25 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
-/// The smart search pack: a sentence encoder and the vectors of every ayah
-/// and hadith, in one file (written by tool/semantic/build_semantic_pack.py).
+import 'lexical_index.dart';
+
+/// The smart search pack: a sentence encoder, the vectors of every ayah and
+/// hadith, and a word index of them, in one file (written by
+/// tool/semantic/build_semantic_pack.py). Both indexes refer to a verse or
+/// hadith by its place in [entries].
 ///
 /// Layout (little-endian): "QSEM" | u32 format | u32 header length |
 /// header JSON | data. Sections start at 16-byte aligned offsets from the
 /// start of data, so float sections are read in place, without copying.
 class SemanticPack {
-  SemanticPack._(this.model, this.tokenizer, this._tensors, this.indexes);
+  SemanticPack._({
+    required this.model,
+    required this.tokenizer,
+    required Map<String, PackTensor> tensors,
+    required this.indexes,
+    required this.entries,
+    required this.lexical,
+  }) : _tensors = tensors;
 
   /// Reads a pack from its bytes. Throws [FormatException] for a file that
   /// is not a pack this app reads.
@@ -51,6 +62,18 @@ class SemanticPack {
       return Int8List.view(s.buffer, s.offsetInBytes, s.length);
     }
 
+    Uint16List u16s(Object? json) {
+      final s = section(json);
+      return Uint16List.view(s.buffer, s.offsetInBytes, s.length ~/ 2);
+    }
+
+    Uint32List u32s(Object? json) {
+      final s = section(json);
+      return Uint32List.view(s.buffer, s.offsetInBytes, s.length ~/ 4);
+    }
+
+    String text(Object? json) => utf8.decode(section(json));
+
     final tensors = <String, PackTensor>{
       for (final MapEntry(:key, :value)
           in (header['tensors'] as Map<String, dynamic>).entries)
@@ -67,11 +90,22 @@ class SemanticPack {
         },
     };
 
+    final lexical = header['lexical'] as Map<String, dynamic>;
+    final keys = (jsonDecode(text(lexical['keys'])) as List<dynamic>)
+        .cast<String>();
+    final entries = <(String, String)>[];
+    for (final [String source, int count]
+        in (lexical['entries'] as List<dynamic>).cast<List<dynamic>>()) {
+      for (var i = 0; i < count; i++) {
+        entries.add((source, keys[entries.length]));
+      }
+    }
+
     final dim = (header['model'] as Map<String, dynamic>)['hidden'] as int;
     final tokenizer = header['tokenizer'] as Map<String, dynamic>;
     return SemanticPack._(
-      EncoderConfig.fromJson(header['model'] as Map<String, dynamic>),
-      TokenizerSpec(
+      model: EncoderConfig.fromJson(header['model'] as Map<String, dynamic>),
+      tokenizer: TokenizerSpec(
         pieces: [
           for (final [String piece, num score]
               in (jsonDecode(utf8.decode(section(tokenizer['pieces'])))
@@ -83,14 +117,27 @@ class SemanticPack {
         bosId: tokenizer['bosId'] as int,
         eosId: tokenizer['eosId'] as int,
       ),
-      tensors,
-      [
+      tensors: tensors,
+      entries: entries,
+      lexical: LexicalIndex(
+        terms: text(lexical['terms']).split('\n'),
+        starts: u32s(lexical['starts']),
+        numbers: u16s(lexical['numbers']),
+        impacts: section(lexical['impacts']),
+        words: {
+          for (final line in text(lexical['words']).split('\n'))
+            if (line.split(' ') case [final word, final count])
+              word: int.parse(count),
+        },
+        realWords: text(lexical['realWords']).split('\n').toSet(),
+      ),
+      indexes: [
         for (final i
             in (header['indexes'] as List<dynamic>)
                 .cast<Map<String, dynamic>>())
           PackIndex(
             source: i['source'] as String,
-            keys: (i['keys'] as List<dynamic>).cast<String>(),
+            entries: u16s(i['rows']),
             dim: dim,
             vectors: int8s(i['vectors']),
             scales: floats(i['scales']),
@@ -100,12 +147,16 @@ class SemanticPack {
   }
 
   /// The pack layout this app reads.
-  static const formatVersion = 1;
+  static const formatVersion = 2;
 
   final EncoderConfig model;
   final TokenizerSpec tokenizer;
   final Map<String, PackTensor> _tensors;
   final List<PackIndex> indexes;
+
+  /// Every verse and hadith: (source, key), by number.
+  final List<(String, String)> entries;
+  final LexicalIndex lexical;
 
   T tensor<T extends PackTensor>(String name) => switch (_tensors[name]) {
     final T t => t,
@@ -207,14 +258,13 @@ final class QuantizedMatrix extends PackTensor {
   }
 }
 
-/// One source's vectors (int8, one scale per row), with each row's key: a
-/// verse key ("2:251") or a hadith number ("833a"). A key may have several
-/// rows (one per language).
+/// One source's vectors (int8, one scale per row), with the entry each row
+/// belongs to. An entry has a row per language, and more for a long text.
 @immutable
 class PackIndex {
   const PackIndex({
     required this.source,
-    required this.keys,
+    required this.entries,
     required this.dim,
     required this.vectors,
     required this.scales,
@@ -222,7 +272,7 @@ class PackIndex {
 
   /// "quran", or a hadith collection's id.
   final String source;
-  final List<String> keys;
+  final Uint16List entries;
   final int dim;
   final Int8List vectors;
   final Float32List scales;
