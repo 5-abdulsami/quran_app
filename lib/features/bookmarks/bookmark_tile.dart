@@ -5,6 +5,7 @@ import '../../domain/models/bookmark.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../reader/verse_actions.dart';
 
 /// What a bookmark's menu can do.
 enum BookmarkAction { editNote, editCollection }
@@ -42,6 +43,12 @@ class BookmarkTile extends StatelessWidget {
       label: l10n.verseSemantics(surah.nameSimple, ayah.ayahNumber),
       child: InkWell(
         onTap: onTap,
+        onLongPress: () => showVerseActions(
+          context,
+          ayah: ayah,
+          surah: surah,
+          showReadInContext: true,
+        ),
         child: Padding(
           // The menu brings its own 48 dp of space on the end side; without
           // it the Arabic needs the same margin as the start side.

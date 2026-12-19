@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/theme/translation_typography.dart';
 import '../bookmarks/bookmark_tile.dart';
+import 'hadith_actions.dart';
 import 'hadith_widgets.dart';
 
 /// A bookmarked hadith, laid out like a bookmarked verse: reference,
@@ -45,6 +46,9 @@ class HadithBookmarkTile extends StatelessWidget {
       label: title,
       child: InkWell(
         onTap: onTap,
+        onLongPress: entry == null
+            ? null
+            : () => showHadithActions(context, entry),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             16,

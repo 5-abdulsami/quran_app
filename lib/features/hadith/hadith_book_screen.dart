@@ -7,6 +7,8 @@ import '../../domain/models/hadith.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router.dart';
 import '../../ui/theme/translation_typography.dart';
+import '../../ui/widgets/selectable_paragraphs.dart';
+import 'hadith_actions.dart';
 import 'hadith_providers.dart';
 import 'hadith_widgets.dart';
 
@@ -80,20 +82,24 @@ class _ChapterHeading extends StatelessWidget {
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (chapter.arabic.isNotEmpty)
-            HadithArabicText(chapter.arabic, fontSize: 24),
-          if (chapter.english.isNotEmpty)
-            Text(
-              chapter.english,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
+      child: SelectionArea(
+        child: SelectableParagraphs(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (chapter.arabic.isNotEmpty)
+                HadithArabicText(chapter.arabic, fontSize: 24),
+              if (chapter.english.isNotEmpty)
+                Text(
+                  chapter.english,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -124,6 +130,7 @@ class _HadithTile extends ConsumerWidget {
       key: ValueKey('hadith-${entry.number}'),
       onTap: () =>
           context.push(AppRoutes.hadithEntry(entry.collection, entry.number)),
+      onLongPress: () => showHadithActions(context, entry),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: Column(

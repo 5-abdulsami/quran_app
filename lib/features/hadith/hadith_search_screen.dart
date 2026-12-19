@@ -9,6 +9,7 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/theme/translation_typography.dart';
+import 'hadith_actions.dart';
 import 'hadith_providers.dart';
 import 'hadith_widgets.dart';
 
@@ -124,7 +125,8 @@ class _Message extends StatelessWidget {
   );
 }
 
-/// A found hadith: its citation and grade, and the start of its text.
+/// A found hadith: its citation and grade, and the start of its text. A long
+/// press opens its actions (copy, share, bookmark).
 class HadithResultTile extends StatelessWidget {
   const HadithResultTile({required this.entry, this.onTap, super.key});
 
@@ -171,6 +173,10 @@ class HadithResultTile extends StatelessWidget {
           () => context.push(
             AppRoutes.hadithEntry(entry.collection, entry.number),
           ),
+      onLongPress: () {
+        dismissKeyboard();
+        showHadithActions(context, entry);
+      },
     );
   }
 }

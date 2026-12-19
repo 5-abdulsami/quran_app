@@ -75,7 +75,8 @@ class TinyPackBuilder {
   }
 
   /// Adds one source's rows: each key with its (unit-length) vector, and
-  /// the [texts] its word index holds. Add sources in order.
+  /// the [texts] its word index holds (a filler word where none is given: a
+  /// real word index is never empty). Add sources in order.
   void index(
     String source,
     List<(String, Float32List)> rows, {
@@ -83,7 +84,7 @@ class TinyPackBuilder {
   }) {
     final first = _entries.values.fold(0, (n, e) => n + e.length);
     final entries = _entries[source] = {
-      for (final (key, _) in rows) key: texts[key] ?? '',
+      for (final (key, _) in rows) key: texts[key] ?? 'filler',
     };
     final keys = entries.keys.toList();
     final values = Int8List(rows.length * hidden);

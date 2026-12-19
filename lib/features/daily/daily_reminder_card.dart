@@ -20,6 +20,7 @@ import '../../ui/widgets/attribution_text.dart';
 import '../../ui/widgets/expandable_section.dart';
 import '../../ui/widgets/ornament_divider.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/selectable_paragraphs.dart';
 import '../../ui/widgets/translation_credit.dart';
 import '../../ui/widgets/translation_text.dart';
 import '../hadith/hadith_image.dart';
@@ -220,7 +221,12 @@ class _HadithCard extends ConsumerWidget {
           secondChild: Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: _SourcePaper(
-              child: _HadithArabic(hadith.arabic, fontSize: arabicSize),
+              // Still in the tree while hidden: "Select all" must skip it.
+              child: showArabic
+                  ? _HadithArabic(hadith.arabic, fontSize: arabicSize)
+                  : SelectionContainer.disabled(
+                      child: _HadithArabic(hadith.arabic, fontSize: arabicSize),
+                    ),
             ),
           ),
         ),
@@ -416,9 +422,11 @@ class _DailyCardFrame extends ConsumerWidget {
               // the home screen.
               child: ExpandableSection(
                 child: SelectionArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: body,
+                  child: SelectableParagraphs(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: body,
+                    ),
                   ),
                 ),
               ),

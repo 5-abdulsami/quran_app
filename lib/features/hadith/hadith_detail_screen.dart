@@ -11,7 +11,9 @@ import '../../providers.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/readable_width.dart';
+import '../../ui/widgets/selectable_paragraphs.dart';
 import '../settings/settings_controller.dart';
+import 'hadith_actions.dart';
 import 'hadith_image.dart';
 import 'hadith_providers.dart';
 import 'hadith_widgets.dart';
@@ -35,6 +37,7 @@ class HadithDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
+  final _selection = GlobalKey<SelectionAreaState>();
   PageController? _pages;
   int _index = 0;
 
@@ -155,17 +158,25 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
           ),
         ],
       ),
-      body: PageView.builder(
-        key: const ValueKey('hadith-pages'),
-        controller: _pages,
-        itemCount: hadiths.length,
-        onPageChanged: (index) {
-          setState(() => _index = index);
-          _shown(hadiths[index]);
-        },
-        itemBuilder: (context, index) => _HadithPage(
-          entry: hadiths[index],
-          chapter: chapters[hadiths[index].chapter],
+      // Everything on the page can be selected and copied. Around the pages,
+      // never inside one: an area inside would take the sideways swipe.
+      body: SelectionArea(
+        key: _selection,
+        child: PageView.builder(
+          key: const ValueKey('hadith-pages'),
+          controller: _pages,
+          itemCount: hadiths.length,
+          onPageChanged: (index) {
+            _selection.currentState?.selectableRegion
+              ?..hideToolbar()
+              ..clearSelection();
+            setState(() => _index = index);
+            _shown(hadiths[index]);
+          },
+          itemBuilder: (context, index) => _HadithPage(
+            entry: hadiths[index],
+            chapter: chapters[hadiths[index].chapter],
+          ),
         ),
       ),
     );
@@ -185,10 +196,10 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
     final s = ref.read(settingsControllerProvider);
     return hadithPayload(
       arabic: s.hadithArabic ? entry.arabic : null,
-      translation: [
-        if (s.hadithUrdu && entry.urdu != null) entry.urdu!,
-        if (s.hadithEnglish || entry.urdu == null) entry.english,
-      ].join('\n\n'),
+      // Arabic alone when that is all the reader shows.
+      translation: s.hadithArabic && !s.hadithUrdu && !s.hadithEnglish
+          ? null
+          : hadithTranslation(s, entry),
       citation: entry.citation,
       source: entry.source,
     );
@@ -226,42 +237,50 @@ class _HadithPage extends StatelessWidget {
       key: ValueKey('hadith-page-${entry.number}'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: readableChildren([
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${l10n.hadithBookNumber(entry.book)}'
-                '${chapter == null || chapter.number.isEmpty ? '' : ' · ${l10n.hadithChapter} ${chapter.number}'}',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.primary,
+        SelectableParagraphs(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${l10n.hadithBookNumber(entry.book)}'
+                      '${chapter == null || chapter.number.isEmpty ? '' : ' · ${l10n.hadithChapter} ${chapter.number}'}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ),
+                  HadithGradeChip(entry: entry),
+                ],
+              ),
+              if (chapter != null &&
+                  (chapter.arabic.isNotEmpty ||
+                      chapter.english.isNotEmpty)) ...[
+                const SizedBox(height: 8),
+                if (chapter.arabic.isNotEmpty)
+                  HadithArabicText(chapter.arabic, fontSize: 26),
+                if (chapter.english.isNotEmpty)
+                  Text(
+                    chapter.english,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+              const Divider(height: 28),
+              HadithTexts(entry: entry),
+              const SizedBox(height: 16),
+              Text(
+                l10n.hadithTranslationCredit(
+                  _englishTranslator(entry.collection),
+                  _urduTranslator(entry.collection),
                 ),
+                style: muted,
               ),
-            ),
-            HadithGradeChip(entry: entry),
-          ],
-        ),
-        if (chapter != null &&
-            (chapter.arabic.isNotEmpty || chapter.english.isNotEmpty)) ...[
-          const SizedBox(height: 8),
-          if (chapter.arabic.isNotEmpty)
-            HadithArabicText(chapter.arabic, fontSize: 26),
-          if (chapter.english.isNotEmpty)
-            Text(
-              chapter.english,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-        const Divider(height: 28),
-        HadithTexts(entry: entry),
-        const SizedBox(height: 16),
-        Text(
-          l10n.hadithTranslationCredit(
-            _englishTranslator(entry.collection),
-            _urduTranslator(entry.collection),
+            ],
           ),
-          style: muted,
         ),
       ]),
     );

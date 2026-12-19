@@ -10,6 +10,7 @@ import '../../providers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../../ui/theme/translation_typography.dart';
+import '../../ui/widgets/selectable_paragraphs.dart';
 
 /// A verse's words, each with its Urdu meaning.
 final wordMeaningsProvider = FutureProvider.autoDispose
@@ -96,7 +97,8 @@ class _WordByWord extends ConsumerWidget {
   }
 }
 
-/// One word: the Arabic, and under it the meaning.
+/// One word: the Arabic, and under it the meaning. Each card is selected on
+/// its own: a selection across cards would copy the words left to right.
 class WordCard extends StatelessWidget {
   const WordCard({required this.word, super.key});
 
@@ -124,34 +126,38 @@ class WordCard extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                word.arabic,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                locale: QuranTypography.locale,
-                style: QuranTypography.style(
-                  font: _arabicFont,
-                  fontSize: 26,
-                  color: colors.quranText,
-                ).copyWith(height: 2),
-              ),
-              if (word.meaning.isNotEmpty)
-                Text(
-                  TranslationTypography.displayText(word.meaning, script),
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: TranslationTypography.style(
-                    context,
-                    language: 'ur',
-                    isRtl: true,
-                    fontSize: 14,
-                    base: TextStyle(color: scheme.primary),
+          child: SelectionArea(
+            child: SelectableParagraphs(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    word.arabic,
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    locale: QuranTypography.locale,
+                    style: QuranTypography.style(
+                      font: _arabicFont,
+                      fontSize: 26,
+                      color: colors.quranText,
+                    ).copyWith(height: 2),
                   ),
-                ),
-            ],
+                  if (word.meaning.isNotEmpty)
+                    Text(
+                      TranslationTypography.displayText(word.meaning, script),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: TranslationTypography.style(
+                        context,
+                        language: 'ur',
+                        isRtl: true,
+                        fontSize: 14,
+                        base: TextStyle(color: scheme.primary),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

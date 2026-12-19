@@ -125,6 +125,8 @@ class _GoToFieldState extends ConsumerState<GoToField> {
       decoration: InputDecoration(
         labelText: l10n.goToVerseOrHadith,
         hintText: l10n.goToVerseOrHadithHint,
+        // Only a question makes the field taller, never the hint.
+        hintMaxLines: 1,
         errorText: _error,
         prefixIcon: const Icon(Icons.auto_awesome_outlined),
         suffixIcon: IconButton(

@@ -7,6 +7,7 @@ import '../../ui/l10n_labels.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/number_medallion.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/selectable_paragraphs.dart';
 import '../../ui/widgets/translation_text.dart';
 
 /// Whether a verse is the one being recited.
@@ -89,92 +90,94 @@ class AyahTile extends StatelessWidget {
               ? colors.highlight
               : Colors.transparent,
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Tooltip(
-                    message: l10n.openDetail,
-                    child: InkResponse(
-                      key: numberKeyFor(ayah.verseKey),
-                      onTap: onOpenDetail,
-                      radius: 24,
-                      child: Semantics(
-                        button: true,
-                        label: '${l10n.openDetail} ${ayah.verseKey}',
-                        excludeSemantics: true,
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: NumberMedallion(ayah.ayahNumber, size: 40),
+          child: SelectableParagraphs(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Tooltip(
+                      message: l10n.openDetail,
+                      child: InkResponse(
+                        key: numberKeyFor(ayah.verseKey),
+                        onTap: onOpenDetail,
+                        radius: 24,
+                        child: Semantics(
+                          button: true,
+                          label: '${l10n.openDetail} ${ayah.verseKey}',
+                          excludeSemantics: true,
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: NumberMedallion(ayah.ayahNumber, size: 40),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: switch (ayah.sajdahType) {
-                        final sajdah? => _SajdahBadge(
-                          label: l10n.sajdah(sajdah),
-                        ),
-                        null => const SizedBox.shrink(),
-                      },
-                    ),
-                  ),
-                  if (bookmarked)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        Icons.bookmark,
-                        size: 20,
-                        color: theme.colorScheme.primary,
-                        semanticLabel: l10n.bookmarkVerse,
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: switch (ayah.sajdahType) {
+                          final sajdah? => _SajdahBadge(
+                            label: l10n.sajdah(sajdah),
+                          ),
+                          null => const SizedBox.shrink(),
+                        },
                       ),
                     ),
-                  if (onPlay case final onPlay?)
+                    if (bookmarked)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          Icons.bookmark,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                          semanticLabel: l10n.bookmarkVerse,
+                        ),
+                      ),
+                    if (onPlay case final onPlay?)
+                      IconButton(
+                        icon: Icon(
+                          recitation == AyahRecitation.playing
+                              ? Icons.pause_circle_outline
+                              : Icons.play_circle_outline,
+                        ),
+                        tooltip: recitation == AyahRecitation.playing
+                            ? l10n.pause
+                            : l10n.playFromHere,
+                        onPressed: onPlay,
+                      ),
                     IconButton(
-                      icon: Icon(
-                        recitation == AyahRecitation.playing
-                            ? Icons.pause_circle_outline
-                            : Icons.play_circle_outline,
-                      ),
-                      tooltip: recitation == AyahRecitation.playing
-                          ? l10n.pause
-                          : l10n.playFromHere,
-                      onPressed: onPlay,
+                      icon: const Icon(Icons.more_horiz),
+                      tooltip: l10n.verseActions,
+                      onPressed: onActions,
                     ),
-                  IconButton(
-                    icon: const Icon(Icons.more_horiz),
-                    tooltip: l10n.verseActions,
-                    onPressed: onActions,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
-                child: QuranText.ayah(ayah, fontSize: arabicFontSize),
-              ),
-              for (final translation in ayah.translations)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 4,
-                    top: 12,
-                    end: 12,
-                  ),
-                  child: TranslationText(
-                    translation.text,
-                    language: translation.language,
-                    isRtl: translation.isRtl,
-                    fontSize: translationFontSize,
-                    label: ayah.translations.length > 1
-                        ? editionNames[translation.editionId]
-                        : null,
-                  ),
+                  ],
                 ),
-            ],
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
+                  child: QuranText.ayah(ayah, fontSize: arabicFontSize),
+                ),
+                for (final translation in ayah.translations)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 4,
+                      top: 12,
+                      end: 12,
+                    ),
+                    child: TranslationText(
+                      translation.text,
+                      language: translation.language,
+                      isRtl: translation.isRtl,
+                      fontSize: translationFontSize,
+                      label: ayah.translations.length > 1
+                          ? editionNames[translation.editionId]
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
