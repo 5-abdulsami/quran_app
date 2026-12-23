@@ -170,4 +170,27 @@ void main() {
       await fresh.close();
     },
   );
+
+  test('a download that now comes with the app gives way to it', () async {
+    await serviceWith(quranResponse()).download(
+      const AvailableEdition(
+        id: 'ur.maududi',
+        language: 'ur',
+        name: 'x',
+        englishName: 'x',
+        direction: 'rtl',
+      ),
+    );
+    final fresh = await openBundledContentDb();
+    await TranslationDownloadService.restoreDownloaded(
+      fresh,
+      storeDirectory: store,
+    );
+    final edition = await (fresh.select(
+      fresh.translationEditionTable,
+    )..where((t) => t.id.equals('ur.maududi'))).getSingle();
+    expect(edition.bundled, isTrue);
+    expect(store.listSync(), isEmpty);
+    await fresh.close();
+  });
 }

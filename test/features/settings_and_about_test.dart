@@ -9,6 +9,7 @@ import 'package:quran_app/ui/app_shell.dart';
 import 'package:quran_app/ui/theme/app_theme.dart';
 import 'package:quran_app/ui/theme/quran_typography.dart';
 import 'package:quran_app/ui/widgets/quran_text.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 
@@ -169,7 +170,7 @@ void main() {
         .map((t) => t.editionId)
         .toList();
     // Urdu is the default translation.
-    expect(shown(), ['ur.jalandhry']);
+    expect(shown(), ['ur.maududi']);
     expect(
       tester
           .widget<AyahTile>(find.byType(AyahTile).first)
@@ -194,16 +195,16 @@ void main() {
     }
 
     await pick('Saheeh International'); // add English
-    expect(shown(), ['ur.jalandhry', 'en.sahih']);
+    expect(shown(), ['ur.maududi', 'en.sahih']);
 
-    await pick('Fateh Muhammad Jalandhry'); // remove Urdu, English only
+    await pick("Abul A'ala Maududi"); // remove Urdu, English only
     expect(shown(), ['en.sahih']);
 
     await pick('Saheeh International'); // the last one: Arabic only
     expect(shown(), isEmpty);
 
-    await pick('Fateh Muhammad Jalandhry'); // back: exactly what was picked
-    expect(shown(), ['ur.jalandhry']);
+    await pick("Abul A'ala Maududi"); // back: exactly what was picked
+    expect(shown(), ['ur.maududi']);
     await app.dispose(tester);
   });
 }
@@ -299,6 +300,18 @@ void quranFontTests() {
       verseStyle(tester).fontFamily,
       QuranFonts.of(AppSettings.defaults.quranFont).family,
     );
+    await app.dispose(tester);
+  });
+
+  testWidgets('the language is chosen from a sheet', (tester) async {
+    final app = await TestApp.pump(tester, location: '/settings');
+    await tester.tap(find.text('Language'));
+    await app.settle(tester);
+    await tester.tap(find.byKey(const ValueKey('language-ur')));
+    await app.settle(tester);
+    expect(find.byType(BottomSheet), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('settings.language'), 'ur');
     await app.dispose(tester);
   });
 }

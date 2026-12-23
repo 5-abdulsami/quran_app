@@ -134,9 +134,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'ابھی کوئی حدیث محفوظ نہیں۔ کسی بھی حدیث پر بک مارک دبا کر اسے یہاں رکھیں۔';
 
   @override
-  String get readInCollection => 'مجموعے میں پڑھیں';
-
-  @override
   String get hadithChapter => 'باب';
 
   @override
@@ -223,9 +220,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get qibla => 'قبلہ';
-
-  @override
-  String get qiblaSubtitle => 'مکہ مکرمہ کی سمت';
 
   @override
   String get qiblaFacing => 'آپ کا رخ قبلہ کی طرف ہے';
@@ -658,6 +652,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get language => 'زبان';
 
   @override
+  String get languageEnglish => 'انگریزی';
+
+  @override
+  String get languageUrdu => 'اردو';
+
+  @override
+  String get languageArabic => 'عربی';
+
+  @override
   String get reading => 'مطالعہ';
 
   @override
@@ -1084,9 +1087,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get hijriAdjustment => 'ہجری تاریخ میں ردوبدل';
 
   @override
-  String get hijriAdjustmentHint => 'اپنی مقامی رؤیتِ ہلال کے مطابق کریں';
-
-  @override
   String get hijriAdjustmentNone => 'کوئی ردوبدل نہیں';
 
   @override
@@ -1343,9 +1343,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get urduFont => 'اردو خط';
 
   @override
-  String get urduFontHint => 'اردو ترجمے اور حدیث کے لیے';
-
-  @override
   String get urduFontNastaliq => 'نستعلیق';
 
   @override
@@ -1400,4 +1397,212 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get downloadNoSpace =>
       'فون میں کافی جگہ نہیں۔ کچھ جگہ خالی کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get fajrAlarm => 'فجر الارم';
+
+  @override
+  String get fajrAlarmHint => 'فجر کے لیے جاگیں، اذان یا رنگ ٹون کے ساتھ';
+
+  @override
+  String get calendar => 'کیلنڈر';
+
+  @override
+  String get namesOfAllah => 'اللہ کے 99 نام';
+
+  @override
+  String get namesShort => '99 نام';
+
+  @override
+  String get namesSource => 'جامع ترمذی 3507 کی ترتیب کے مطابق';
+
+  @override
+  String get namesCredit =>
+      'فہرست اور معانی: asmaulhusna پروجیکٹ (MIT لائسنس)، چند معانی دوسری شائع شدہ فہرستوں سے درست کیے گئے۔ ترتیب جامع ترمذی 3507 کے مطابق۔';
+
+  @override
+  String get fajrToday => 'آج فجر';
+
+  @override
+  String get fajrTomorrow => 'کل فجر';
+
+  @override
+  String get fajrNeedsLocation =>
+      'آپ کے مقام پر فجر کا وقت معلوم کرنے کے لیے مقام کی اجازت دیں۔ آپ کا مقام اسی فون پر رہتا ہے۔';
+
+  @override
+  String get fajrLocationOff => 'فجر کا وقت معلوم کرنے کے لیے لوکیشن آن کریں۔';
+
+  @override
+  String get fajrLocationFailed =>
+      'آپ کا مقام معلوم نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get alarmAtFajr => 'فجر کے وقت';
+
+  @override
+  String get alarmAtFajrHint => 'سال بھر فجر کے بدلتے وقت کے ساتھ چلتا ہے';
+
+  @override
+  String get alarmSetTime => 'وقت چنیں';
+
+  @override
+  String get alarmOff => 'الارم بند ہے';
+
+  @override
+  String get alarmTurnOn => 'الارم آن کریں';
+
+  @override
+  String get alarmRepeat => 'دہرائیں';
+
+  @override
+  String get alarmEveryDay => 'ہر روز';
+
+  @override
+  String get alarmOnce => 'ایک بار';
+
+  @override
+  String get alarmTask => 'بند کرنے کا طریقہ';
+
+  @override
+  String get alarmTaskPhrase => 'جملہ';
+
+  @override
+  String get alarmTaskPhraseHint => '3 مختصر جملے بغیر غلطی کے لکھیں';
+
+  @override
+  String get alarmTaskShake => 'ہلائیں';
+
+  @override
+  String get alarmTaskShakeHint => 'فون کو 20 بار ہلائیں';
+
+  @override
+  String get alarmTaskAyah => 'آیت';
+
+  @override
+  String get alarmTaskAyahHint => '3 مختصر آیات کے الفاظ ترتیب سے چھوئیں';
+
+  @override
+  String get alarmTaskTry => 'آزمائیں';
+
+  @override
+  String get alarmSound => 'آواز';
+
+  @override
+  String get alarmSoundHint =>
+      'سننے کے لیے آواز کو چھوئیں۔ آواز فون کے الارم والیوم پر چلے گی۔';
+
+  @override
+  String get soundAdhan => 'اذان';
+
+  @override
+  String get soundChimes => 'صبح کی گھنٹیاں';
+
+  @override
+  String get soundSunrise => 'طلوع';
+
+  @override
+  String get soundMarimba => 'مارمبا';
+
+  @override
+  String get soundBell => 'الارم کی گھنٹی';
+
+  @override
+  String get soundBeep => 'ڈیجیٹل بیپ';
+
+  @override
+  String get soundPhone => 'فون کی الارم آواز';
+
+  @override
+  String get alarmSnooze => 'اسنوز';
+
+  @override
+  String get alarmSnoozeFor => 'اسنوز کا وقت';
+
+  @override
+  String alarmSnoozeButton(int minutes) {
+    return '$minutes منٹ اسنوز';
+  }
+
+  @override
+  String get alarmSnoozedUntil => 'اسنوز، دوبارہ وقت:';
+
+  @override
+  String get alarmTurnOff => 'بند کریں';
+
+  @override
+  String get alarmNotificationBody => 'بند کرنے کے لیے چھوئیں';
+
+  @override
+  String alarmRingsIn(int hours, int minutes) {
+    return '$hours گھنٹے $minutes منٹ میں بجے گا';
+  }
+
+  @override
+  String alarmPhraseOf(int n, int total) {
+    return 'جملہ $n از $total';
+  }
+
+  @override
+  String get alarmPhraseTypeHere => 'یہاں لکھیں';
+
+  @override
+  String get alarmPhraseOnTrack => 'ابھی تک کوئی غلطی نہیں';
+
+  @override
+  String get alarmPhraseMistake => 'کہیں غلطی ہے۔ آخری حروف دیکھیں۔';
+
+  @override
+  String get alarmPhrase1 => 'Namaz neend se behtar hai';
+
+  @override
+  String get alarmPhrase2 => 'Alhamdulillah jis ne hamein zindagi di';
+
+  @override
+  String get alarmPhrase3 => 'Ay mere Rab, mera ilm barha de';
+
+  @override
+  String get alarmShakePrompt => 'اپنا فون ہلائیں';
+
+  @override
+  String alarmAyahOf(int n, int total) {
+    return 'آیت $n از $total';
+  }
+
+  @override
+  String get alarmAyahPrompt => 'الفاظ کو دائیں طرف سے ترتیب سے چھوئیں';
+
+  @override
+  String get alarmAyahWrong => 'اگلا لفظ کوئی اور ہے';
+
+  @override
+  String get alarmNeedExact => 'الارم کی اجازت دیں تاکہ یہ وقت پر بجے۔';
+
+  @override
+  String get alarmNeedNotifications =>
+      'اطلاعات کی اجازت دیں تاکہ الارم نظر آئے۔';
+
+  @override
+  String get alarmNeedFullScreen =>
+      'فل اسکرین اطلاعات کی اجازت دیں تاکہ الارم لاک اسکرین پر کھلے۔';
+
+  @override
+  String get alarmNeedVolume => 'فون کا الارم والیوم بند ہے۔ اسے بڑھائیں۔';
+
+  @override
+  String get alarmNeedLockScreen =>
+      'اس فون پر ایپ کے لیے “Show on Lock screen” اور “Autostart” بھی آن کریں۔';
+
+  @override
+  String get alarmAllow => 'اجازت دیں';
+
+  @override
+  String get alarmDone => 'ہو گیا';
+
+  @override
+  String get alarmNotSet => 'الارم نہیں لگ سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get alarmSoundCredit =>
+      'اذان assabile.com سے لی گئی ہے۔ رنگ ٹونز اسی ایپ کے لیے بنائی گئی ہیں۔';
 }

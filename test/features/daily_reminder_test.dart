@@ -122,22 +122,27 @@ void main() {
       await app.settle(tester);
     }
 
-    testWidgets('turning the reminder on asks, then schedules a month', (
+    testWidgets('it is on once notifications are allowed, asked for once', (
       tester,
     ) async {
       final app = await TestApp.pump(tester, location: '/settings');
       // Reminders are kept in step from a few seconds after launch.
       await tester.pump(const Duration(seconds: 5));
-      await showReminder(tester, app);
-      expect(app.reminders.scheduled, isEmpty);
-
-      await tester.tap(find.byKey(const ValueKey('daily-reminder')));
       await app.settle(tester);
+      await showReminder(tester, app);
       expect(app.reminders.permissionRequests, 1);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('settings.daily.reminder'), isTrue);
+      expect(prefs.getBool('notifications.asked'), isTrue);
       expect(app.reminders.scheduled, hasLength(ReminderPlanner.days));
       expect(app.reminders.channelName, 'Daily reminder');
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('daily-reminder')),
+            )
+            .value,
+        isTrue,
+      );
       expect(find.text('9:00 AM'), findsOneWidget);
 
       // A new time moves every reminder.
@@ -169,13 +174,14 @@ void main() {
         location: '/settings',
         reminders: FakeReminderScheduler(allowed: false),
       );
+      await tester.pump(const Duration(seconds: 5));
+      await app.settle(tester);
       await showReminder(tester, app);
       await tester.tap(find.byKey(const ValueKey('daily-reminder')));
       await app.settle(tester);
       expect(find.textContaining('Notifications are off'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('settings.daily.reminder'), isNull);
-      expect(app.reminders.scheduled, isEmpty);
       expect(
         tester
             .widget<ListTile>(find.byKey(const ValueKey('reminder-time')))

@@ -2,7 +2,7 @@ name: quran_app
 description: "Quran Urdu: an offline-first Quran reader with Urdu translation and audio."
 publish_to: 'none'
 
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ^3.10.3
@@ -49,6 +49,7 @@ dependencies:
   crypto: ^3.0.8
   flutter_compass: ^0.8.1
   geolocator: ^14.1.2
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +69,9 @@ flutter:
   assets:
     - assets/db/
     - assets/daily/
+    # The 99 Names of Allah (tool/names/build_names.py), and their licence.
+    - assets/names/
+    - assets/licenses/MIT-99-names.txt
     # Urdu word-by-word meanings, one file per surah.
     - assets/wbw/ur/
     - assets/fonts/LICENSE-kfgqpc-nastaleeq.txt

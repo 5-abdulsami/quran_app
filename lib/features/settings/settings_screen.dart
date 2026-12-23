@@ -11,24 +11,20 @@ import '../../domain/models/app_settings.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
+import '../../ui/language_names.dart';
 import '../../ui/system_ui.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/readable_width.dart';
+import '../alarm/alarm_providers.dart';
 import '../daily/daily_card_settings.dart';
 import '../reader/reader_controls.dart';
 import '../reader/reader_display_sheet.dart';
+import 'language_picker.dart';
 import 'settings_controller.dart';
 
 /// Appearance, language, reading preferences, translations and user data.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
-
-  /// Endonyms, so each language is recognisable whatever the UI language.
-  static const _languageNames = {
-    'en': 'English',
-    'ur': 'اردو',
-    'ar': 'العربية',
-  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,11 +67,12 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.language),
             title: Text(l10n.language),
-            subtitle: Text(
-              _languageNames[settings.languageCode] ?? l10n.themeSystem,
-            ),
+            subtitle: Text(switch (settings.languageCode) {
+              null => l10n.themeSystem,
+              final code => languageEndonym(code),
+            }),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => _pickLanguage(context, ref, settings.languageCode),
+            onTap: () => showLanguagePicker(context),
           ),
           _Section(l10n.reading),
           ListTile(
@@ -111,6 +108,17 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.recitation),
           ),
+          if (ref.watch(alarmSupportedProvider)) ...[
+            _Section(l10n.fajrAlarm),
+            ListTile(
+              key: const ValueKey('settings-alarm'),
+              leading: const Icon(Icons.alarm),
+              title: Text(l10n.fajrAlarm),
+              subtitle: Text(l10n.fajrAlarmHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.alarm),
+            ),
+          ],
           _Section(l10n.smartSearch),
           SwitchListTile(
             key: const ValueKey('smart-search-auto'),
@@ -148,43 +156,6 @@ class SettingsScreen extends ConsumerWidget {
         ]),
       ),
     );
-  }
-
-  /// Choose the UI language; null follows the device.
-  Future<void> _pickLanguage(
-    BuildContext context,
-    WidgetRef ref,
-    String? current,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final options = <(String?, String)>[
-      (null, l10n.themeSystem),
-      for (final MapEntry(key: code, value: name) in _languageNames.entries)
-        (code, name),
-    ];
-    final chosen = await showDialog<(String?,)>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.language),
-        children: [
-          for (final (code, name) in options)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop((code,)),
-              child: Row(
-                children: [
-                  Expanded(child: Text(name)),
-                  if (code == current) const Icon(Icons.check),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-    if (chosen != null) {
-      await ref
-          .read(settingsControllerProvider.notifier)
-          .setLanguage(chosen.$1);
-    }
   }
 
   Future<void> _exportBookmarks(BuildContext context, WidgetRef ref) async {

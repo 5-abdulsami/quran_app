@@ -156,7 +156,6 @@ class FontChoices extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.translate),
           title: Text(l10n.urduFont),
-          subtitle: Text(l10n.urduFontHint),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

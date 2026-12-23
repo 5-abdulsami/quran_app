@@ -11,7 +11,6 @@ import 'package:quran_app/domain/models/app_settings.dart';
 import 'package:quran_app/features/hadith/hadith_image.dart';
 import 'package:quran_app/features/share_image/verse_image.dart';
 import 'package:quran_app/features/surahs/surah_reader_screen.dart';
-import 'package:quran_app/providers.dart';
 import 'package:quran_app/ui/widgets/quran_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,21 +60,11 @@ void main() {
   final card = find.byKey(const ValueKey('daily-hadith'));
   final ayahCard = find.byKey(const ValueKey('daily-ayah'));
 
-  testWidgets('the hadith of the day: translation, reference, Arabic on '
-      'request, and its sunnah.com page', (tester) async {
+  testWidgets('the hadith of the day: translation, reference, and Arabic '
+      'on request', (tester) async {
     final (date, entry) = firstDayWith<DailyHadithEntry>();
     final hadith = entry.hadith;
-    final launched = <Uri>[];
-    final app = await TestApp.pump(
-      tester,
-      now: date,
-      overrides: [
-        externalLinkLauncherProvider.overrideWithValue((uri) async {
-          launched.add(uri);
-          return true;
-        }),
-      ],
-    );
+    final app = await TestApp.pump(tester, now: date);
 
     expect(card, findsOneWidget);
     expect(find.text('Hadith of the Day'), findsOneWidget);
@@ -123,29 +112,34 @@ void main() {
     expect(arabicState(), CrossFadeState.showFirst);
     expect(prefs.getBool('settings.daily.hadithArabic'), isFalse);
 
-    await tester.ensureVisible(find.text('Verify source'));
-    await tester.pump();
-    await tester.tap(find.text('Verify source'));
-    await app.settle(tester);
-    expect(launched, [hadith.sourceUrl]);
-
+    // Only the Arabic button: the source and the credits are elsewhere.
+    expect(find.text('Verify source'), findsNothing);
+    expect(find.text('Read in collection'), findsNothing);
     await app.dispose(tester);
   });
 
-  testWidgets('a link that cannot be opened says so', (tester) async {
-    final (date, _) = firstDayWith<DailyHadithEntry>();
+  testWidgets('a long hadith is open to begin with', (tester) async {
+    int length(DateTime day) => switch (entryOn(day)) {
+      DailyHadithEntry(:final hadith) =>
+        hadith.translationFor(['ur']).text.length,
+      _ => 0,
+    };
+    final longest = [
+      for (var i = 0; i < 120; i++) DateTime(2026, 1, 5 + i, 9),
+    ].reduce((a, b) => length(b) > length(a) ? b : a);
     final app = await TestApp.pump(
       tester,
-      now: date,
-      overrides: [
-        externalLinkLauncherProvider.overrideWithValue((_) async => false),
-      ],
+      now: longest,
+      prefs: {'settings.translationFontSize': 26.0},
     );
-    await tester.ensureVisible(find.text('Verify source'));
-    await tester.pump();
-    await tester.tap(find.text('Verify source'));
-    await app.settle(tester);
-    expect(find.text("Couldn't open the link."), findsOneWidget);
+    final toggle = find.descendant(
+      of: card,
+      matching: find.byKey(const ValueKey('expandable-toggle')),
+    );
+    expect(
+      find.descendant(of: toggle, matching: find.text('Show less')),
+      findsOneWidget,
+    );
     await app.dispose(tester);
   });
 
@@ -158,7 +152,7 @@ void main() {
         entry.surah,
         entry.fromAyah,
         entry.toAyah,
-        translationIds: const ['ur.jalandhry'],
+        translationIds: const ['ur.maududi'],
       ),
     ))!;
 
@@ -204,7 +198,12 @@ void main() {
     final expected = entryOn(friday)!;
     expect(expected.occasion, DailyOccasion.friday);
     final app = await TestApp.pump(tester, now: friday);
-    expect(expected is DailyHadithEntry ? card : ayahCard, findsOneWidget);
+    // Below the Friday card, it may start off screen.
+    await tester.scrollUntilVisible(
+      expected is DailyHadithEntry ? card : ayahCard,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     if (expected case DailyHadithEntry(:final hadith)) {
       expect(find.text(hadith.citation), findsOneWidget);
     }
@@ -229,7 +228,6 @@ void main() {
       prefs: {'settings.language': 'ur'},
     );
     expect(find.text('آج کی حدیث'), findsOneWidget);
-    expect(find.text('حوالہ دیکھیں'), findsOneWidget);
     await app.dispose(tester);
   });
 
@@ -238,7 +236,9 @@ void main() {
     'Urdu translation: Maulana Muhammad Dawood Raz',
     'Urdu translation: Sultan Mahmood Jalalpuri',
   ]) {
-    testWidgets('a hadith reads in Urdu, credited: $source', (tester) async {
+    testWidgets('a hadith reads in Urdu, without its credit: $source', (
+      tester,
+    ) async {
       final (date, entry) = firstHadithDay(source: source);
       final urdu = entry.hadith.translationFor(['ur']);
       expect(urdu.language, 'ur');
@@ -265,7 +265,7 @@ void main() {
         );
         expect(
           find.descendant(of: card, matching: find.text(source)),
-          findsOneWidget,
+          findsNothing,
         );
         await app.dispose(tester);
       }

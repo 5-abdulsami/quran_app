@@ -6,7 +6,7 @@ standalone port of the Quran reader in the IslamIndex web app
 this app never contacts its server or database.
 
 - The complete Quran (Uthmani script, AlQuran.cloud `quran-uthmani`) with
-  Saheeh International (English) and Fateh Muhammad Jalandhry (Urdu) bundled.
+  Saheeh International (English) and Abul A'ala Maududi and Fateh Muhammad Jalandhry (Urdu) bundled.
 - It works fully offline. The only network use is optionally downloading
   more translations and streaming or downloading recitation audio.
 - Recitation (EveryAyah.com): seven Arabic reciters and an Urdu translation

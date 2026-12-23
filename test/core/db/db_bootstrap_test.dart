@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/core/db/db_bootstrap.dart';
 import 'package:quran_app/core/db/user_db.dart';
 
+import '../../helpers/test_databases.dart';
+
 void main() {
   late Directory dataDir;
   late String manifestJson;
@@ -16,6 +18,8 @@ void main() {
     dataDir = await Directory.systemTemp.createTemp('quran_bootstrap_');
     manifestJson = File('assets/db/manifest.json').readAsStringSync();
   });
+
+  tearDown(() => deleteTemporary(dataDir));
 
   DbBootstrap bootstrap() => DbBootstrap(
     dataDirectory: dataDir,

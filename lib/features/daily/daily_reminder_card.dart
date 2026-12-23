@@ -8,23 +8,17 @@ import '../../core/quran/citation.dart';
 import '../../core/quran/references.dart';
 import '../../core/text/direction.dart';
 import '../../domain/models/ayah.dart';
-import '../../domain/models/translation_edition.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
-import '../../ui/toast.dart';
-import '../../ui/widgets/attribution_text.dart';
 import '../../ui/widgets/expandable_section.dart';
 import '../../ui/widgets/ornament_divider.dart';
 import '../../ui/widgets/quran_text.dart';
 import '../../ui/widgets/selectable_paragraphs.dart';
-import '../../ui/widgets/translation_credit.dart';
 import '../../ui/widgets/translation_text.dart';
 import '../hadith/hadith_image.dart';
-import '../hadith/hadith_providers.dart';
 import '../settings/settings_controller.dart';
 import '../share_image/verse_image.dart';
 import 'daily_providers.dart';
@@ -83,11 +77,6 @@ class _AyahCard extends ConsumerWidget {
     final arabicSize = ref.watch(
       settingsControllerProvider.select((s) => s.arabicFontSize),
     );
-    final editions = {
-      for (final e
-          in ref.watch(editionsProvider).value ?? const <TranslationEdition>[])
-        e.id: e,
-    };
     final surah = reminder.surah;
     final ayahs = reminder.ayahs;
     final label = verseRangeLabel(
@@ -134,16 +123,13 @@ class _AyahCard extends ConsumerWidget {
             ],
           ),
         ),
-        for (final MapEntry(key: editionId, value: parts)
-            in translations.entries) ...[
+        for (final parts in translations.values) ...[
           const SizedBox(height: 12),
           _DailyTranslation(
             text: parts.map((t) => t.text).join(' '),
             language: parts.first.language,
             isRtl: parts.first.isRtl,
           ),
-          if (editions[editionId] case final edition?)
-            TranslationCredit(edition),
         ],
       ],
       reference: Text(
@@ -180,18 +166,12 @@ class _HadithCard extends ConsumerWidget {
       ),
     );
     final translation = hadith.translationFor(_languages);
-    final messenger = ScaffoldMessenger.of(context);
-    final launch = ref.read(externalLinkLauncherProvider);
-
-    Future<void> openSource() async {
-      final opened = await launch(hadith.sourceUrl).catchError((_) => false);
-      if (!opened) messenger.showToast(l10n.openLinkFailed);
-    }
 
     return _DailyCardFrame(
       key: const ValueKey('daily-hadith'),
       icon: Icons.format_quote_outlined,
       title: l10n.hadithOfTheDay,
+      startsOpen: true,
       onShare: () => SharePlus.instance.share(
         ShareParams(
           text: hadithPayload(
@@ -235,8 +215,6 @@ class _HadithCard extends ConsumerWidget {
           language: translation.language,
           isRtl: textDirectionFor(translation.language) == 'rtl',
         ),
-        const SizedBox(height: 4),
-        AttributionText(translation.source),
       ],
       reference: Row(
         mainAxisSize: MainAxisSize.min,
@@ -258,23 +236,6 @@ class _HadithCard extends ConsumerWidget {
               .read(settingsControllerProvider.notifier)
               .setShowHadithArabic(show: !showArabic),
           child: Text(showArabic ? l10n.hideArabic : l10n.showArabic),
-        ),
-        TextButton.icon(
-          onPressed: openSource,
-          icon: const Icon(Icons.open_in_new, size: 18),
-          label: Text(l10n.verifySource),
-        ),
-        // In the Hadith tab: the hadith itself once its collection is on
-        // the device, else the tab, to download it.
-        TextButton.icon(
-          key: const ValueKey('daily-hadith-in-collection'),
-          onPressed: () => context.push(
-            ref.read(installedHadithProvider).contains(hadith.collection)
-                ? AppRoutes.hadithEntry(hadith.collection, hadith.number)
-                : AppRoutes.hadith,
-          ),
-          icon: const Icon(Icons.menu_book_outlined, size: 18),
-          label: Text(l10n.readInCollection),
         ),
       ],
     );
@@ -336,6 +297,7 @@ class _DailyCardFrame extends ConsumerWidget {
     required this.body,
     required this.reference,
     required this.actions,
+    this.startsOpen = false,
     super.key,
   });
 
@@ -346,6 +308,10 @@ class _DailyCardFrame extends ConsumerWidget {
   final List<Widget> body;
   final Widget reference;
   final List<Widget> actions;
+
+  /// A long entry is shown whole until it is closed, not the other way
+  /// round.
+  final bool startsOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -418,9 +384,9 @@ class _DailyCardFrame extends ConsumerWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
               // The Arabic and translation can be selected and copied. A long
-              // entry opens on demand, so the card never buries the rest of
-              // the home screen.
+              // entry can be closed, or opens on demand.
               child: ExpandableSection(
+                startsOpen: startsOpen,
                 child: SelectionArea(
                   child: SelectableParagraphs(
                     child: Column(

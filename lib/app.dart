@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/alarm/alarm_providers.dart';
 import 'features/ask/ask_providers.dart';
 import 'features/home_widget/home_widget_sync.dart';
 import 'features/reminder/daily_reminders.dart';
@@ -35,6 +36,11 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   Timer? _syncTimer;
   final _syncs = <ProviderSubscription<Object?>>[];
 
+  // An alarm may have started ringing while the app was in the background.
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () => ref.read(ringingAlarmProvider.notifier).refresh(),
+  );
+
   /// The reminder and home-widget syncs plan days of verses and load the
   /// time zone database: work Home must not wait for at launch.
   static const _syncDelay = Duration(seconds: 4);
@@ -48,6 +54,13 @@ class _QuranAppState extends ConsumerState<QuranApp> {
     bridge.initialLaunch().then(_openFromWidget, onError: (_) {});
     _widgetTaps = bridge.taps.listen(_openFromWidget, onError: (_) {});
     _syncTimer = Timer(_syncDelay, _startSyncs);
+    _lifecycle;
+    // At once, not with the syncs: the alarm may be why the app was opened.
+    _syncs.add(
+      ref.listenManual(ringingAlarmProvider, (before, ringing) {
+        if (before == null && ringing != null) _openRinging();
+      }),
+    );
   }
 
   /// Keeps the daily reminder notifications and the home screen widget in
@@ -55,11 +68,21 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   void _startSyncs() {
     if (!mounted) return;
     _syncs.addAll([
+      ref.listenManual(reminderPermissionProvider, (_, _) {}),
       ref.listenManual(reminderSyncProvider, (_, _) {}),
+      ref.listenManual(alarmSyncProvider, (_, _) {}),
       ref.listenManual(homeWidgetSyncProvider, (_, _) {}),
       // Smart search's pack, on Wi-Fi, before it is first needed.
       ref.listenManual(smartSearchAutoDownloadProvider, (_, _) {}),
     ]);
+  }
+
+  /// Shows the ringing alarm, once the router has its first page to put it
+  /// over.
+  Future<void> _openRinging() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || ref.read(ringingAlarmProvider) == null) return;
+    _router.push(AppRoutes.alarmRinging).ignore();
   }
 
   void _openFromWidget(Uri? uri) {
@@ -71,6 +94,7 @@ class _QuranAppState extends ConsumerState<QuranApp> {
   void dispose() {
     _widgetTaps?.cancel();
     _syncTimer?.cancel();
+    _lifecycle.dispose();
     for (final sync in _syncs) {
       sync.close();
     }

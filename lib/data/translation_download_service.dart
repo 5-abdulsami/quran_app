@@ -153,18 +153,29 @@ class TranslationDownloadService {
   }
 
   /// Re-imports every stored download into a freshly installed content
-  /// database. A damaged store file is skipped, never fatal.
+  /// database. A damaged store file is skipped, never fatal; one that now
+  /// comes with the app is removed, and the app's own copy kept.
   static Future<void> restoreDownloaded(
     ContentDatabase db, {
     required Directory storeDirectory,
   }) async {
     if (!storeDirectory.existsSync()) return;
+    final bundled = {
+      for (final e in await (db.select(
+        db.translationEditionTable,
+      )..where((t) => t.bundled)).get())
+        e.id,
+    };
     for (final file in storeDirectory.listSync().whereType<File>()) {
       if (!file.path.endsWith('.json')) continue;
       try {
         final stored = _StoredTranslation.fromJson(
           jsonDecode(await file.readAsString()) as Map<String, dynamic>,
         );
+        if (bundled.contains(stored.edition.id)) {
+          file.deleteSync();
+          continue;
+        }
         await _import(db, stored);
       } on Object {
         // Corrupt or outdated file: the user can download it again.

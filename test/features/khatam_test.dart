@@ -10,11 +10,16 @@ import '../helpers/test_app.dart';
 void main() {
   final card = find.byKey(const ValueKey('khatam-card'));
 
-  Future<void> showCard(WidgetTester tester) => tester.scrollUntilVisible(
-    card,
-    200,
-    scrollable: find.byType(Scrollable).first,
-  );
+  Future<void> showCard(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      card,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // All of it, clear of the navigation bar.
+    await Scrollable.ensureVisible(tester.element(card), alignment: 0.5);
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('from the home screen: plan 15 days, read, tick off', (
     tester,

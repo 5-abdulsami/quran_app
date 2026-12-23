@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -266,5 +268,19 @@ void continueReadingAndKeyboardTests() {
     await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse);
     await app.dispose(tester);
+  });
+
+  test('every text field closes the keyboard on a tap outside it', () {
+    final field = RegExp(r'\bText(Form)?Field\(');
+    final closes = RegExp(r'onTapOutside: dismissKeyboard\b');
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      final source = file.readAsStringSync();
+      expect(
+        closes.allMatches(source).length,
+        field.allMatches(source).length,
+        reason: file.path,
+      );
+    }
   });
 }

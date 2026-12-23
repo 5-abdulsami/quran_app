@@ -6,19 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 
 import '../../core/qibla/qibla.dart';
+import '../../domain/models/place.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../providers.dart';
 import '../../ui/system_ui.dart';
 import '../../ui/widgets/readable_width.dart';
+import '../location/place_provider.dart';
 import 'qibla_dial.dart';
 
 /// Within this many degrees, the reader is facing the Qibla.
 const _aligned = 3.0;
-
-enum _Locate { locating, ready, denied, deniedForever, serviceOff, failed }
 
 /// A compass that points to the Kaaba. The location is read once (city
 /// accuracy is plenty), kept on the device for next time, and never sent
@@ -32,12 +30,11 @@ class QiblaScreen extends ConsumerStatefulWidget {
 
 class _QiblaScreenState extends ConsumerState<QiblaScreen>
     with WidgetsBindingObserver {
-  static const _latKey = 'qibla.latitude';
-  static const _lngKey = 'qibla.longitude';
   static const _geomagnetic = MethodChannel('quran_app/geomagnetic');
 
-  _Locate _status = _Locate.locating;
-  ({double lat, double lng})? _place;
+  /// Why there is no place yet; null while looking for it.
+  PlaceProblem? _problem;
+  Place? _place;
 
   /// Magnetic north to true north here (Android reports magnetic headings;
   /// iOS already reports true ones).
@@ -55,14 +52,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    final prefs = ref.read(sharedPreferencesProvider);
-    final lat = prefs.getDouble(_latKey);
-    final lng = prefs.getDouble(_lngKey);
-    if (lat != null && lng != null) {
-      _place = (lat: lat, lng: lng);
-      _status = _Locate.ready;
-      unawaited(_loadDeclination());
-    }
+    _place = ref.read(placeProvider);
+    if (_place != null) unawaited(_loadDeclination());
     unawaited(_locate());
     _listenToCompass();
   }
@@ -118,52 +109,16 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen>
     );
   }
 
+  /// A saved place still works when a fresh one is not found.
   Future<void> _locate() async {
-    if (_place == null) setState(() => _status = _Locate.locating);
-    try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        return _fail(_Locate.serviceOff);
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      switch (permission) {
-        case LocationPermission.denied:
-          return _fail(_Locate.denied);
-        case LocationPermission.deniedForever:
-          return _fail(_Locate.deniedForever);
-        case LocationPermission.whileInUse ||
-            LocationPermission.always ||
-            LocationPermission.unableToDetermine:
-          break;
-      }
-      final position =
-          await Geolocator.getLastKnownPosition() ??
-          await Geolocator.getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.low,
-              timeLimit: Duration(seconds: 20),
-            ),
-          );
-      final prefs = ref.read(sharedPreferencesProvider);
-      await prefs.setDouble(_latKey, position.latitude);
-      await prefs.setDouble(_lngKey, position.longitude);
-      if (!mounted) return;
-      setState(() {
-        _place = (lat: position.latitude, lng: position.longitude);
-        _status = _Locate.ready;
-      });
-      await _loadDeclination();
-    } on Object {
-      _fail(_Locate.failed);
-    }
-  }
-
-  /// A saved place still works when a fresh fix fails.
-  void _fail(_Locate status) {
-    if (!mounted || _place != null) return;
-    setState(() => _status = status);
+    if (_place == null && _problem != null) setState(() => _problem = null);
+    final problem = await ref.read(placeProvider.notifier).locate();
+    if (!mounted) return;
+    setState(() {
+      _problem = problem;
+      _place = ref.read(placeProvider);
+    });
+    if (problem == null) await _loadDeclination();
   }
 
   Future<void> _loadDeclination() async {
@@ -188,7 +143,11 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen>
     return Scaffold(
       appBar: AppBar(title: Text(l10n.qibla)),
       body: place == null
-          ? _LocationMessage(status: _status, onRetry: _locate)
+          ? _LocationMessage(
+              problem: _problem,
+              onRetry: _locate,
+              onOpenSettings: ref.read(placeLocatorProvider).openSettingsFor,
+            )
           : _compassView(context, place),
     );
   }
@@ -323,16 +282,23 @@ class _Fact extends StatelessWidget {
 
 /// Why there is no compass yet, and the way forward.
 class _LocationMessage extends StatelessWidget {
-  const _LocationMessage({required this.status, required this.onRetry});
+  const _LocationMessage({
+    required this.problem,
+    required this.onRetry,
+    required this.onOpenSettings,
+  });
 
-  final _Locate status;
+  /// Null while the place is being looked for.
+  final PlaceProblem? problem;
   final Future<void> Function() onRetry;
+  final Future<void> Function(PlaceProblem) onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    if (status == _Locate.locating) {
+    final problem = this.problem;
+    if (problem == null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -344,23 +310,23 @@ class _LocationMessage extends StatelessWidget {
         ),
       );
     }
-    final (message, label, action) = switch (status) {
-      _Locate.serviceOff => (
+    final (message, label, action) = switch (problem) {
+      PlaceProblem.serviceOff => (
         l10n.qiblaLocationOff,
         l10n.qiblaOpenSettings,
-        () async {
-          await Geolocator.openLocationSettings();
-        },
+        () => onOpenSettings(problem),
       ),
-      _Locate.deniedForever => (
+      PlaceProblem.deniedForever => (
         l10n.qiblaNeedsLocation,
         l10n.qiblaOpenSettings,
-        () async {
-          await Geolocator.openAppSettings();
-        },
+        () => onOpenSettings(problem),
       ),
-      _Locate.denied => (l10n.qiblaNeedsLocation, l10n.qiblaAllow, onRetry),
-      _ => (l10n.qiblaNeedsLocation, l10n.tryAgain, onRetry),
+      PlaceProblem.denied => (
+        l10n.qiblaNeedsLocation,
+        l10n.qiblaAllow,
+        onRetry,
+      ),
+      PlaceProblem.failed => (l10n.qiblaNeedsLocation, l10n.tryAgain, onRetry),
     };
     return Center(
       child: Padding(
@@ -381,8 +347,8 @@ class _LocationMessage extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             FilledButton(onPressed: action, child: Text(label)),
-            if (status == _Locate.serviceOff ||
-                status == _Locate.deniedForever) ...[
+            if (problem == PlaceProblem.serviceOff ||
+                problem == PlaceProblem.deniedForever) ...[
               const SizedBox(height: 8),
               TextButton(onPressed: onRetry, child: Text(l10n.tryAgain)),
             ],

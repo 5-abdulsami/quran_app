@@ -36,7 +36,7 @@ import 'src/qul_qpc_nastaleeq.dart';
 import 'src/quran_com.dart';
 
 /// Translations shipped inside the app, in default display order.
-const bundledTranslations = ['en.sahih', 'ur.jalandhry'];
+const bundledTranslations = ['en.sahih', 'ur.maududi', 'ur.jalandhry'];
 
 /// Bump when the content schema changes.
 const contentSchemaVersion = 3;

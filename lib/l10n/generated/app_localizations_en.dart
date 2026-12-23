@@ -136,9 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No bookmarked hadith yet. Tap the bookmark on any hadith to keep it here.';
 
   @override
-  String get readInCollection => 'Read in collection';
-
-  @override
   String get hadithChapter => 'Chapter';
 
   @override
@@ -225,9 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qibla => 'Qibla';
-
-  @override
-  String get qiblaSubtitle => 'Direction to Makkah';
 
   @override
   String get qiblaFacing => 'You are facing the Qibla';
@@ -657,6 +651,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageUrdu => 'Urdu';
+
+  @override
+  String get languageArabic => 'Arabic';
 
   @override
   String get reading => 'Reading';
@@ -1090,9 +1093,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hijriAdjustment => 'Hijri date adjustment';
 
   @override
-  String get hijriAdjustmentHint => 'Match your local moon sighting';
-
-  @override
   String get hijriAdjustmentNone => 'No adjustment';
 
   @override
@@ -1349,9 +1349,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get urduFont => 'Urdu font';
 
   @override
-  String get urduFontHint => 'For Urdu translations and hadith';
-
-  @override
   String get urduFontNastaliq => 'Nastaliq';
 
   @override
@@ -1406,4 +1403,213 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get downloadNoSpace =>
       'Not enough free space on this phone. Free some space and try again.';
+
+  @override
+  String get fajrAlarm => 'Fajr alarm';
+
+  @override
+  String get fajrAlarmHint => 'Wake up for Fajr, with the adhan or a ringtone';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get namesOfAllah => '99 Names of Allah';
+
+  @override
+  String get namesShort => '99 Names';
+
+  @override
+  String get namesSource => 'As listed in Jami at-Tirmidhi 3507';
+
+  @override
+  String get namesCredit =>
+      'List and meanings: the asmaulhusna project (MIT licence), with some meanings corrected against other published lists. Order as in Jami at-Tirmidhi 3507.';
+
+  @override
+  String get fajrToday => 'Fajr today';
+
+  @override
+  String get fajrTomorrow => 'Fajr tomorrow';
+
+  @override
+  String get fajrNeedsLocation =>
+      'Allow location to work out Fajr where you are. Your location stays on this phone.';
+
+  @override
+  String get fajrLocationOff => 'Turn on location to work out Fajr.';
+
+  @override
+  String get fajrLocationFailed => 'Could not find your location. Try again.';
+
+  @override
+  String get alarmAtFajr => 'At Fajr';
+
+  @override
+  String get alarmAtFajrHint => 'Follows Fajr as it changes through the year';
+
+  @override
+  String get alarmSetTime => 'Set time';
+
+  @override
+  String get alarmOff => 'Alarm is off';
+
+  @override
+  String get alarmTurnOn => 'Turn on alarm';
+
+  @override
+  String get alarmRepeat => 'Repeat';
+
+  @override
+  String get alarmEveryDay => 'Every day';
+
+  @override
+  String get alarmOnce => 'Once';
+
+  @override
+  String get alarmTask => 'How to turn off';
+
+  @override
+  String get alarmTaskPhrase => 'Phrase';
+
+  @override
+  String get alarmTaskPhraseHint => 'Type 3 short phrases without mistakes';
+
+  @override
+  String get alarmTaskShake => 'Shake';
+
+  @override
+  String get alarmTaskShakeHint => 'Shake the phone 20 times';
+
+  @override
+  String get alarmTaskAyah => 'Ayah';
+
+  @override
+  String get alarmTaskAyahHint => 'Tap the words of 3 short ayahs in order';
+
+  @override
+  String get alarmTaskTry => 'Try it';
+
+  @override
+  String get alarmSound => 'Sound';
+
+  @override
+  String get alarmSoundHint =>
+      'Tap a sound to hear it, at your phone\'s alarm volume.';
+
+  @override
+  String get soundAdhan => 'Adhan';
+
+  @override
+  String get soundChimes => 'Morning chimes';
+
+  @override
+  String get soundSunrise => 'Sunrise';
+
+  @override
+  String get soundMarimba => 'Marimba';
+
+  @override
+  String get soundBell => 'Alarm bell';
+
+  @override
+  String get soundBeep => 'Digital beep';
+
+  @override
+  String get soundPhone => 'Phone\'s alarm sound';
+
+  @override
+  String get alarmSnooze => 'Snooze';
+
+  @override
+  String get alarmSnoozeFor => 'Snooze for';
+
+  @override
+  String alarmSnoozeButton(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get alarmSnoozedUntil => 'Snoozed until';
+
+  @override
+  String get alarmTurnOff => 'Turn off';
+
+  @override
+  String get alarmNotificationBody => 'Tap to turn it off';
+
+  @override
+  String alarmRingsIn(int hours, int minutes) {
+    return 'Rings in $hours h $minutes min';
+  }
+
+  @override
+  String alarmPhraseOf(int n, int total) {
+    return 'Phrase $n of $total';
+  }
+
+  @override
+  String get alarmPhraseTypeHere => 'Type it here';
+
+  @override
+  String get alarmPhraseOnTrack => 'No mistakes so far';
+
+  @override
+  String get alarmPhraseMistake =>
+      'There is a mistake. Check the last letters.';
+
+  @override
+  String get alarmPhrase1 => 'Prayer is better than sleep';
+
+  @override
+  String get alarmPhrase2 => 'Praise be to Allah who gave us life';
+
+  @override
+  String get alarmPhrase3 => 'My Lord, increase me in knowledge';
+
+  @override
+  String get alarmShakePrompt => 'Shake your phone';
+
+  @override
+  String alarmAyahOf(int n, int total) {
+    return 'Ayah $n of $total';
+  }
+
+  @override
+  String get alarmAyahPrompt => 'Tap the words in order, from the right';
+
+  @override
+  String get alarmAyahWrong => 'Another word comes next';
+
+  @override
+  String get alarmNeedExact => 'Allow alarms, so it rings on time.';
+
+  @override
+  String get alarmNeedNotifications =>
+      'Allow notifications, so the alarm can show.';
+
+  @override
+  String get alarmNeedFullScreen =>
+      'Allow full-screen notifications, so it opens over the lock screen.';
+
+  @override
+  String get alarmNeedVolume =>
+      'Your phone\'s alarm volume is off. Turn it up.';
+
+  @override
+  String get alarmNeedLockScreen =>
+      'On this phone, also turn on “Show on Lock screen” and “Autostart” for the app.';
+
+  @override
+  String get alarmAllow => 'Allow';
+
+  @override
+  String get alarmDone => 'Done';
+
+  @override
+  String get alarmNotSet => 'The alarm could not be set. Try again.';
+
+  @override
+  String get alarmSoundCredit =>
+      'The adhan is from assabile.com. The ringtones were made for this app.';
 }

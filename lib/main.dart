@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/divine_names_repository.dart';
 import 'data/semantic/semantic_pack_store.dart';
 import 'features/bootstrap/app_bootstrap.dart';
 import 'ui/error_handling.dart';
@@ -50,8 +51,8 @@ Future<void> _initBackgroundAudio() async {
   }
 }
 
-/// Adds the bundled fonts' and the smart search model's licences to
-/// Flutter's licence page.
+/// Adds the licences of the bundled fonts, the smart search model and the
+/// 99 Names to Flutter's licence page.
 void registerLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final (label, asset) in [
@@ -66,5 +67,8 @@ void registerLicenses() {
     yield LicenseEntryWithLineBreaks([
       'multilingual-e5-small (smart search model)',
     ], await rootBundle.loadString(smartSearchModelLicence));
+    yield LicenseEntryWithLineBreaks([
+      'asmaulhusna (99 Names of Allah)',
+    ], await rootBundle.loadString(divineNamesLicence));
   });
 }

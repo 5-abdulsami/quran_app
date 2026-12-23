@@ -66,7 +66,7 @@ void main() {
     final fatiha2 = (await tester.runAsync(
       () => QuranRepository(
         app.content,
-      ).ayah('1:2', translationIds: const ['ur.jalandhry']),
+      ).ayah('1:2', translationIds: const ['ur.maududi']),
     ))!;
     // The default font shows the QPC Nastaleeq text.
     // In the default font's own text.

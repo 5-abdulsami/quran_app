@@ -319,7 +319,8 @@ void nfkcFastPathTests() {
             .get(),
       ];
       await db.close();
-      expect(rows.length, 6236 * 3);
+      // The Arabic, and the three bundled translations.
+      expect(rows.length, 6236 * 4);
       for (final r in rows) {
         expect(normalizeForSearch(r.read<String>('t')), r.read<String>('s'));
       }

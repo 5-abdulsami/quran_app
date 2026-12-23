@@ -6,9 +6,8 @@ import '../../domain/models/hadith.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router.dart';
-import '../../ui/l10n_labels.dart';
 import '../../ui/theme/quran_typography.dart';
-import '../daily/daily_providers.dart';
+import '../alarm/alarm_providers.dart';
 import '../hadith/hadith_providers.dart';
 
 class QuickAccess extends ConsumerWidget {
@@ -41,6 +40,11 @@ class QuickAccess extends ConsumerWidget {
             location: () => AppRoutes.surah(36),
           ),
           (
+            arabic: arabic(55),
+            label: name(55),
+            location: () => AppRoutes.surah(55),
+          ),
+          (
             arabic: arabic(67),
             label: name(67),
             location: () => AppRoutes.surah(67),
@@ -49,6 +53,11 @@ class QuickAccess extends ConsumerWidget {
             arabic: arabic(56),
             label: name(56),
             location: () => AppRoutes.surah(56),
+          ),
+          (
+            arabic: 'أسماء الله',
+            label: l10n.namesShort,
+            location: () => AppRoutes.names,
           ),
           (
             arabic: 'آية الكرسي',
@@ -98,30 +107,29 @@ class QuickAccess extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // The tools: Qibla and the Islamic calendar.
+        // The tools: the Fajr alarm, Qibla and the Islamic calendar.
         Row(
           spacing: 10,
           children: [
-            Expanded(
-              child: _ToolTile(
-                key: const ValueKey('tool-qibla'),
-                icon: Icons.explore_outlined,
-                title: l10n.qibla,
-                subtitle: l10n.qiblaSubtitle,
-                onTap: () => context.push(AppRoutes.qibla),
+            for (final (key, icon, label, route) in [
+              if (ref.watch(alarmSupportedProvider))
+                ('alarm', Icons.alarm, l10n.fajrAlarm, AppRoutes.alarm),
+              ('qibla', Icons.explore_outlined, l10n.qibla, AppRoutes.qibla),
+              (
+                'calendar',
+                Icons.calendar_month_outlined,
+                l10n.calendar,
+                AppRoutes.calendar,
               ),
-            ),
-            Expanded(
-              child: _ToolTile(
-                key: const ValueKey('tool-calendar'),
-                icon: Icons.calendar_month_outlined,
-                title: l10n.hijriCalendar,
-                subtitle: l10n.hijri(
-                  ref.watch(dailyDateProvider.select((d) => d.hijri)),
+            ])
+              Expanded(
+                child: _ToolTile(
+                  key: ValueKey('tool-$key'),
+                  icon: icon,
+                  label: label,
+                  onTap: () => context.push(route),
                 ),
-                onTap: () => context.push(AppRoutes.calendar),
               ),
-            ),
           ],
         ),
       ],
@@ -129,20 +137,17 @@ class QuickAccess extends ConsumerWidget {
   }
 }
 
-/// A tool on the home screen: an icon in a tinted circle, a name and a line
-/// about it.
+/// A tool on the home screen: an icon in a tinted circle, over its name.
 class _ToolTile extends StatelessWidget {
   const _ToolTile({
     required this.icon,
-    required this.title,
-    required this.subtitle,
+    required this.label,
     required this.onTap,
     super.key,
   });
 
   final IconData icon;
-  final String title;
-  final String subtitle;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -154,8 +159,8 @@ class _ToolTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+          child: Column(
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -167,28 +172,16 @@ class _ToolTile extends StatelessWidget {
                   child: Icon(icon, size: 22, color: scheme.primary),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              const SizedBox(height: 6),
+              // Shrinks a little rather than cut a longer name short.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

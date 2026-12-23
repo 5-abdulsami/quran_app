@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'core/quran/references.dart';
 import 'domain/models/hadith.dart';
 import 'features/about/about_screen.dart';
+import 'features/alarm/alarm_screen.dart';
+import 'features/alarm/ring_screen.dart';
 import 'features/ask/ask_screen.dart';
 import 'features/audio/recitation_settings_screen.dart';
 import 'features/ayah_detail/ayah_detail_screen.dart';
@@ -18,6 +20,7 @@ import 'features/home/home_screen.dart';
 import 'features/juz/juz_reader_screen.dart';
 import 'features/khatam/khatam_screen.dart';
 import 'features/mushaf/mushaf_screen.dart';
+import 'features/names/names_screen.dart';
 import 'features/qibla/qibla_screen.dart';
 import 'features/quran/quran_index_screen.dart';
 import 'features/search/search_screen.dart';
@@ -41,6 +44,11 @@ abstract final class AppRoutes {
   static const about = '/about';
   static const khatam = '/khatam';
   static const stats = '/stats';
+  static const names = '/names';
+  static const alarm = '/alarm';
+
+  /// The alarm while it rings.
+  static const alarmRinging = '/alarm/ringing';
   static const qibla = '/qibla';
   static const calendar = '/calendar';
   static const hadith = '/hadith';
@@ -311,6 +319,21 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
         path: AppRoutes.stats,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const StatsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.names,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const NamesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.alarm,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const AlarmScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.alarmRinging,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const RingScreen(),
       ),
       GoRoute(
         path: AppRoutes.qibla,

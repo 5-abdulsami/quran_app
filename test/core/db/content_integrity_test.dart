@@ -75,7 +75,7 @@ void main() {
     );
     expect(
       editions.map((e) => e['id']),
-      containsAll(['en.sahih', 'ur.jalandhry']),
+      containsAll(['en.sahih', 'ur.maududi', 'ur.jalandhry']),
     );
     for (final edition in editions) {
       final counts = await rows(
@@ -85,8 +85,9 @@ void main() {
       expect(counts.single['c'], 6236, reason: '${edition['id']}');
       expect(counts.single['empty'], 0, reason: '${edition['id']}');
     }
-    final urdu = editions.firstWhere((e) => e['id'] == 'ur.jalandhry');
-    expect(urdu['direction'], 'rtl');
+    for (final urdu in editions.where((e) => '${e['id']}'.startsWith('ur.'))) {
+      expect(urdu['direction'], 'rtl');
+    }
   });
 
   test('juz boundaries match the expected first verses', () async {

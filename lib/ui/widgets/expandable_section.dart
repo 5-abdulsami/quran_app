@@ -10,18 +10,22 @@ class ExpandableSection extends StatefulWidget {
   const ExpandableSection({
     required this.child,
     this.collapsedHeight = 220,
+    this.startsOpen = false,
     super.key,
   });
 
   final Widget child;
   final double collapsedHeight;
 
+  /// Shown whole at first, with "Show less".
+  final bool startsOpen;
+
   @override
   State<ExpandableSection> createState() => _ExpandableSectionState();
 }
 
 class _ExpandableSectionState extends State<ExpandableSection> {
-  bool _expanded = false;
+  late bool _expanded = widget.startsOpen;
   double? _naturalHeight;
 
   bool get _overflows =>

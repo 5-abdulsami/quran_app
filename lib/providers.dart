@@ -17,6 +17,7 @@ import 'core/db/user_db.dart';
 import 'core/quran/references.dart';
 import 'data/bookmark_repository.dart';
 import 'data/daily_content_repository.dart';
+import 'data/divine_names_repository.dart';
 import 'data/hadith/hadith_store.dart';
 import 'data/quran_repository.dart';
 import 'data/reading_position_repository.dart';
@@ -65,6 +66,11 @@ final quranRepositoryProvider = Provider<QuranRepository>(
 /// The bundled Urdu word-by-word meanings.
 final wordMeaningsRepositoryProvider = Provider<WordMeaningsRepository>(
   (ref) => WordMeaningsRepository(rootBundle),
+);
+
+/// The bundled 99 Names of Allah.
+final divineNamesRepositoryProvider = Provider<DivineNamesRepository>(
+  (ref) => DivineNamesRepository(rootBundle),
 );
 
 /// The bundled Ayah / Hadith of the Day catalogue.

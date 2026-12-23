@@ -87,6 +87,9 @@ class AboutScreen extends ConsumerWidget {
                 ),
               Text(l10n.wordByWord, style: theme.textTheme.titleSmall),
               Text(l10n.wordMeaningsCredit),
+              const SizedBox(height: 12),
+              Text(l10n.namesOfAllah, style: theme.textTheme.titleSmall),
+              Text(l10n.namesCredit),
             ],
           ),
           _Card(
@@ -118,6 +121,8 @@ class AboutScreen extends ConsumerWidget {
                 ].join(' · '),
                 style: muted,
               ),
+              const SizedBox(height: 12),
+              Text(l10n.alarmSoundCredit),
             ],
           ),
           _Card(

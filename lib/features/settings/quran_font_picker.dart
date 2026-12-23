@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/theme/quran_typography.dart';
+import '../../ui/widgets/option_card.dart';
 import '../../ui/widgets/quran_text.dart';
 import 'settings_controller.dart';
 
@@ -72,45 +73,29 @@ class _FontOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        spec.label,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                    ),
-                    if (selected)
-                      Icon(Icons.check_circle, color: scheme.primary),
-                  ],
+    return OptionCard(
+      selected: selected,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  spec.label,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-                // The preview is drawn in this option's own font.
-                QuranFontScope(
-                  font: spec,
-                  child: const QuranText.basmalah(fontSize: 24),
-                ),
-              ],
-            ),
+              ),
+              if (selected) Icon(Icons.check_circle, color: scheme.primary),
+            ],
           ),
-        ),
+          // The preview is drawn in this option's own font.
+          QuranFontScope(
+            font: spec,
+            child: const QuranText.basmalah(fontSize: 24),
+          ),
+        ],
       ),
     );
   }

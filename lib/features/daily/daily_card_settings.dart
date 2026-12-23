@@ -70,20 +70,44 @@ class DailyCardSettings extends ConsumerWidget {
   }
 }
 
-/// The daily notification: on or off, and when it comes. Turning it on
-/// asks for permission to notify first.
-class _ReminderTiles extends ConsumerWidget {
+/// The daily notification: on or off, and when it comes. It is on once the
+/// phone allows notifications; turning it on asks for that.
+class _ReminderTiles extends ConsumerStatefulWidget {
   const _ReminderTiles();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ReminderTiles> createState() => _ReminderTilesState();
+}
+
+class _ReminderTilesState extends ConsumerState<_ReminderTiles> {
+  // Back from the system settings: notifications may be allowed now.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(notificationsAllowedProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (on, minutes) = ref.watch(
+    final (chosen, minutes) = ref.watch(
       settingsControllerProvider.select(
         (s) => (s.dailyReminder, s.reminderMinutes),
       ),
     );
     final controller = ref.read(settingsControllerProvider.notifier);
+    final on =
+        chosen && (ref.watch(notificationsAllowedProvider).value ?? false);
     final time = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 
     Future<void> toggle(bool turnOn) async {
@@ -94,6 +118,7 @@ class _ReminderTiles extends ConsumerWidget {
         }
         return;
       }
+      ref.invalidate(notificationsAllowedProvider);
       await controller.setDailyReminder(on: turnOn);
     }
 
@@ -159,8 +184,7 @@ class HijriAdjustmentTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(Icons.nightlight_outlined),
       title: Text(l10n.hijriAdjustment),
-      subtitle: Text('${l10n.hijri(hijri)}\n${l10n.hijriAdjustmentHint}'),
-      isThreeLine: true,
+      subtitle: Text(l10n.hijri(hijri)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -135,9 +135,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا أحاديث محفوظة بعد. اضغط علامة الحفظ على أي حديث ليظهر هنا.';
 
   @override
-  String get readInCollection => 'اقرأ في المجموعة';
-
-  @override
   String get hadithChapter => 'باب';
 
   @override
@@ -224,9 +221,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qibla => 'القبلة';
-
-  @override
-  String get qiblaSubtitle => 'اتجاه مكة المكرمة';
 
   @override
   String get qiblaFacing => 'أنت تتجه نحو القبلة';
@@ -662,6 +656,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get language => 'اللغة';
+
+  @override
+  String get languageEnglish => 'الإنجليزية';
+
+  @override
+  String get languageUrdu => 'الأردية';
+
+  @override
+  String get languageArabic => 'العربية';
 
   @override
   String get reading => 'القراءة';
@@ -1105,9 +1108,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hijriAdjustment => 'تعديل التاريخ الهجري';
 
   @override
-  String get hijriAdjustmentHint => 'ليطابق رؤية الهلال في بلدك';
-
-  @override
   String get hijriAdjustmentNone => 'بدون تعديل';
 
   @override
@@ -1371,9 +1371,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get urduFont => 'خط الأردية';
 
   @override
-  String get urduFontHint => 'لترجمات الأردية والحديث';
-
-  @override
   String get urduFontNastaliq => 'نستعليق';
 
   @override
@@ -1428,4 +1425,209 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get downloadNoSpace =>
       'لا توجد مساحة كافية على الهاتف. أفرغ بعض المساحة وحاول مرة أخرى.';
+
+  @override
+  String get fajrAlarm => 'منبه الفجر';
+
+  @override
+  String get fajrAlarmHint => 'استيقظ لصلاة الفجر على الأذان أو نغمة';
+
+  @override
+  String get calendar => 'التقويم';
+
+  @override
+  String get namesOfAllah => 'أسماء الله الحسنى';
+
+  @override
+  String get namesShort => '99 اسمًا';
+
+  @override
+  String get namesSource => 'بترتيب جامع الترمذي 3507';
+
+  @override
+  String get namesCredit =>
+      'القائمة والمعاني: مشروع asmaulhusna (رخصة MIT)، مع تصحيح بعض المعاني بمقارنتها بقوائم منشورة أخرى. الترتيب كما في جامع الترمذي 3507.';
+
+  @override
+  String get fajrToday => 'فجر اليوم';
+
+  @override
+  String get fajrTomorrow => 'فجر الغد';
+
+  @override
+  String get fajrNeedsLocation =>
+      'اسمح بالوصول إلى الموقع لحساب وقت الفجر في مكانك. يبقى موقعك على هذا الهاتف.';
+
+  @override
+  String get fajrLocationOff => 'شغّل خدمة الموقع لحساب وقت الفجر.';
+
+  @override
+  String get fajrLocationFailed => 'تعذّر تحديد موقعك. حاول مرة أخرى.';
+
+  @override
+  String get alarmAtFajr => 'عند الفجر';
+
+  @override
+  String get alarmAtFajrHint => 'يتبع وقت الفجر مع تغيّره على مدار السنة';
+
+  @override
+  String get alarmSetTime => 'وقت محدد';
+
+  @override
+  String get alarmOff => 'المنبه متوقف';
+
+  @override
+  String get alarmTurnOn => 'تشغيل المنبه';
+
+  @override
+  String get alarmRepeat => 'التكرار';
+
+  @override
+  String get alarmEveryDay => 'كل يوم';
+
+  @override
+  String get alarmOnce => 'مرة واحدة';
+
+  @override
+  String get alarmTask => 'طريقة الإيقاف';
+
+  @override
+  String get alarmTaskPhrase => 'عبارة';
+
+  @override
+  String get alarmTaskPhraseHint => 'اكتب 3 عبارات قصيرة دون أخطاء';
+
+  @override
+  String get alarmTaskShake => 'هزّ';
+
+  @override
+  String get alarmTaskShakeHint => 'هزّ الهاتف 20 مرة';
+
+  @override
+  String get alarmTaskAyah => 'آية';
+
+  @override
+  String get alarmTaskAyahHint => 'المس كلمات 3 آيات قصيرة بالترتيب';
+
+  @override
+  String get alarmTaskTry => 'جرّبها';
+
+  @override
+  String get alarmSound => 'الصوت';
+
+  @override
+  String get alarmSoundHint => 'المس صوتًا لسماعه بمستوى صوت المنبه في هاتفك.';
+
+  @override
+  String get soundAdhan => 'الأذان';
+
+  @override
+  String get soundChimes => 'أجراس الصباح';
+
+  @override
+  String get soundSunrise => 'الشروق';
+
+  @override
+  String get soundMarimba => 'ماريمبا';
+
+  @override
+  String get soundBell => 'جرس المنبه';
+
+  @override
+  String get soundBeep => 'صفير رقمي';
+
+  @override
+  String get soundPhone => 'صوت منبه الهاتف';
+
+  @override
+  String get alarmSnooze => 'غفوة';
+
+  @override
+  String get alarmSnoozeFor => 'مدة الغفوة';
+
+  @override
+  String alarmSnoozeButton(int minutes) {
+    return 'غفوة $minutes د';
+  }
+
+  @override
+  String get alarmSnoozedUntil => 'غفوة حتى';
+
+  @override
+  String get alarmTurnOff => 'إيقاف';
+
+  @override
+  String get alarmNotificationBody => 'المس لإيقافه';
+
+  @override
+  String alarmRingsIn(int hours, int minutes) {
+    return 'يرنّ بعد $hours س و$minutes د';
+  }
+
+  @override
+  String alarmPhraseOf(int n, int total) {
+    return 'العبارة $n من $total';
+  }
+
+  @override
+  String get alarmPhraseTypeHere => 'اكتبها هنا';
+
+  @override
+  String get alarmPhraseOnTrack => 'لا أخطاء حتى الآن';
+
+  @override
+  String get alarmPhraseMistake => 'هناك خطأ. راجع الحروف الأخيرة.';
+
+  @override
+  String get alarmPhrase1 => 'الصلاة خير من النوم';
+
+  @override
+  String get alarmPhrase2 => 'الحمد لله الذي أحيانا';
+
+  @override
+  String get alarmPhrase3 => 'رب زدني علما';
+
+  @override
+  String get alarmShakePrompt => 'هزّ هاتفك';
+
+  @override
+  String alarmAyahOf(int n, int total) {
+    return 'الآية $n من $total';
+  }
+
+  @override
+  String get alarmAyahPrompt => 'المس الكلمات بالترتيب من اليمين';
+
+  @override
+  String get alarmAyahWrong => 'الكلمة التالية غيرها';
+
+  @override
+  String get alarmNeedExact => 'اسمح بالمنبهات ليرنّ في وقته.';
+
+  @override
+  String get alarmNeedNotifications => 'اسمح بالإشعارات ليظهر المنبه.';
+
+  @override
+  String get alarmNeedFullScreen =>
+      'اسمح بالإشعارات بملء الشاشة ليظهر فوق شاشة القفل.';
+
+  @override
+  String get alarmNeedVolume => 'صوت المنبه في هاتفك مغلق. ارفعه.';
+
+  @override
+  String get alarmNeedLockScreen =>
+      'في هذا الهاتف، فعّل أيضًا “Show on Lock screen” و“Autostart” للتطبيق.';
+
+  @override
+  String get alarmAllow => 'السماح';
+
+  @override
+  String get alarmDone => 'تم';
+
+  @override
+  String get alarmNotSet => 'تعذّر ضبط المنبه. حاول مرة أخرى.';
+
+  @override
+  String get alarmSoundCredit =>
+      'الأذان من موقع assabile.com. والنغمات أُعدّت لهذا التطبيق.';
 }

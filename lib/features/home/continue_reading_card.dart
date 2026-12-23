@@ -11,6 +11,7 @@ import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/theme/quran_typography.dart';
 import '../../ui/time_ago.dart';
 import '../../ui/widgets/mihrab_mark.dart';
 import '../bookmarks/bookmark_providers.dart';
@@ -145,18 +146,41 @@ class ContinueReadingCard extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                title,
-                                style:
-                                    (started
-                                            ? theme.textTheme.titleLarge
-                                            : theme.textTheme.bodyMedium)
-                                        ?.copyWith(
-                                          color: ink,
-                                          fontWeight: started
-                                              ? FontWeight.w800
-                                              : FontWeight.w500,
-                                        ),
+                              // The name in English and in Arabic, side by
+                              // side where they fit.
+                              Wrap(
+                                spacing: 10,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    title,
+                                    style:
+                                        (started
+                                                ? theme.textTheme.titleLarge
+                                                : theme.textTheme.bodyMedium)
+                                            ?.copyWith(
+                                              color: ink,
+                                              fontWeight: started
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w500,
+                                            ),
+                                  ),
+                                  if (started && surah != null)
+                                    Text(
+                                      surah.nameArabic,
+                                      key: const ValueKey('continue-arabic'),
+                                      textDirection: TextDirection.rtl,
+                                      locale: QuranTypography.locale,
+                                      style: TextStyle(
+                                        fontFamily: QuranTypography.fontOf(
+                                          context,
+                                        ).family,
+                                        fontSize: 21,
+                                        height: 1.6,
+                                        color: QuranColors.heroGold,
+                                      ),
+                                    ),
+                                ],
                               ),
                               if (detail != null) ...[
                                 const SizedBox(height: 2),

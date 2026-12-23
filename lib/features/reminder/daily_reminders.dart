@@ -177,6 +177,9 @@ abstract interface class ReminderScheduler {
   /// Asks to show notifications (Android 13+). True when allowed.
   Future<bool> requestPermission();
 
+  /// Whether they may be shown, without asking.
+  Future<bool> isAllowed();
+
   /// Replaces every reminder scheduled before with [reminders].
   Future<void> replace(
     List<PlannedReminder> reminders, {
@@ -262,6 +265,19 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   @override
+  Future<bool> isAllowed() async {
+    await _init();
+    if (_android case final android?) {
+      return await android.areNotificationsEnabled() ?? false;
+    }
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    return ios == null || ((await ios.checkPermissions())?.isEnabled ?? false);
+  }
+
+  @override
   Future<void> replace(
     List<PlannedReminder> reminders, {
     required String channelName,
@@ -310,6 +326,25 @@ class LocalNotificationScheduler implements ReminderScheduler {
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
   (ref) => LocalNotificationScheduler(),
 );
+
+/// Whether the phone shows the app's notifications. Invalidate after asking,
+/// or after a visit to the system settings.
+final notificationsAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(reminderSchedulerProvider).isAllowed(),
+);
+
+/// Asks once to show notifications, for the daily reminder, which is on
+/// unless it was turned off. The reminders are scheduled either way, so they
+/// start whenever notifications are allowed.
+final reminderPermissionProvider = FutureProvider<void>((ref) async {
+  const asked = 'notifications.asked';
+  final prefs = ref.read(sharedPreferencesProvider);
+  if (prefs.getBool(asked) ?? false) return;
+  if (!ref.read(settingsControllerProvider).dailyReminder) return;
+  await prefs.setBool(asked, true);
+  await ref.read(reminderSchedulerProvider).requestPermission();
+  ref.invalidate(notificationsAllowedProvider);
+});
 
 /// Keeps the scheduled reminders in step with the settings: rewritten when
 /// the reminder, its time, or what the daily card shows changes, and each

@@ -298,12 +298,6 @@ abstract class AppLocalizations {
   /// **'No bookmarked hadith yet. Tap the bookmark on any hadith to keep it here.'**
   String get noHadithBookmarks;
 
-  /// No description provided for @readInCollection.
-  ///
-  /// In en, this message translates to:
-  /// **'Read in collection'**
-  String get readInCollection;
-
   /// No description provided for @hadithChapter.
   ///
   /// In en, this message translates to:
@@ -477,12 +471,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Qibla'**
   String get qibla;
-
-  /// No description provided for @qiblaSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Direction to Makkah'**
-  String get qiblaSubtitle;
 
   /// No description provided for @qiblaFacing.
   ///
@@ -1240,6 +1228,24 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get languageUrdu;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get languageArabic;
+
   /// No description provided for @reading.
   ///
   /// In en, this message translates to:
@@ -1942,12 +1948,6 @@ abstract class AppLocalizations {
   /// **'Hijri date adjustment'**
   String get hijriAdjustment;
 
-  /// No description provided for @hijriAdjustmentHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Match your local moon sighting'**
-  String get hijriAdjustmentHint;
-
   /// No description provided for @hijriAdjustmentNone.
   ///
   /// In en, this message translates to:
@@ -2320,12 +2320,6 @@ abstract class AppLocalizations {
   /// **'Urdu font'**
   String get urduFont;
 
-  /// No description provided for @urduFontHint.
-  ///
-  /// In en, this message translates to:
-  /// **'For Urdu translations and hadith'**
-  String get urduFontHint;
-
   /// No description provided for @urduFontNastaliq.
   ///
   /// In en, this message translates to:
@@ -2415,6 +2409,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough free space on this phone. Free some space and try again.'**
   String get downloadNoSpace;
+
+  /// No description provided for @fajrAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr alarm'**
+  String get fajrAlarm;
+
+  /// No description provided for @fajrAlarmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up for Fajr, with the adhan or a ringtone'**
+  String get fajrAlarmHint;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @namesOfAllah.
+  ///
+  /// In en, this message translates to:
+  /// **'99 Names of Allah'**
+  String get namesOfAllah;
+
+  /// No description provided for @namesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'99 Names'**
+  String get namesShort;
+
+  /// No description provided for @namesSource.
+  ///
+  /// In en, this message translates to:
+  /// **'As listed in Jami at-Tirmidhi 3507'**
+  String get namesSource;
+
+  /// No description provided for @namesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'List and meanings: the asmaulhusna project (MIT licence), with some meanings corrected against other published lists. Order as in Jami at-Tirmidhi 3507.'**
+  String get namesCredit;
+
+  /// No description provided for @fajrToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr today'**
+  String get fajrToday;
+
+  /// No description provided for @fajrTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr tomorrow'**
+  String get fajrTomorrow;
+
+  /// No description provided for @fajrNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location to work out Fajr where you are. Your location stays on this phone.'**
+  String get fajrNeedsLocation;
+
+  /// No description provided for @fajrLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to work out Fajr.'**
+  String get fajrLocationOff;
+
+  /// No description provided for @fajrLocationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find your location. Try again.'**
+  String get fajrLocationFailed;
+
+  /// No description provided for @alarmAtFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'At Fajr'**
+  String get alarmAtFajr;
+
+  /// No description provided for @alarmAtFajrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows Fajr as it changes through the year'**
+  String get alarmAtFajrHint;
+
+  /// No description provided for @alarmSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get alarmSetTime;
+
+  /// No description provided for @alarmOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm is off'**
+  String get alarmOff;
+
+  /// No description provided for @alarmTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alarm'**
+  String get alarmTurnOn;
+
+  /// No description provided for @alarmRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get alarmRepeat;
+
+  /// No description provided for @alarmEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get alarmEveryDay;
+
+  /// No description provided for @alarmOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get alarmOnce;
+
+  /// No description provided for @alarmTask.
+  ///
+  /// In en, this message translates to:
+  /// **'How to turn off'**
+  String get alarmTask;
+
+  /// No description provided for @alarmTaskPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase'**
+  String get alarmTaskPhrase;
+
+  /// No description provided for @alarmTaskPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type 3 short phrases without mistakes'**
+  String get alarmTaskPhraseHint;
+
+  /// No description provided for @alarmTaskShake.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake'**
+  String get alarmTaskShake;
+
+  /// No description provided for @alarmTaskShakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake the phone 20 times'**
+  String get alarmTaskShakeHint;
+
+  /// No description provided for @alarmTaskAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get alarmTaskAyah;
+
+  /// No description provided for @alarmTaskAyahHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the words of 3 short ayahs in order'**
+  String get alarmTaskAyahHint;
+
+  /// No description provided for @alarmTaskTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get alarmTaskTry;
+
+  /// No description provided for @alarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get alarmSound;
+
+  /// No description provided for @alarmSoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sound to hear it, at your phone\'s alarm volume.'**
+  String get alarmSoundHint;
+
+  /// No description provided for @soundAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get soundAdhan;
+
+  /// No description provided for @soundChimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning chimes'**
+  String get soundChimes;
+
+  /// No description provided for @soundSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get soundSunrise;
+
+  /// No description provided for @soundMarimba.
+  ///
+  /// In en, this message translates to:
+  /// **'Marimba'**
+  String get soundMarimba;
+
+  /// No description provided for @soundBell.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm bell'**
+  String get soundBell;
+
+  /// No description provided for @soundBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital beep'**
+  String get soundBeep;
+
+  /// No description provided for @soundPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s alarm sound'**
+  String get soundPhone;
+
+  /// No description provided for @alarmSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get alarmSnooze;
+
+  /// No description provided for @alarmSnoozeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze for'**
+  String get alarmSnoozeFor;
+
+  /// No description provided for @alarmSnoozeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String alarmSnoozeButton(int minutes);
+
+  /// No description provided for @alarmSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until'**
+  String get alarmSnoozedUntil;
+
+  /// No description provided for @alarmTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get alarmTurnOff;
+
+  /// No description provided for @alarmNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to turn it off'**
+  String get alarmNotificationBody;
+
+  /// No description provided for @alarmRingsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings in {hours} h {minutes} min'**
+  String alarmRingsIn(int hours, int minutes);
+
+  /// No description provided for @alarmPhraseOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase {n} of {total}'**
+  String alarmPhraseOf(int n, int total);
+
+  /// No description provided for @alarmPhraseTypeHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it here'**
+  String get alarmPhraseTypeHere;
+
+  /// No description provided for @alarmPhraseOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'No mistakes so far'**
+  String get alarmPhraseOnTrack;
+
+  /// No description provided for @alarmPhraseMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a mistake. Check the last letters.'**
+  String get alarmPhraseMistake;
+
+  /// No description provided for @alarmPhrase1.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer is better than sleep'**
+  String get alarmPhrase1;
+
+  /// No description provided for @alarmPhrase2.
+  ///
+  /// In en, this message translates to:
+  /// **'Praise be to Allah who gave us life'**
+  String get alarmPhrase2;
+
+  /// No description provided for @alarmPhrase3.
+  ///
+  /// In en, this message translates to:
+  /// **'My Lord, increase me in knowledge'**
+  String get alarmPhrase3;
+
+  /// No description provided for @alarmShakePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake your phone'**
+  String get alarmShakePrompt;
+
+  /// No description provided for @alarmAyahOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah {n} of {total}'**
+  String alarmAyahOf(int n, int total);
+
+  /// No description provided for @alarmAyahPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the words in order, from the right'**
+  String get alarmAyahPrompt;
+
+  /// No description provided for @alarmAyahWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Another word comes next'**
+  String get alarmAyahWrong;
+
+  /// No description provided for @alarmNeedExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow alarms, so it rings on time.'**
+  String get alarmNeedExact;
+
+  /// No description provided for @alarmNeedNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications, so the alarm can show.'**
+  String get alarmNeedNotifications;
+
+  /// No description provided for @alarmNeedFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow full-screen notifications, so it opens over the lock screen.'**
+  String get alarmNeedFullScreen;
+
+  /// No description provided for @alarmNeedVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s alarm volume is off. Turn it up.'**
+  String get alarmNeedVolume;
+
+  /// No description provided for @alarmNeedLockScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, also turn on “Show on Lock screen” and “Autostart” for the app.'**
+  String get alarmNeedLockScreen;
+
+  /// No description provided for @alarmAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get alarmAllow;
+
+  /// No description provided for @alarmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get alarmDone;
+
+  /// No description provided for @alarmNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm could not be set. Try again.'**
+  String get alarmNotSet;
+
+  /// No description provided for @alarmSoundCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan is from assabile.com. The ringtones were made for this app.'**
+  String get alarmSoundCredit;
 }
 
 class _AppLocalizationsDelegate
