@@ -16,6 +16,7 @@ import '../../ui/theme/translation_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/mihrab_mark.dart';
 import '../../ui/widgets/quran_text.dart';
+import '../../ui/widgets/social_accounts.dart';
 import '../../ui/widgets/star_lattice.dart';
 
 /// The looks a shared verse image comes in.
@@ -146,7 +147,7 @@ String arabicPassageReference(Surah surah, int fromAyah, int toAyah) {
 
 /// The frame every shared picture has: the brand's background and pattern,
 /// the reference (in Arabic) at the top, [child] centred and scaled down to fit, and the
-/// app's mark and name at the foot. Always [VerseImage.size].
+/// app's mark, name and social accounts at the foot. Always [VerseImage.size].
 class ShareImageFrame extends StatelessWidget {
   const ShareImageFrame({
     required this.style,
@@ -237,6 +238,8 @@ class ShareImageFrame extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 7),
+                  SocialHandles(color: style.text.withValues(alpha: 0.75)),
                 ],
               ),
             ),

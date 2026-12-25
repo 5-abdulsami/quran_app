@@ -12,8 +12,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/ui/widgets/mihrab_mark.dart';
+import 'package:quran_app/ui/widgets/splash_logo.dart';
 
 const _green = MihrabMarkPainter.brandGreen;
 const _gold = MihrabMarkPainter.brandGold;
@@ -22,7 +24,7 @@ const _white = Color(0xFFFFFFFF);
 Future<void> _render(
   WidgetTester tester,
   String file,
-  MihrabMarkPainter painter, {
+  CustomPainter painter, {
   double size = 1024,
 }) async {
   tester.view
@@ -88,6 +90,13 @@ String _vectorDrawable({
 }
 
 void main() {
+  // The splash logo writes the app's name in its own font.
+  setUpAll(() async {
+    final font = FontLoader(SplashLogoPainter.nameFont)
+      ..addFont(rootBundle.load('assets/fonts/ElMessiri-Name.ttf'));
+    await font.load();
+  });
+
   testWidgets(
     'app icon',
     (tester) => _render(
@@ -121,14 +130,7 @@ void main() {
   // at 288 dp whatever its pixel size.
   testWidgets(
     'splash logo',
-    (tester) => _render(
-      tester,
-      'splash.png',
-      const MihrabMarkPainter(
-        color: _gold,
-        scale: MihrabMarkPainter.splashScale,
-      ),
-    ),
+    (tester) => _render(tester, 'splash.png', const SplashLogoPainter()),
   );
 
   // The launch screen before Android 12 shows its image at its own size, as
@@ -138,11 +140,8 @@ void main() {
     (tester) => _render(
       tester,
       'splash_legacy.png',
-      const MihrabMarkPainter(
-        color: _gold,
-        scale: MihrabMarkPainter.splashScale,
-      ),
-      size: MihrabMarkPainter.splashExtent * 4,
+      const SplashLogoPainter(),
+      size: SplashLogoPainter.extent * 4,
     ),
   );
 

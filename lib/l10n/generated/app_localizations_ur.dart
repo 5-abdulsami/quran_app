@@ -881,6 +881,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openLinkFailed => 'لنک نہیں کھل سکا۔';
 
   @override
+  String get followUs => 'ہمیں فالو کریں';
+
+  @override
   String get dailyCardSettings => 'آج کی آیت اور حدیث';
 
   @override

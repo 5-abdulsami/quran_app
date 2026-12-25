@@ -1642,6 +1642,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open the link.'**
   String get openLinkFailed;
 
+  /// No description provided for @followUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get followUs;
+
   /// No description provided for @dailyCardSettings.
   ///
   /// In en, this message translates to:

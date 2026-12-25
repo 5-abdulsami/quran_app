@@ -78,6 +78,7 @@ flutter:
     - assets/fonts/LICENSE-indopak-nastaleeq.txt
     - assets/fonts/OFL-scheherazade-new.txt
     - assets/fonts/OFL-amiri-quran.txt
+    - assets/fonts/OFL-el-messiri.txt
     - assets/fonts/OFL-noto-nastaliq-urdu.txt
     # The smart search model's licence (the model itself is downloaded).
     - assets/licenses/MIT-multilingual-e5-small.txt
@@ -103,6 +104,13 @@ flutter:
     - family: AmiriQuran
       fonts:
         - asset: assets/fonts/AmiriQuran-Regular.ttf
+    # The app's name on the splash: only its own letters.
+    - family: ElMessiriName
+      fonts:
+        - asset: assets/fonts/ElMessiri-Name.ttf
+    - family: SocialIcons
+      fonts:
+        - asset: assets/fonts/SocialIcons.ttf
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

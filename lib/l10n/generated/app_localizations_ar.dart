@@ -890,6 +890,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openLinkFailed => 'تعذّر فتح الرابط.';
 
   @override
+  String get followUs => 'تابعنا';
+
+  @override
   String get dailyCardSettings => 'آية اليوم وحديث اليوم';
 
   @override

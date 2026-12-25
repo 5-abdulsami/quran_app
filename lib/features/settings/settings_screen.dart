@@ -15,12 +15,14 @@ import '../../ui/language_names.dart';
 import '../../ui/system_ui.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/readable_width.dart';
+import '../../ui/widgets/social_accounts.dart';
 import '../alarm/alarm_providers.dart';
 import '../daily/daily_card_settings.dart';
 import '../reader/reader_controls.dart';
 import '../reader/reader_display_sheet.dart';
 import 'language_picker.dart';
 import 'settings_controller.dart';
+import 'social_links.dart';
 
 /// Appearance, language, reading preferences, translations and user data.
 class SettingsScreen extends ConsumerWidget {
@@ -146,6 +148,8 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.resetProgress),
             onTap: () => _resetProgress(context, ref),
           ),
+          _Section(l10n.followUs),
+          for (final account in SocialAccount.values) SocialLinkTile(account),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.info_outline),

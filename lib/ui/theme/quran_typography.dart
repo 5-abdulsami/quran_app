@@ -138,6 +138,7 @@ abstract final class QuranFonts {
 const supportFontLicences = [
   ('Amiri Quran', 'assets/fonts/OFL-amiri-quran.txt'),
   ('Noto Nastaliq Urdu', 'assets/fonts/OFL-noto-nastaliq-urdu.txt'),
+  ('El Messiri', 'assets/fonts/OFL-el-messiri.txt'),
 ];
 
 /// Typography for Quranic text.

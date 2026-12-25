@@ -882,6 +882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openLinkFailed => 'Couldn\'t open the link.';
 
   @override
+  String get followUs => 'Follow us';
+
+  @override
   String get dailyCardSettings => 'Ayah & Hadith of the Day';
 
   @override

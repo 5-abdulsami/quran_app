@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/system_ui.dart';
 import '../../ui/widgets/mihrab_mark.dart';
+import '../../ui/widgets/splash_logo.dart';
 
 /// The in-app loading screen.
 ///
 /// A pixel-for-pixel continuation of the native launch screen: the same brand
-/// green in every theme, and the same gold mark at the same size, dead centre
-/// (see [MihrabMarkPainter.splashExtent]). A normal launch never shows it:
+/// green in every theme, and the same gold mark and name at the same size and
+/// place (see [SplashLogoPainter]). A normal launch never shows it:
 /// the system launch screen stays up until the app is ready (AppBootstrap).
 /// It takes over, without a visible change, only when start-up is slow.
 ///
@@ -27,7 +28,7 @@ class LoadingSplash extends StatelessWidget {
 
   static const _cream = Color(0xFFF6EFDD);
 
-  /// How far below the screen's centre the progress sits: clear of the mark.
+  /// How far below the screen's centre the progress sits: clear of the name.
   static const double _progressOffset = 116;
 
   @override
@@ -44,11 +45,8 @@ class LoadingSplash extends StatelessWidget {
             const Center(
               child: CustomPaint(
                 key: ValueKey('splash-mark'),
-                size: Size.square(MihrabMarkPainter.splashExtent),
-                painter: MihrabMarkPainter(
-                  color: MihrabMarkPainter.brandGold,
-                  scale: MihrabMarkPainter.splashScale,
-                ),
+                size: Size.square(SplashLogoPainter.extent),
+                painter: SplashLogoPainter(),
               ),
             ),
             Center(

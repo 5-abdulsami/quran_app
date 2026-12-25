@@ -9,6 +9,7 @@ import 'package:quran_app/l10n/generated/app_localizations.dart';
 import 'package:quran_app/ui/theme/translation_typography.dart';
 import 'package:quran_app/ui/widgets/expandable_section.dart';
 import 'package:quran_app/ui/widgets/mihrab_mark.dart';
+import 'package:quran_app/ui/widgets/splash_logo.dart';
 import 'package:quran_app/ui/widgets/translation_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -230,14 +231,13 @@ void main() {
     testWidgets('the mark matches the native launch screen', (tester) async {
       await pumpSplash(tester, installing: false);
       final mark = find.byKey(const ValueKey('splash-mark'));
-      expect(
-        tester.getSize(mark),
-        const Size.square(MihrabMarkPainter.splashExtent),
-      );
+      expect(tester.getSize(mark), const Size.square(SplashLogoPainter.extent));
       expect(tester.getCenter(mark), tester.getCenter(find.byType(Scaffold)));
-      final painter =
-          tester.widget<CustomPaint>(mark).painter! as MihrabMarkPainter;
-      expect(painter.scale, MihrabMarkPainter.splashScale);
+      // The launch images are rendered from this same painter.
+      expect(
+        tester.widget<CustomPaint>(mark).painter,
+        isA<SplashLogoPainter>(),
+      );
       expect(
         tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
         MihrabMarkPainter.brandGreen,
