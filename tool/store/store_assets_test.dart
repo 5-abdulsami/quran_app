@@ -1092,7 +1092,7 @@ class _FeatureGraphic extends StatelessWidget {
                       ),
                       SizedBox(width: 20),
                       Text(
-                        'Quran Urdu',
+                        'Dar ul Haq',
                         style: TextStyle(
                           fontFamily: _display,
                           fontSize: 74,

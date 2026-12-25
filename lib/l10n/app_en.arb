@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
 
-  "appTitle": "Quran Urdu",
+  "appTitle": "Dar ul Haq",
 
   "navHome": "Home",
   "navSurahs": "Surahs",
@@ -306,7 +306,7 @@
   "dailyReminder": "Daily reminder",
   "dailyReminderHint": "A notification each day with the Ayah or Hadith of the Day",
   "reminderTime": "Reminder time",
-  "notificationsBlocked": "Notifications are off for Quran Urdu. Turn them on in your phone's settings.",
+  "notificationsBlocked": "Notifications are off for Dar ul Haq. Turn them on in your phone's settings.",
   "jumuahMubarak": "Jumu‘ah Mubarak",
   "fridayKahfHint": "Reading Surah Al-Kahf on Friday is a Sunnah.",
   "readKahf": "Read Al-Kahf",

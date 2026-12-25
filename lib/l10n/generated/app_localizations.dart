@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Quran Urdu'**
+  /// **'Dar ul Haq'**
   String get appTitle;
 
   /// No description provided for @navHome.
@@ -1687,7 +1687,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsBlocked.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.'**
+  /// **'Notifications are off for Dar ul Haq. Turn them on in your phone\'s settings.'**
   String get notificationsBlocked;
 
   /// No description provided for @jumuahMubarak.

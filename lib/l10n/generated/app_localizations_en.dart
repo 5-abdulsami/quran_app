@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Quran Urdu';
+  String get appTitle => 'Dar ul Haq';
 
   @override
   String get navHome => 'Home';
@@ -906,7 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsBlocked =>
-      'Notifications are off for Quran Urdu. Turn them on in your phone\'s settings.';
+      'Notifications are off for Dar ul Haq. Turn them on in your phone\'s settings.';
 
   @override
   String get jumuahMubarak => 'Jumu‘ah Mubarak';

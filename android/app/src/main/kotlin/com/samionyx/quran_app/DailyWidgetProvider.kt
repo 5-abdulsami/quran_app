@@ -40,7 +40,7 @@ class DailyWidgetProvider : HomeWidgetProvider() {
         views.setViewVisibility(R.id.widget_text, View.VISIBLE)
       } else {
         views.setTextViewText(
-            R.id.widget_label, widgetData.getString("empty.text", null) ?: "Quran Urdu")
+            R.id.widget_label, widgetData.getString("empty.text", null) ?: "Dar ul Haq")
         views.setTextViewText(R.id.widget_reference, "")
         views.setViewVisibility(R.id.widget_text, View.GONE)
       }

@@ -264,7 +264,7 @@ void continueReadingAndKeyboardTests() {
     await tester.pump();
     expect(tester.testTextInput.isVisible, isTrue);
 
-    await tester.tap(find.text('Quran Urdu')); // the app bar title
+    await tester.tap(find.text('Dar ul Haq')); // the app bar title
     await tester.pump();
     expect(tester.testTextInput.isVisible, isFalse);
     await app.dispose(tester);

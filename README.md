@@ -1,4 +1,4 @@
-# Quran Urdu
+# Dar ul Haq
 
 An offline-first Quran reader for Android and iOS, built with Flutter. It is a
 standalone port of the Quran reader in the IslamIndex web app

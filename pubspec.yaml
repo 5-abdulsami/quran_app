@@ -1,8 +1,8 @@
 name: quran_app
-description: "Quran Urdu: an offline-first Quran reader with Urdu translation and audio."
+description: "Dar ul Haq: an offline-first Quran reader with Urdu translation and audio."
 publish_to: 'none'
 
-version: 1.0.0+4
+version: 1.0.0+5
 
 environment:
   sdk: ^3.10.3
