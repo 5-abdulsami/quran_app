@@ -167,26 +167,59 @@ void continueReadingAndKeyboardTests() {
   testWidgets('quick access: a row of shortcuts that scrolls sideways, '
       'then the tools', (tester) async {
     final app = await TestApp.pump(tester);
-    final access = find.byKey(const ValueKey('quick-access'));
-    final row = find.descendant(of: access, matching: find.byType(ListView));
-    expect(tester.widget<ListView>(row).scrollDirection, Axis.horizontal);
+    final row = find.byType(ReorderableListView);
+    expect(
+      tester.widget<ReorderableListView>(row).scrollDirection,
+      Axis.horizontal,
+    );
     expect(find.byKey(const ValueKey('tool-qibla')), findsOneWidget);
     expect(find.byKey(const ValueKey('tool-calendar')), findsOneWidget);
 
-    // The last shortcut, off screen at first, is reached by scrolling the
-    // row; with the collection not downloaded, it opens the Hadith tab.
-    final muslim = find.descendant(
-      of: row,
-      matching: find.text('Sahih Muslim'),
-    );
-    await tester.dragUntilVisible(muslim, row, const Offset(-200, 0));
+    // The last shortcut, off screen at first, is reached by scrolling.
+    final last = find.text('2:285–286');
+    await tester.dragUntilVisible(last, row, const Offset(-200, 0));
     await app.settle(tester);
-    await tester.tap(muslim);
+    await tester.tap(last);
     await app.settle(tester);
-    expect(
-      find.byKey(const ValueKey('hadith-download-muslim')),
-      findsOneWidget,
-    );
+    expect(find.byKey(AyahTile.keyFor('2:285')), findsOneWidget);
+    await app.dispose(tester);
+  });
+
+  testWidgets('quick access: a long press picks up a shortcut to move it', (
+    tester,
+  ) async {
+    final app = await TestApp.pump(tester);
+    final kahf = find.byKey(const ValueKey('quick-surah:18'));
+    final yaseen = find.byKey(const ValueKey('quick-surah:36'));
+    await tester.ensureVisible(kahf);
+    expect(tester.getCenter(kahf).dx, lessThan(tester.getCenter(yaseen).dx));
+
+    final drag = await tester.startGesture(tester.getCenter(kahf));
+    await tester.pump(const Duration(milliseconds: 600));
+    for (var i = 0; i < 11; i++) {
+      await drag.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await drag.up();
+    await app.settle(tester);
+    expect(tester.getCenter(kahf).dx, greaterThan(tester.getCenter(yaseen).dx));
+    await app.dispose(tester);
+  });
+
+  testWidgets('quick access: a surah is added from the surah list', (
+    tester,
+  ) async {
+    final app = await TestApp.pump(tester, location: '/surahs');
+    await tester.longPress(find.text('Al-Faatiha'));
+    await app.settle(tester);
+    await tester.tap(find.text('Add to Quick access'));
+    await app.settle(tester);
+    expect(find.text('Added to Quick access'), findsOneWidget);
+
+    // The same place now offers to remove it.
+    await tester.longPress(find.text('Al-Faatiha'));
+    await app.settle(tester);
+    expect(find.text('Remove from Quick access'), findsOneWidget);
     await app.dispose(tester);
   });
 

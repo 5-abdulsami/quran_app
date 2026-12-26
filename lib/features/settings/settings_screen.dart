@@ -20,6 +20,7 @@ import '../alarm/alarm_providers.dart';
 import '../daily/daily_card_settings.dart';
 import '../reader/reader_controls.dart';
 import '../reader/reader_display_sheet.dart';
+import '../search/voice_search.dart';
 import 'language_picker.dart';
 import 'settings_controller.dart';
 import 'social_links.dart';
@@ -121,7 +122,19 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push(AppRoutes.alarm),
             ),
           ],
-          _Section(l10n.smartSearch),
+          _Section(l10n.search),
+          if (ref.watch(voiceSearchSupportedProvider))
+            ListTile(
+              key: const ValueKey('settings-voice-language'),
+              leading: const Icon(Icons.mic_none),
+              title: Text(l10n.voiceSearchLanguage),
+              subtitle: switch (settings.voiceLanguage) {
+                final code? => Text(languageEndonym(code)),
+                null => null,
+              },
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => chooseVoiceLanguage(context, ref),
+            ),
           SwitchListTile(
             key: const ValueKey('smart-search-auto'),
             secondary: const Icon(Icons.auto_awesome_outlined),

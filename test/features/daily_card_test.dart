@@ -337,10 +337,14 @@ void main() {
       isNull,
     );
 
+    await tester.ensureVisible(find.text('Hadith'));
+    await app.settle(tester);
     await tester.tap(find.text('Hadith'));
     await app.settle(tester);
     expect(prefs.getString('settings.daily.content'), 'hadithOnly');
 
+    await tester.ensureVisible(find.text('Arabic text of the hadith'));
+    await app.settle(tester);
     await tester.tap(find.text('Arabic text of the hadith'));
     await app.settle(tester);
     expect(prefs.getBool('settings.daily.hadithArabic'), isTrue);

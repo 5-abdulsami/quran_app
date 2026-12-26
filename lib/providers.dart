@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'core/db/content_db.dart';
 import 'core/db/user_db.dart';
 import 'core/quran/references.dart';
+import 'core/quran/surah_other_names.dart';
 import 'data/bookmark_repository.dart';
 import 'data/daily_content_repository.dart';
 import 'data/divine_names_repository.dart';
@@ -107,7 +108,8 @@ final editionsProvider = FutureProvider<List<TranslationEdition>>(
 final surahNameIndexProvider = FutureProvider<SurahNameIndex>((ref) async {
   final surahs = await ref.watch(surahsProvider.future);
   return SurahNameIndex({
-    for (final s in surahs) s.number: [s.nameSimple, s.nameArabic],
+    for (final s in surahs)
+      s.number: [s.nameSimple, s.nameArabic, ...?otherSurahNames[s.number]],
   });
 });
 

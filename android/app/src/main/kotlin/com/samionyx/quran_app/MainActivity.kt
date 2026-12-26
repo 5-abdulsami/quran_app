@@ -56,9 +56,19 @@ class MainActivity : AudioServiceActivity() {
 
     private var wasRinging = false
 
+    private var voiceInput: VoiceInput? = null
+
+    @Deprecated("Deprecated in Java") // What a FlutterActivity still gets.
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (voiceInput?.onActivityResult(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         AlarmBridge.attach(flutterEngine.dartExecutor.binaryMessenger, this)
+        voiceInput = VoiceInput(this, flutterEngine.dartExecutor.binaryMessenger)
         // The Qibla compass: Android's compass points to magnetic north, so
         // the app asks the system's own magnetic model how far that is from
         // true north here.

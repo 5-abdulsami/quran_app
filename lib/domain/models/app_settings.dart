@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../daily/daily_content.dart';
+import '../quick_access.dart';
 import 'reciter.dart';
 
 /// The reader's appearance choice.
@@ -53,6 +54,8 @@ class AppSettings {
     this.hadithUrdu = true,
     this.hadithEnglish = false,
     this.autoDownloadSmartSearch = true,
+    this.quickAccess = QuickAccessItem.defaults,
+    this.voiceLanguage,
   });
 
   /// The defaults, for "Reset to default".
@@ -138,6 +141,13 @@ class AppSettings {
   /// Smart search's pack is fetched in the background, on Wi-Fi only.
   final bool autoDownloadSmartSearch;
 
+  /// The home screen's shortcuts, in the reader's own order.
+  final List<QuickAccessItem> quickAccess;
+
+  /// The language spoken to voice search, one of [AppLanguages.supported];
+  /// null until it is first used.
+  final String? voiceLanguage;
+
   Reciter get reciter => Reciters.arabicById(reciterId);
   Reciter get urduReciter => Reciters.urduById(urduReciterId);
 
@@ -178,6 +188,8 @@ class AppSettings {
     bool? hadithUrdu,
     bool? hadithEnglish,
     bool? autoDownloadSmartSearch,
+    List<QuickAccessItem>? quickAccess,
+    String? voiceLanguage,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     quranFont: quranFont ?? this.quranFont,
@@ -206,5 +218,7 @@ class AppSettings {
     hadithEnglish: hadithEnglish ?? this.hadithEnglish,
     autoDownloadSmartSearch:
         autoDownloadSmartSearch ?? this.autoDownloadSmartSearch,
+    quickAccess: quickAccess ?? this.quickAccess,
+    voiceLanguage: voiceLanguage ?? this.voiceLanguage,
   );
 }

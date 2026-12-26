@@ -11,6 +11,7 @@ import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/widgets/async_value_view.dart';
 import '../audio/audio_downloads.dart';
+import 'surah_actions.dart';
 import 'surah_list_tile.dart';
 
 /// All 114 surahs, filterable by name or number and by revelation place.
@@ -103,6 +104,7 @@ class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
                 surah: surah,
                 audioSaved: saved.contains(surah.number),
                 onTap: () => context.push(AppRoutes.surah(surah.number)),
+                onLongPress: () => showSurahActions(context, surah),
               );
               // Two columns where there is room (tablets, landscape).
               return LayoutBuilder(

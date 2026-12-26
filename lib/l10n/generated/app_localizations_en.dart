@@ -377,6 +377,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchPlaceholder => 'Search Quran & Hadith';
 
   @override
+  String get voiceSearch => 'Voice search';
+
+  @override
+  String get voiceSearchLanguage => 'Voice search language';
+
+  @override
+  String get voiceSearchPrompt => 'Say a surah, verse or hadith';
+
+  @override
+  String get voiceSearchUnavailable =>
+      'Voice search isn\'t available on this phone.';
+
+  @override
   String get noTranslationSelected => 'No translation selected';
 
   @override
@@ -488,6 +501,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAccess => 'Quick access';
+
+  @override
+  String get quickAccessAdd => 'Add to Quick access';
+
+  @override
+  String get quickAccessRemove => 'Remove from Quick access';
+
+  @override
+  String get quickAccessAdded => 'Added to Quick access';
+
+  @override
+  String get quickAccessRemoved => 'Removed from Quick access';
 
   @override
   String get ayatAlKursi => 'Ayat al-Kursi';
@@ -862,12 +887,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sahihMuslim => 'Sahih Muslim';
-
-  @override
-  String get bukhariShort => 'Sahih Bukhari';
-
-  @override
-  String get muslimShort => 'Sahih Muslim';
 
   @override
   String get sahihGrade => 'Sahih';

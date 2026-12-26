@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/daily/daily_content.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/reciter.dart';
+import '../domain/quick_access.dart';
 
 /// Reads and writes [AppSettings] in SharedPreferences.
 ///
@@ -39,6 +40,8 @@ class SettingsRepository {
   static const _hadithUrdu = 'settings.hadith.urdu';
   static const _hadithEnglish = 'settings.hadith.english';
   static const _autoSmartSearch = 'settings.smartSearch.autoDownload';
+  static const _quickAccess = 'settings.quickAccess';
+  static const _voiceLanguage = 'settings.voiceLanguage';
   static const _recentSearches = 'search.recent';
 
   static const int maxRecentSearches = 10;
@@ -46,6 +49,7 @@ class SettingsRepository {
   AppSettings load() {
     const defaults = AppSettings.defaults;
     final language = _prefs.getString(_language);
+    final voice = _prefs.getString(_voiceLanguage);
     return AppSettings(
       themeMode: AppThemeMode.values.firstWhere(
         (m) => m.name == _prefs.getString(_theme),
@@ -116,7 +120,19 @@ class SettingsRepository {
       hadithEnglish: _prefs.getBool(_hadithEnglish) ?? defaults.hadithEnglish,
       autoDownloadSmartSearch:
           _prefs.getBool(_autoSmartSearch) ?? defaults.autoDownloadSmartSearch,
+      quickAccess: _loadQuickAccess() ?? defaults.quickAccess,
+      voiceLanguage: AppLanguages.supported.contains(voice) ? voice : null,
     );
+  }
+
+  /// The saved shortcuts, less any this version does not know; null when
+  /// the reader never changed them.
+  List<QuickAccessItem>? _loadQuickAccess() {
+    final ids = _prefs.getStringList(_quickAccess);
+    if (ids == null) return null;
+    return List.unmodifiable({
+      for (final id in ids) ?QuickAccessItem.tryParse(id),
+    });
   }
 
   /// Persists [settings]. With [previous], only the values that differ are
@@ -209,6 +225,15 @@ class SettingsRepository {
     }
     if (changed((s) => s.autoDownloadSmartSearch)) {
       await _prefs.setBool(_autoSmartSearch, settings.autoDownloadSmartSearch);
+    }
+    if (settings.voiceLanguage case final voice?
+        when changed((s) => s.voiceLanguage)) {
+      await _prefs.setString(_voiceLanguage, voice);
+    }
+    if (changed((s) => s.quickAccess)) {
+      await _prefs.setStringList(_quickAccess, [
+        for (final item in settings.quickAccess) item.id,
+      ]);
     }
   }
 

@@ -1,106 +1,100 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../domain/models/hadith.dart';
 import '../../domain/models/surah.dart';
+import '../../domain/quick_access.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../alarm/alarm_providers.dart';
-import '../hadith/hadith_providers.dart';
+import '../settings/settings_controller.dart';
 
+/// The reader's shortcuts, then the tools.
 class QuickAccess extends ConsumerWidget {
   const QuickAccess({required this.surahs, super.key});
 
   final List<Surah> surahs;
 
+  static const double _tileWidth = 92;
+  static const double _gap = 10;
+
+  /// What [item]'s tile says, and where it leads.
+  ({String arabic, String label, String location}) _look(
+    QuickAccessItem item,
+    AppLocalizations l10n,
+  ) => switch (item) {
+    SurahShortcut(:final surah) => (
+      arabic: surahs.elementAtOrNull(surah - 1)?.nameArabic ?? '',
+      label: surahs.elementAtOrNull(surah - 1)?.nameSimple ?? '$surah',
+      location: AppRoutes.surah(surah),
+    ),
+    NamesShortcut() => (
+      arabic: 'أسماء الله',
+      label: l10n.namesShort,
+      location: AppRoutes.names,
+    ),
+    VerseShortcut(:final surah, :final ayah) => (
+      arabic: switch (item) {
+        QuickAccessItem.ayatAlKursi => 'آية الكرسي',
+        QuickAccessItem.lastVersesOfBaqarah => 'آمن الرسول',
+        _ => surahs.elementAtOrNull(surah - 1)?.nameArabic ?? '',
+      },
+      label: switch (item) {
+        QuickAccessItem.ayatAlKursi => l10n.ayatAlKursi,
+        QuickAccessItem.lastVersesOfBaqarah => '2:285–286',
+        _ => '$surah:$ayah',
+      },
+      location: AppRoutes.surah(surah, ayah: ayah),
+    ),
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    // A collection once downloaded, else the Hadith tab, to download it.
-    String hadith(HadithCollection c) =>
-        ref.read(installedHadithProvider).contains(c)
-        ? AppRoutes.hadithCollection(c)
-        : AppRoutes.hadith;
-    Surah? surah(int n) => surahs.elementAtOrNull(n - 1);
-    String name(int n) => surah(n)?.nameSimple ?? '$n';
-    String arabic(int n) => surah(n)?.nameArabic ?? '';
-
-    final shortcuts =
-        <({String arabic, String label, String Function() location})>[
-          (
-            arabic: arabic(18),
-            label: name(18),
-            location: () => AppRoutes.surah(18),
-          ),
-          (
-            arabic: arabic(36),
-            label: name(36),
-            location: () => AppRoutes.surah(36),
-          ),
-          (
-            arabic: arabic(55),
-            label: name(55),
-            location: () => AppRoutes.surah(55),
-          ),
-          (
-            arabic: arabic(67),
-            label: name(67),
-            location: () => AppRoutes.surah(67),
-          ),
-          (
-            arabic: arabic(56),
-            label: name(56),
-            location: () => AppRoutes.surah(56),
-          ),
-          (
-            arabic: 'أسماء الله',
-            label: l10n.namesShort,
-            location: () => AppRoutes.names,
-          ),
-          (
-            arabic: 'آية الكرسي',
-            label: l10n.ayatAlKursi,
-            location: () => AppRoutes.surah(2, ayah: 255),
-          ),
-          (
-            arabic: 'آمن الرسول',
-            label: '2:285–286',
-            location: () => AppRoutes.surah(2, ayah: 285),
-          ),
-          (
-            arabic: 'البخاري',
-            label: l10n.bukhariShort,
-            location: () => hadith(HadithCollection.bukhari),
-          ),
-          (
-            arabic: 'مسلم',
-            label: l10n.muslimShort,
-            location: () => hadith(HadithCollection.muslim),
-          ),
-        ];
+    final items = ref.watch(
+      settingsControllerProvider.select((s) => s.quickAccess),
+    );
 
     return Column(
       key: const ValueKey('quick-access'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // One row of shortcuts that scrolls sideways.
+        // One row of shortcuts that scrolls sideways; a long press picks one
+        // up to move it.
         SizedBox(
           height: _ShortcutTile.height(context),
-          child: ListView.separated(
+          child: ReorderableListView.builder(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            itemCount: shortcuts.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            buildDefaultDragHandles: false,
+            itemCount: items.length,
+            onReorderStart: (_) => HapticFeedback.mediumImpact(),
+            // The new index counts the item as still in its old place.
+            onReorder: (from, to) => ref
+                .read(settingsControllerProvider.notifier)
+                .moveQuickAccess(from, to > from ? to - 1 : to),
+            proxyDecorator: (child, _, animation) => ScaleTransition(
+              scale: Tween<double>(begin: 1, end: 1.08).animate(animation),
+              child: child,
+            ),
             itemBuilder: (context, index) {
-              final s = shortcuts[index];
-              return SizedBox(
-                width: 92,
-                child: _ShortcutTile(
-                  arabic: s.arabic,
-                  label: s.label,
-                  onTap: () => context.push(s.location()),
+              final item = items[index];
+              final look = _look(item, l10n);
+              return ReorderableDelayedDragStartListener(
+                key: ValueKey('quick-${item.id}'),
+                index: index,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: _gap),
+                  child: SizedBox(
+                    width: _tileWidth,
+                    child: _ShortcutTile(
+                      arabic: look.arabic,
+                      label: look.label,
+                      onTap: () => context.push(look.location),
+                    ),
+                  ),
                 ),
               );
             },

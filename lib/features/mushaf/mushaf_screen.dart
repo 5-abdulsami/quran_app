@@ -18,6 +18,7 @@ import '../../ui/widgets/readable_width.dart';
 import '../audio/player_bar.dart';
 import '../audio/recitation_controller.dart';
 import '../audio/recitation_follow.dart';
+import '../reader/pinch_text_size.dart';
 import '../reader/reader_controls.dart';
 import '../stats/reading_stats.dart';
 import 'mushaf_ayah_sheet.dart';
@@ -379,22 +380,27 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       body: SelectionArea(
         child: NotificationListener<UserScrollNotification>(
           onNotification: _onUserScroll,
-          child: ScrollablePositionedList.builder(
-            key: _listKey,
-            itemScrollController: _scroll,
-            itemPositionsListener: _positions,
-            initialScrollIndex: widget.initialPage - 1,
-            itemCount: mushafPageCount,
-            padding: const EdgeInsets.symmetric(
-              vertical: 6,
-            ).withSafeBottom(context),
-            itemBuilder: (context, index) => ReadableWidth(
-              child: MushafPageView(
-                page: index + 1,
-                locator: _locator,
-                markedVerseKey: reciting ?? _marked,
-                onAyahTap: (ayah, surah) =>
-                    showMushafAyahSheet(context, ayah: ayah, surah: surah),
+          child: PinchTextSize(
+            mushaf: true,
+            scroll: _scroll,
+            positions: _positions,
+            child: ScrollablePositionedList.builder(
+              key: _listKey,
+              itemScrollController: _scroll,
+              itemPositionsListener: _positions,
+              initialScrollIndex: widget.initialPage - 1,
+              itemCount: mushafPageCount,
+              padding: const EdgeInsets.symmetric(
+                vertical: 6,
+              ).withSafeBottom(context),
+              itemBuilder: (context, index) => ReadableWidth(
+                child: MushafPageView(
+                  page: index + 1,
+                  locator: _locator,
+                  markedVerseKey: reciting ?? _marked,
+                  onAyahTap: (ayah, surah) =>
+                      showMushafAyahSheet(context, ayah: ayah, surah: surah),
+                ),
               ),
             ),
           ),

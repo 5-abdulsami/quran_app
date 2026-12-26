@@ -14,6 +14,7 @@
 
 import '../text/arabic_digits.dart';
 import '../text/normalize.dart';
+import '../text/spelling.dart';
 
 /// Number of surahs in the mushaf.
 const int surahCount = 114;
@@ -268,6 +269,13 @@ final RegExp _juzPattern = RegExp(
   caseSensitive: false,
   unicode: true,
 );
+
+/// Ayat al-Kursi however it is spelled, spaces removed: "ayat ul qursi",
+/// "ayatal kursi", "آیت الکرسی", "آية الكرسي".
+final RegExp _ayatAlKursi = RegExp(
+  r'^(?:[aei]+y*[ae]*t+[aeiou]*l*[kq][uo]rs[iey]+|اي[تهہۃ](?:ال)?[كق]رسي)$',
+  unicode: true,
+);
 final RegExp _bareNumber = RegExp(r'^\d{1,3}$');
 final RegExp _nameWithAyah = RegExp(
   r'^(.*?\D)\s*[:\s.]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?$',
@@ -290,6 +298,9 @@ NavigationTarget? parseNavigationTarget(String raw, {SurahNameIndex? names}) {
 
   final reference = parseReference(query);
   if (reference != null) return _toTarget(reference);
+  if (_ayatAlKursi.hasMatch(normalizeForSearch(query).replaceAll(' ', ''))) {
+    return const VerseTarget(2, 255);
+  }
 
   if (_bareNumber.hasMatch(query)) {
     final surah = int.parse(query);
@@ -355,6 +366,9 @@ class SurahNameIndex {
     'ali', 'ale', 'el',
   };
   static final RegExp _apostrophes = RegExp("['’‘`ʿʾ]");
+
+  /// Urdu's heh and teh marbuta: "بقرہ" and "سورۃ" as Arabic writes them.
+  static final RegExp _urduHeh = RegExp('[\u{06C1}\u{06C2}\u{06C3}\u{06D5}]');
   static final RegExp _doubled = RegExp(r'(.)\1+');
 
   /// The surah number for [query], or null when no name matches exactly.
@@ -363,9 +377,32 @@ class SurahNameIndex {
     return key.isEmpty ? null : _bySurahKey[key];
   }
 
+  /// Like [lookup], but forgiving a letter or two: for spoken names, which
+  /// speech recognition spells its own way. Null when two surahs are as near.
+  int? lookupClose(String query) {
+    final exact = lookup(query);
+    if (exact != null) return exact;
+    final key = foldName(query);
+    if (key.length < 4) return null;
+    final reach = key.length >= 7 ? 2 : 1;
+    var nearest = reach + 1;
+    final found = <int>{};
+    for (final MapEntry(key: name, value: surah) in _bySurahKey.entries) {
+      if (name.length < 4) continue;
+      final distance = editDistance(key, name, limit: reach);
+      if (distance > nearest || distance > reach) continue;
+      if (distance < nearest) found.clear();
+      nearest = distance;
+      found.add(surah);
+    }
+    return found.length == 1 ? found.single : null;
+  }
+
   /// Reduces a surah name to its comparison key.
   static String foldName(String input) {
-    final normalized = normalizeForSearch(input.replaceAll(_apostrophes, ''));
+    final normalized = normalizeForSearch(
+      input.replaceAll(_apostrophes, ''),
+    ).replaceAll(_urduHeh, '\u{0647}');
     final tokens = normalized.split(' ').where((t) => t.isNotEmpty).toList();
     if (tokens.length > 1 && _surahWords.contains(tokens.first)) {
       tokens.removeAt(0);

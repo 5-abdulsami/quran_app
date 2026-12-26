@@ -736,6 +736,30 @@ abstract class AppLocalizations {
   /// **'Search Quran & Hadith'**
   String get searchPlaceholder;
 
+  /// No description provided for @voiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get voiceSearch;
+
+  /// No description provided for @voiceSearchLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search language'**
+  String get voiceSearchLanguage;
+
+  /// No description provided for @voiceSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a surah, verse or hadith'**
+  String get voiceSearchPrompt;
+
+  /// No description provided for @voiceSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search isn\'t available on this phone.'**
+  String get voiceSearchUnavailable;
+
   /// No description provided for @noTranslationSelected.
   ///
   /// In en, this message translates to:
@@ -927,6 +951,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick access'**
   String get quickAccess;
+
+  /// No description provided for @quickAccessAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Quick access'**
+  String get quickAccessAdd;
+
+  /// No description provided for @quickAccessRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Quick access'**
+  String get quickAccessRemove;
+
+  /// No description provided for @quickAccessAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Quick access'**
+  String get quickAccessAdded;
+
+  /// No description provided for @quickAccessRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Quick access'**
+  String get quickAccessRemoved;
 
   /// No description provided for @ayatAlKursi.
   ///
@@ -1605,18 +1653,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sahih Muslim'**
   String get sahihMuslim;
-
-  /// No description provided for @bukhariShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Sahih Bukhari'**
-  String get bukhariShort;
-
-  /// No description provided for @muslimShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Sahih Muslim'**
-  String get muslimShort;
 
   /// Hadith grade: authentic.
   ///

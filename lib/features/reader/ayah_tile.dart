@@ -33,6 +33,8 @@ class AyahTile extends StatelessWidget {
     required this.arabicFontSize,
     required this.translationFontSize,
     required this.onActions,
+    this.onTap,
+    this.onLongPress,
     this.onOpenDetail,
     this.editionNames = const {},
     this.highlighted = false,
@@ -47,9 +49,15 @@ class AyahTile extends StatelessWidget {
   final double arabicFontSize;
   final double translationFontSize;
 
-  /// Opens the verse-actions sheet (the ⋯ button). Long-press is left to
-  /// text selection.
+  /// Opens the verse-actions sheet (the ⋯ button).
   final VoidCallback onActions;
+
+  /// Tapping anywhere on the verse that is not a button.
+  final VoidCallback? onTap;
+
+  /// Long-pressing the verse beside its texts: on them, a long press selects
+  /// text.
+  final VoidCallback? onLongPress;
 
   /// Tapping the verse number.
   final VoidCallback? onOpenDetail;
@@ -84,105 +92,152 @@ class AyahTile extends StatelessWidget {
       label: l10n.verseSemantics(surah.nameSimple, ayah.ayahNumber),
       child: Material(
         type: MaterialType.transparency,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 400),
-          color: highlighted || recitation != AyahRecitation.idle
-              ? colors.highlight
-              : Colors.transparent,
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 20),
-          child: SelectableParagraphs(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Tooltip(
-                      message: l10n.openDetail,
-                      child: InkResponse(
-                        key: numberKeyFor(ayah.verseKey),
-                        onTap: onOpenDetail,
-                        radius: 24,
-                        child: Semantics(
-                          button: true,
-                          label: '${l10n.openDetail} ${ayah.verseKey}',
-                          excludeSemantics: true,
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: NumberMedallion(ayah.ayahNumber, size: 40),
+        child: InkWell(
+          onTap: onTap,
+          // Screen readers have the ⋯ button for the same sheet.
+          excludeFromSemantics: true,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 400),
+            color: highlighted || recitation != AyahRecitation.idle
+                ? colors.highlight
+                : Colors.transparent,
+            child: _LongPressBehind(
+              onLongPress: onLongPress,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 20),
+                child: SelectableParagraphs(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Tooltip(
+                            message: l10n.openDetail,
+                            child: InkResponse(
+                              key: numberKeyFor(ayah.verseKey),
+                              onTap: onOpenDetail,
+                              radius: 24,
+                              child: Semantics(
+                                button: true,
+                                label: '${l10n.openDetail} ${ayah.verseKey}',
+                                excludeSemantics: true,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: NumberMedallion(
+                                    ayah.ayahNumber,
+                                    size: 40,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: switch (ayah.sajdahType) {
-                          final sajdah? => _SajdahBadge(
-                            label: l10n.sajdah(sajdah),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: switch (ayah.sajdahType) {
+                                final sajdah? => _SajdahBadge(
+                                  label: l10n.sajdah(sajdah),
+                                ),
+                                null => const SizedBox.shrink(),
+                              },
+                            ),
                           ),
-                          null => const SizedBox.shrink(),
-                        },
+                          if (bookmarked)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Icon(
+                                Icons.bookmark,
+                                size: 20,
+                                color: theme.colorScheme.primary,
+                                semanticLabel: l10n.bookmarkVerse,
+                              ),
+                            ),
+                          if (onPlay case final onPlay?)
+                            IconButton(
+                              icon: Icon(
+                                recitation == AyahRecitation.playing
+                                    ? Icons.pause_circle_outline
+                                    : Icons.play_circle_outline,
+                              ),
+                              tooltip: recitation == AyahRecitation.playing
+                                  ? l10n.pause
+                                  : l10n.playFromHere,
+                              onPressed: onPlay,
+                            ),
+                          IconButton(
+                            icon: const Icon(Icons.more_horiz),
+                            tooltip: l10n.verseActions,
+                            onPressed: onActions,
+                          ),
+                        ],
                       ),
-                    ),
-                    if (bookmarked)
+                      const SizedBox(height: 4),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Icon(
-                          Icons.bookmark,
-                          size: 20,
-                          color: theme.colorScheme.primary,
-                          semanticLabel: l10n.bookmarkVerse,
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 4,
+                          end: 12,
                         ),
+                        child: QuranText.ayah(ayah, fontSize: arabicFontSize),
                       ),
-                    if (onPlay case final onPlay?)
-                      IconButton(
-                        icon: Icon(
-                          recitation == AyahRecitation.playing
-                              ? Icons.pause_circle_outline
-                              : Icons.play_circle_outline,
+                      for (final translation in ayah.translations)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 4,
+                            top: 12,
+                            end: 12,
+                          ),
+                          child: TranslationText(
+                            translation.text,
+                            language: translation.language,
+                            isRtl: translation.isRtl,
+                            fontSize: translationFontSize,
+                            label: ayah.translations.length > 1
+                                ? editionNames[translation.editionId]
+                                : null,
+                          ),
                         ),
-                        tooltip: recitation == AyahRecitation.playing
-                            ? l10n.pause
-                            : l10n.playFromHere,
-                        onPressed: onPlay,
-                      ),
-                    IconButton(
-                      icon: const Icon(Icons.more_horiz),
-                      tooltip: l10n.verseActions,
-                      onPressed: onActions,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
-                  child: QuranText.ayah(ayah, fontSize: arabicFontSize),
-                ),
-                for (final translation in ayah.translations)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 4,
-                      top: 12,
-                      end: 12,
-                    ),
-                    child: TranslationText(
-                      translation.text,
-                      language: translation.language,
-                      isRtl: translation.isRtl,
-                      fontSize: translationFontSize,
-                      label: ayah.translations.length > 1
-                          ? editionNames[translation.editionId]
-                          : null,
-                    ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Listens for a long press behind [child]: only where [child] has nothing of
+/// its own under the finger, such as a text or a button.
+class _LongPressBehind extends StatelessWidget {
+  const _LongPressBehind({required this.onLongPress, required this.child});
+
+  final VoidCallback? onLongPress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onLongPress: switch (onLongPress) {
+            null => null,
+            final action => () {
+              Feedback.forLongPress(context);
+              action();
+            },
+          },
+        ),
+      ),
+      child,
+    ],
+  );
 }
 
 /// Where a juz, hizb or page begins: a labelled rule between two verses,

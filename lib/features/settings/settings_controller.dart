@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/daily/daily_content.dart';
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/reciter.dart';
+import '../../domain/quick_access.dart';
 import '../../providers.dart';
 
 /// Holds the current [AppSettings] and persists every change.
@@ -55,6 +56,29 @@ class SettingsController extends Notifier<AppSettings> {
     ),
   );
 
+  /// The Arabic and the translation of the readers together, as a pinch does.
+  /// The state stays the same object when neither size changes.
+  Future<void> setReaderFontSizes({
+    required double arabic,
+    required double translation,
+  }) async {
+    final next = state.copyWith(
+      arabicFontSize: arabic.clamp(
+        AppSettings.minArabicFontSize,
+        AppSettings.maxArabicFontSize,
+      ),
+      translationFontSize: translation.clamp(
+        AppSettings.minTranslationFontSize,
+        AppSettings.maxTranslationFontSize,
+      ),
+    );
+    if (next.arabicFontSize == state.arabicFontSize &&
+        next.translationFontSize == state.translationFontSize) {
+      return;
+    }
+    await _update(next);
+  }
+
   /// Restores the translation size and the Arabic size of the readers, or
   /// of the mushaf when [mushaf], to their defaults.
   Future<void> resetTextSizes({bool mushaf = false}) => _update(
@@ -68,6 +92,9 @@ class SettingsController extends Notifier<AppSettings> {
             translationFontSize: AppSettings.defaults.translationFontSize,
           ),
   );
+
+  Future<void> setVoiceLanguage(String code) =>
+      _update(state.copyWith(voiceLanguage: code));
 
   Future<void> setShowTranslation({required bool show}) =>
       _update(state.copyWith(showTranslation: show));
@@ -166,6 +193,28 @@ class SettingsController extends Notifier<AppSettings> {
         translationIds: List.unmodifiable(ids.where((e) => e != id)),
       ),
     );
+  }
+
+  /// Adds [item] at the front of quick access, where it is seen, or removes
+  /// it.
+  Future<void> toggleQuickAccess(QuickAccessItem item) {
+    final items = state.quickAccess;
+    return _update(
+      state.copyWith(
+        quickAccess: List.unmodifiable(
+          items.contains(item)
+              ? items.where((e) => e != item)
+              : [item, ...items],
+        ),
+      ),
+    );
+  }
+
+  /// Moves the quick-access item at [from] so that it ends up at [to].
+  Future<void> moveQuickAccess(int from, int to) {
+    final items = [...state.quickAccess];
+    items.insert(to, items.removeAt(from));
+    return _update(state.copyWith(quickAccess: List.unmodifiable(items)));
   }
 
   /// Replaces the ordered list of selected translation editions.

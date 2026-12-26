@@ -6,9 +6,9 @@ import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
-import '../reader/reader_footer.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_scaffold.dart';
+import '../reader/swipe_between.dart';
 
 /// Reads one surah from start to finish (mirrors the web's /quran/[surah]).
 class SurahReaderScreen extends ConsumerWidget {
@@ -24,10 +24,16 @@ class SurahReaderScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final surahs = ref.watch(surahsProvider).value;
-    // Surah n is at index n - 1, so its neighbours are at n - 2 and n.
+    // Surah n is at index n - 1.
     final current = surahs?.elementAtOrNull(surah - 1);
-    final previous = surah > 1 ? surahs?.elementAtOrNull(surah - 2) : null;
-    final next = surahs?.elementAtOrNull(surah);
+    ReaderNeighbour? neighbour(int number) =>
+        switch (number < 1 ? null : surahs?.elementAtOrNull(number - 1)) {
+          final other? => (
+            label: other.nameSimple,
+            open: () => context.pushReplacement(AppRoutes.surah(number)),
+          ),
+          null => null,
+        };
 
     return ReaderScaffold(
       title: current?.nameSimple ?? '',
@@ -59,17 +65,8 @@ class SurahReaderScreen extends ConsumerWidget {
           );
         }),
       ],
-      footerBuilder: (attribution) => ReaderFooter(
-        attribution: attribution,
-        previousLabel: previous?.nameSimple,
-        onPrevious: previous == null
-            ? null
-            : () => context.pushReplacement(AppRoutes.surah(previous.number)),
-        nextLabel: next?.nameSimple,
-        onNext: next == null
-            ? null
-            : () => context.pushReplacement(AppRoutes.surah(next.number)),
-      ),
+      previous: neighbour(surah - 1),
+      next: neighbour(surah + 1),
     );
   }
 }

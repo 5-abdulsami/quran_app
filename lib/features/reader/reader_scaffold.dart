@@ -10,14 +10,17 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/widgets/async_value_view.dart';
+import '../../ui/widgets/clearable_selection_area.dart';
 import '../audio/player_bar.dart';
 import '../stats/reading_stats.dart';
 import 'reader_controls.dart';
 import 'reader_display_sheet.dart';
+import 'reader_footer.dart';
 import 'reader_items.dart';
 import 'reader_jump_sheet.dart';
 import 'reader_providers.dart';
 import 'reader_view.dart';
+import 'swipe_between.dart';
 
 /// An extra item in a reader's overflow menu.
 class ReaderMenuAction {
@@ -44,7 +47,8 @@ class ReaderScaffold extends ConsumerStatefulWidget {
     this.subtitleFor,
     this.initialVerseKey,
     this.menuActions = const [],
-    this.footerBuilder,
+    this.previous,
+    this.next,
     super.key,
   });
 
@@ -65,8 +69,10 @@ class ReaderScaffold extends ConsumerStatefulWidget {
 
   final List<ReaderMenuAction> menuActions;
 
-  /// The previous/next footer under the last verse.
-  final Widget Function(List<String> attribution)? footerBuilder;
+  /// The surah or juz before and after this one: opened by the buttons under
+  /// the last verse, or by swiping sideways.
+  final ReaderNeighbour? previous;
+  final ReaderNeighbour? next;
 
   @override
   ConsumerState<ReaderScaffold> createState() => _ReaderScaffoldState();
@@ -151,15 +157,25 @@ class _ReaderScaffoldState extends ConsumerState<ReaderScaffold>
                 value: widget.content,
                 // Arabic and translations can be selected and copied
                 // anywhere.
-                data: (content) => SelectionArea(
-                  child: ReaderView(
-                    key: _readerKey,
-                    content: content,
-                    initialVerseKey: widget.initialVerseKey,
-                    highlightInitial: widget.initialVerseKey != null,
-                    onVisibleAyah: _savePosition,
-                    onCurrentAyah: (item) => _current.value = item,
-                    footer: widget.footerBuilder?.call(attribution),
+                data: (content) => ClearableSelectionArea(
+                  child: SwipeBetween(
+                    previous: widget.previous,
+                    next: widget.next,
+                    child: ReaderView(
+                      key: _readerKey,
+                      content: content,
+                      initialVerseKey: widget.initialVerseKey,
+                      highlightInitial: widget.initialVerseKey != null,
+                      onVisibleAyah: _savePosition,
+                      onCurrentAyah: (item) => _current.value = item,
+                      footer: ReaderFooter(
+                        attribution: attribution,
+                        previousLabel: widget.previous?.label,
+                        onPrevious: widget.previous?.open,
+                        nextLabel: widget.next?.label,
+                        onNext: widget.next?.open,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -11,11 +11,14 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../ui/system_ui.dart';
+import '../../ui/widgets/clearable_selection_area.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../audio/recitation_controller.dart';
 import '../audio/recitation_follow.dart';
 import '../settings/settings_controller.dart';
+import '../word_by_word/word_by_word_sheet.dart';
 import 'ayah_tile.dart';
+import 'pinch_text_size.dart';
 import 'reader_items.dart';
 import 'surah_header.dart';
 import 'verse_actions.dart';
@@ -256,16 +259,20 @@ class ReaderViewState extends ConsumerState<ReaderView> {
 
     return NotificationListener<UserScrollNotification>(
       onNotification: _onUserScroll,
-      child: ScrollablePositionedList.builder(
-        itemScrollController: _scroll,
-        itemPositionsListener: _positions,
-        initialScrollIndex: initial == null ? 0 : (_indexFor(initial) ?? 0),
-        itemCount: items.length + 1,
-        padding: const EdgeInsets.only(bottom: 24).withSafeBottom(context),
-        itemBuilder: (context, index) => ReadableWidth(
-          child: index == items.length
-              ? widget.footer ?? const SizedBox(height: 24)
-              : _item(context, index),
+      child: PinchTextSize(
+        scroll: _scroll,
+        positions: _positions,
+        child: ScrollablePositionedList.builder(
+          itemScrollController: _scroll,
+          itemPositionsListener: _positions,
+          initialScrollIndex: initial == null ? 0 : (_indexFor(initial) ?? 0),
+          itemCount: items.length + 1,
+          padding: const EdgeInsets.only(bottom: 24).withSafeBottom(context),
+          itemBuilder: (context, index) => ReadableWidth(
+            child: index == items.length
+                ? widget.footer ?? const SizedBox(height: 24)
+                : _item(context, index),
+          ),
         ),
       ),
     );
@@ -306,12 +313,15 @@ class ReaderViewState extends ConsumerState<ReaderView> {
             onPlay: _view.recitingKey == item.ayah.verseKey
                 ? ref.read(recitationControllerProvider.notifier).togglePlay
                 : () => _playFrom(index),
-            onActions: () => showVerseActions(
-              context,
-              ayah: item.ayah,
-              surah: item.surah,
-              onPlay: () => _playFrom(index),
-            ),
+            onActions: () => _showActions(item, index),
+            onTap: () {
+              if (ClearableSelectionArea.clear(context)) return;
+              _showActions(item, index);
+            },
+            onLongPress: () {
+              ClearableSelectionArea.clear(context);
+              showWordByWord(context, ayah: item.ayah, surah: item.surah);
+            },
             onOpenDetail: () => context.push(
               AppRoutes.ayah(item.ayah.surahNumber, item.ayah.ayahNumber),
             ),
@@ -320,6 +330,13 @@ class ReaderViewState extends ConsumerState<ReaderView> {
       ),
     };
   }
+
+  Future<void> _showActions(AyahItem item, int index) => showVerseActions(
+    context,
+    ayah: item.ayah,
+    surah: item.surah,
+    onPlay: () => _playFrom(index),
+  );
 
   /// "Juz 2 · Hizb 3 · Page 22" where any of them changes, when markers are
   /// on; null otherwise.

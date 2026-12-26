@@ -7,9 +7,9 @@ import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../router.dart';
-import '../reader/reader_footer.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_scaffold.dart';
+import '../reader/swipe_between.dart';
 
 /// Reads one juz in mushaf order across surah boundaries, with the same ayah
 /// tile and actions as the surah reader.
@@ -25,6 +25,12 @@ class JuzReaderScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final name = ref.watch(juzsProvider).value?.elementAtOrNull(juz - 1);
+    ReaderNeighbour? neighbour(int number) => number < 1 || number > juzCount
+        ? null
+        : (
+            label: l10n.juzNumber(number),
+            open: () => context.pushReplacement(AppRoutes.juz(number)),
+          );
 
     return ReaderScaffold(
       title: l10n.juzNumber(juz),
@@ -50,17 +56,8 @@ class JuzReaderScreen extends ConsumerWidget {
           );
         }),
       ],
-      footerBuilder: (attribution) => ReaderFooter(
-        attribution: attribution,
-        previousLabel: juz > 1 ? l10n.juzNumber(juz - 1) : null,
-        onPrevious: juz > 1
-            ? () => context.pushReplacement(AppRoutes.juz(juz - 1))
-            : null,
-        nextLabel: juz < juzCount ? l10n.juzNumber(juz + 1) : null,
-        onNext: juz < juzCount
-            ? () => context.pushReplacement(AppRoutes.juz(juz + 1))
-            : null,
-      ),
+      previous: neighbour(juz - 1),
+      next: neighbour(juz + 1),
     );
   }
 }

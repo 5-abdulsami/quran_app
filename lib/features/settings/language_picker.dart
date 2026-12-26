@@ -12,14 +12,11 @@ Future<void> showLanguagePicker(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const _LanguageList(),
+      builder: (_) => const _AppLanguageSheet(),
     );
 
-class _LanguageList extends ConsumerWidget {
-  const _LanguageList();
-
-  /// A letter each language's readers know at a glance.
-  static const _letters = {'en': 'A', 'ur': 'ے', 'ar': 'ع'};
+class _AppLanguageSheet extends ConsumerWidget {
+  const _AppLanguageSheet();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +29,46 @@ class _LanguageList extends ConsumerWidget {
       Navigator.of(context).pop();
     }
 
+    return LanguageSheet(
+      title: l10n.language,
+      selected: selected,
+      onChoose: choose,
+      first: _LanguageOption(
+        key: const ValueKey('language-system'),
+        mark: const Icon(Icons.phone_android),
+        name: l10n.themeSystem,
+        // What the phone's language comes to in this app.
+        detail: languageEndonym(appLocaleFor(null).languageCode),
+        selected: selected == null,
+        onTap: () => choose(null),
+      ),
+    );
+  }
+}
+
+/// A sheet of the app's languages to choose one from.
+class LanguageSheet extends StatelessWidget {
+  const LanguageSheet({
+    required this.title,
+    required this.selected,
+    required this.onChoose,
+    this.first,
+    super.key,
+  });
+
+  final String title;
+  final String? selected;
+  final ValueChanged<String> onChoose;
+
+  /// An option above the languages.
+  final Widget? first;
+
+  /// A letter each language's readers know at a glance.
+  static const _letters = {'en': 'A', 'ur': 'ے', 'ar': 'ع'};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
@@ -41,20 +78,9 @@ class _LanguageList extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                l10n.language,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
-            _LanguageOption(
-              key: const ValueKey('language-system'),
-              mark: const Icon(Icons.phone_android),
-              name: l10n.themeSystem,
-              // What the phone's language comes to in this app.
-              detail: languageEndonym(appLocaleFor(null).languageCode),
-              selected: selected == null,
-              onTap: () => choose(null),
-            ),
+            ?first,
             for (final MapEntry(key: code, value: letter) in _letters.entries)
               _LanguageOption(
                 key: ValueKey('language-$code'),
@@ -68,7 +94,7 @@ class _LanguageList extends ConsumerWidget {
                   _ => l10n.languageEnglish,
                 },
                 selected: selected == code,
-                onTap: () => choose(code),
+                onTap: () => onChoose(code),
               ),
           ],
         ),

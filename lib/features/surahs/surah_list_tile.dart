@@ -14,12 +14,14 @@ class SurahListTile extends StatelessWidget {
   const SurahListTile({
     required this.surah,
     required this.onTap,
+    this.onLongPress,
     this.audioSaved = false,
     super.key,
   });
 
   final Surah surah;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   /// Its recitation is saved for offline listening.
   final bool audioSaved;
@@ -30,6 +32,7 @@ class SurahListTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       onTap: onTap,
+      onLongPress: onLongPress,
       leading: NumberMedallion(surah.number),
       title: Text(
         surah.nameSimple,

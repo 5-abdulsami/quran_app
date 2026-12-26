@@ -22,6 +22,7 @@ import '../reader/verse_actions.dart';
 import '../surahs/surah_list_tile.dart';
 import 'search_controller.dart';
 import 'search_result_tile.dart';
+import 'voice_search.dart';
 
 /// Offline search: references go straight to the verse; otherwise surah names
 /// and verse text (Arabic and the selected translations). A hadith reference
@@ -45,8 +46,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     '2:255',
     'Yaseen',
     'juz 30',
+    'Ayatul Kursi',
+    'Al-Kahf',
     'patience',
+    'forgiveness',
+    'parents',
+    'paradise',
     'الصبر',
+    'رحمة',
+    'نماز',
+    'توبہ',
+    'والدین',
     'bukhari 2559',
     'muslim 812',
   ];
@@ -117,7 +127,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             prefixIcon: const Icon(Icons.search),
             isDense: true,
             suffixIcon: _query.text.isEmpty
-                ? null
+                ? VoiceSearchButton(onQuery: _searchNow)
                 : IconButton(
                     tooltip: l10n.clear,
                     icon: const Icon(Icons.clear),
