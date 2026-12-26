@@ -329,7 +329,7 @@ class _LocationMessage extends StatelessWidget {
       PlaceProblem.failed => (l10n.qiblaNeedsLocation, l10n.tryAgain, onRetry),
     };
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

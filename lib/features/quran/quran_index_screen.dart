@@ -45,6 +45,9 @@ class QuranIndexScreen extends ConsumerStatefulWidget {
 }
 
 class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen> {
+  /// Below this height the switch between surahs and juz is left out.
+  static const double _switchMinHeight = 120;
+
   @override
   void initState() {
     super.initState();
@@ -71,38 +74,45 @@ class _QuranIndexScreenState extends ConsumerState<QuranIndexScreen> {
           const SettingsAction(),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<QuranView>(
-                key: const ValueKey('quran-view'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: QuranView.surahs,
-                    label: Text(l10n.surahs),
+      body: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            // Sideways with the keyboard open, the search field needs the room.
+            if (constraints.maxHeight >= _switchMinHeight)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<QuranView>(
+                    key: const ValueKey('quran-view'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: QuranView.surahs,
+                        label: Text(l10n.surahs),
+                      ),
+                      ButtonSegment(
+                        value: QuranView.juz,
+                        label: Text(l10n.navJuz),
+                      ),
+                    ],
+                    selected: {view},
+                    onSelectionChanged: (s) =>
+                        ref.read(quranViewProvider.notifier).select(s.single),
                   ),
-                  ButtonSegment(value: QuranView.juz, label: Text(l10n.navJuz)),
+                ),
+              ),
+            Expanded(
+              child: IndexedStack(
+                index: view.index,
+                children: const [
+                  SurahIndexScreen(embedded: true),
+                  JuzIndexScreen(embedded: true),
                 ],
-                selected: {view},
-                onSelectionChanged: (s) =>
-                    ref.read(quranViewProvider.notifier).select(s.single),
               ),
             ),
-          ),
-          Expanded(
-            child: IndexedStack(
-              index: view.index,
-              children: const [
-                SurahIndexScreen(embedded: true),
-                JuzIndexScreen(embedded: true),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

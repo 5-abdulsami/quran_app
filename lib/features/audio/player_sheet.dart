@@ -10,6 +10,7 @@ import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/widgets/input_dialog.dart';
 import '../settings/settings_controller.dart';
 import 'recitation_controller.dart';
 
@@ -374,7 +375,7 @@ class _RangeDialogState extends State<_RangeDialog> {
           onChanged: (_) => setState(() {}),
         );
 
-    return AlertDialog(
+    return InputDialog(
       title: Text('${l10n.playRange} · ${widget.surah.nameSimple}'),
       content: Row(
         children: [

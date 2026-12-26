@@ -9,6 +9,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../providers.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/input_dialog.dart';
 import '../../ui/widgets/quran_text.dart';
 import '../../ui/widgets/translation_text.dart';
 import '../settings/settings_controller.dart';
@@ -58,7 +59,7 @@ class _GoToNumberDialogState extends State<_GoToNumberDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return InputDialog(
       title: Text(widget.title),
       content: TextField(
         onTapOutside: dismissKeyboard,

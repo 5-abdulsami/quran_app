@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../ui/widgets/attribution_text.dart';
-
 /// Previous / next navigation at the end of a reader (surah or juz).
 class ReaderFooter extends StatelessWidget {
   const ReaderFooter({
@@ -9,7 +7,6 @@ class ReaderFooter extends StatelessWidget {
     this.onPrevious,
     this.nextLabel,
     this.onNext,
-    this.attribution,
     super.key,
   });
 
@@ -18,9 +15,6 @@ class ReaderFooter extends StatelessWidget {
   final String? nextLabel;
   final VoidCallback? onNext;
 
-  /// Licence-required credits for the translations on screen.
-  final List<String>? attribution;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -28,11 +22,6 @@ class ReaderFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final line in attribution ?? const <String>[])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: AttributionText(line),
-            ),
           const SizedBox(height: 12),
           Row(
             children: [

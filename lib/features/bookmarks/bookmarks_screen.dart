@@ -15,6 +15,7 @@ import '../../ui/keyboard.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/async_value_view.dart';
+import '../../ui/widgets/list_with_header.dart';
 import '../../ui/widgets/readable_width.dart';
 import '../hadith/hadith_bookmark_tile.dart';
 import '../hadith/hadith_providers.dart';
@@ -166,8 +167,8 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
           const SettingsAction(),
         ],
       ),
-      body: Column(
-        children: [
+      body: ListWithHeader(
+        header: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
@@ -189,7 +190,7 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
               ),
             ),
           ),
-          if (!searching)
+          if (!searching) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: SizedBox(
@@ -206,14 +207,14 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
                 ),
               ),
             ),
-          Expanded(
-            child: searching
-                ? _results(context, query)
-                : _hadith
-                ? _hadithList(context)
-                : _verses(context),
-          ),
+            _collectionChips(),
+          ],
         ],
+        child: searching
+            ? _results(context, query)
+            : _hadith
+            ? _hadithList(context)
+            : _verses(context),
       ),
     );
   }
@@ -222,6 +223,26 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
       _sort == BookmarkSort.newest
       ? verses
       : ([...verses]..sort((a, b) => a.ayah.id.compareTo(b.ayah.id)));
+
+  /// The verses' or the hadith's collections, to show only one.
+  Widget _collectionChips() {
+    final names =
+        ref
+            .watch(
+              _hadith
+                  ? hadithBookmarkCollectionsProvider
+                  : bookmarkCollectionsProvider,
+            )
+            .value ??
+        const <String>[];
+    final filter = _hadith ? _hadithFilter : _verseFilter;
+    return _CollectionChips(
+      names: names,
+      selected: names.contains(filter) ? filter : null,
+      onSelected: (name) =>
+          setState(() => _hadith ? _hadithFilter = name : _verseFilter = name),
+    );
+  }
 
   Widget _verses(BuildContext context) {
     final verses = ref.watch(bookmarkedVersesProvider);
@@ -241,22 +262,11 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
               ? all
               : all.where((v) => v.bookmark.collection == filter).toList(),
         );
-        return Column(
-          children: [
-            _CollectionChips(
-              names: collections,
-              selected: filter,
-              onSelected: (name) => setState(() => _verseFilter = name),
-            ),
-            Expanded(
-              child: ListView.separated(
-                itemCount: shown.length,
-                separatorBuilder: (_, _) => const _Divider(),
-                itemBuilder: (context, index) =>
-                    _verseItem(context, shown[index], surahs),
-              ),
-            ),
-          ],
+        return ListView.separated(
+          itemCount: shown.length,
+          separatorBuilder: (_, _) => const _Divider(),
+          itemBuilder: (context, index) =>
+              _verseItem(context, shown[index], surahs),
         );
       },
     );
@@ -275,21 +285,10 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
     final shown = filter == null
         ? bookmarks
         : bookmarks.where((b) => b.savedCollection == filter).toList();
-    return Column(
-      children: [
-        _CollectionChips(
-          names: collections,
-          selected: filter,
-          onSelected: (name) => setState(() => _hadithFilter = name),
-        ),
-        Expanded(
-          child: ListView.separated(
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const _Divider(),
-            itemBuilder: (context, index) => _hadithItem(context, shown[index]),
-          ),
-        ),
-      ],
+    return ListView.separated(
+      itemCount: shown.length,
+      separatorBuilder: (_, _) => const _Divider(),
+      itemBuilder: (context, index) => _hadithItem(context, shown[index]),
     );
   }
 

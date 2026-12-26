@@ -280,12 +280,6 @@ abstract class AppLocalizations {
   /// **'Da‘if'**
   String get gradeDaif;
 
-  /// No description provided for @hadithTranslationCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic text and English translation ({english}): sunnah.com. Urdu translation: {urdu}.'**
-  String hadithTranslationCredit(String english, String urdu);
-
   /// No description provided for @bookmarkHadith.
   ///
   /// In en, this message translates to:

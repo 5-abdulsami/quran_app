@@ -18,7 +18,6 @@ import 'reader_display_sheet.dart';
 import 'reader_footer.dart';
 import 'reader_items.dart';
 import 'reader_jump_sheet.dart';
-import 'reader_providers.dart';
 import 'reader_view.dart';
 import 'swipe_between.dart';
 
@@ -135,8 +134,6 @@ class _ReaderScaffoldState extends ConsumerState<ReaderScaffold>
 
   @override
   Widget build(BuildContext context) {
-    final attribution =
-        ref.watch(visibleAttributionsProvider).value ?? const [];
     return Scaffold(
       // Inside the tab shell the shell's bar is used.
       bottomNavigationBar: RecitationPlayerBarScope.isProvided(context)
@@ -169,7 +166,6 @@ class _ReaderScaffoldState extends ConsumerState<ReaderScaffold>
                       onVisibleAyah: _savePosition,
                       onCurrentAyah: (item) => _current.value = item,
                       footer: ReaderFooter(
-                        attribution: attribution,
                         previousLabel: widget.previous?.label,
                         onPrevious: widget.previous?.open,
                         nextLabel: widget.next?.label,

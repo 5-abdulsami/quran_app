@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/bookmark.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/keyboard.dart';
+import '../../ui/widgets/input_dialog.dart';
 
 /// Asks for a bookmark's note. Returns the text (blank clears it), or null
 /// when cancelled.
@@ -48,48 +49,46 @@ class _CollectionDialogState extends State<_CollectionDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return InputDialog(
       title: Text(l10n.collection),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final name in widget.existing)
-              ListTile(
-                leading: Icon(
-                  name == widget.current ? Icons.folder : Icons.folder_outlined,
-                ),
-                title: Text(name),
-                selected: name == widget.current,
-                onTap: () => _pop(name),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final name in widget.existing)
+            ListTile(
+              leading: Icon(
+                name == widget.current ? Icons.folder : Icons.folder_outlined,
               ),
-            if (widget.current != null)
-              ListTile(
-                leading: const Icon(Icons.folder_off_outlined),
-                title: Text(l10n.noCollection),
-                onTap: () => _pop(null),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: TextField(
-                key: const ValueKey('new-collection'),
-                controller: _name,
-                onTapOutside: dismissKeyboard,
-                maxLength: Bookmark.maxCollectionLength,
-                textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  labelText: l10n.newCollection,
-                  hintText: l10n.newCollectionHint,
-                ),
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (value) {
-                  if (value.trim().isNotEmpty) _pop(value);
-                },
-              ),
+              title: Text(name),
+              selected: name == widget.current,
+              onTap: () => _pop(name),
             ),
-          ],
-        ),
+          if (widget.current != null)
+            ListTile(
+              leading: const Icon(Icons.folder_off_outlined),
+              title: Text(l10n.noCollection),
+              onTap: () => _pop(null),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: TextField(
+              key: const ValueKey('new-collection'),
+              controller: _name,
+              onTapOutside: dismissKeyboard,
+              maxLength: Bookmark.maxCollectionLength,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l10n.newCollection,
+                hintText: l10n.newCollectionHint,
+              ),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) _pop(value);
+              },
+            ),
+          ),
+        ],
       ),
       actions: [
         TextButton(
@@ -125,7 +124,7 @@ class _NoteDialogState extends State<_NoteDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return InputDialog(
       title: Text(widget.initial == null ? l10n.addNote : l10n.editNote),
       content: TextField(
         onTapOutside: dismissKeyboard,

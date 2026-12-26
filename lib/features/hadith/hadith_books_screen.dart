@@ -10,6 +10,7 @@ import '../../router.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/l10n_labels.dart';
 import '../../ui/toast.dart';
+import '../../ui/widgets/input_dialog.dart';
 import '../../ui/widgets/number_medallion.dart';
 import 'hadith_providers.dart';
 
@@ -44,7 +45,7 @@ class HadithBooksScreen extends ConsumerWidget {
       ),
       body: !installed
           ? Center(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(32),
                 child: Text(
                   l10n.hadithNotDownloaded(name),
@@ -113,7 +114,7 @@ class _GoToHadithDialogState extends State<_GoToHadithDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     void done() => Navigator.pop(context, _controller.text);
-    return AlertDialog(
+    return InputDialog(
       title: Text(l10n.goToHadith),
       content: TextField(
         key: const ValueKey('go-to-hadith-field'),

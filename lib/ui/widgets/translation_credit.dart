@@ -8,7 +8,7 @@ import 'attribution_text.dart';
 /// A translation's credit, kept short beside the text ("— Saheeh
 /// International"), with the full licence-required credit one tap away.
 ///
-/// The full credits also stay on About & Sources and under every reader.
+/// The full credits also stay on About & Sources.
 class TranslationCredit extends StatelessWidget {
   const TranslationCredit(this.edition, {super.key});
 
@@ -45,6 +45,7 @@ class TranslationCredit extends StatelessWidget {
           onPressed: () => showDialog<void>(
             context: context,
             builder: (context) => AlertDialog(
+              scrollable: true,
               title: Text(edition.name),
               content: AttributionText(_fullCredit(l10n)),
               actions: [

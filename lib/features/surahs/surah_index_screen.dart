@@ -10,6 +10,7 @@ import '../../router.dart';
 import '../../ui/app_shell.dart';
 import '../../ui/keyboard.dart';
 import '../../ui/widgets/async_value_view.dart';
+import '../../ui/widgets/list_with_header.dart';
 import '../audio/audio_downloads.dart';
 import 'surah_actions.dart';
 import 'surah_list_tile.dart';
@@ -48,8 +49,8 @@ class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
     final surahs = ref.watch(surahsProvider);
     final saved = ref.watch(downloadedSurahsProvider);
 
-    final body = Column(
-      children: [
+    final body = ListWithHeader(
+      header: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: TextField(
@@ -90,48 +91,46 @@ class _SurahIndexScreenState extends ConsumerState<SurahIndexScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Expanded(
-          child: AsyncValueView(
-            value: surahs,
-            onRetry: () => ref.invalidate(surahsProvider),
-            data: (all) {
-              final visible = filterSurahs(
-                all,
-                query: _query.text,
-                revelation: _revelation,
-              );
-              Widget tile(Surah surah) => SurahListTile(
-                surah: surah,
-                audioSaved: saved.contains(surah.number),
-                onTap: () => context.push(AppRoutes.surah(surah.number)),
-                onLongPress: () => showSurahActions(context, surah),
-              );
-              // Two columns where there is room (tablets, landscape).
-              return LayoutBuilder(
-                builder: (context, constraints) =>
-                    constraints.maxWidth >= _twoColumnWidth
-                    ? GridView.builder(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisExtent: _rowExtent(context),
-                        ),
-                        itemCount: visible.length,
-                        itemBuilder: (context, index) => tile(visible[index]),
-                      )
-                    : ListView.builder(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        itemCount: visible.length,
-                        itemBuilder: (context, index) => tile(visible[index]),
-                      ),
-              );
-            },
-          ),
-        ),
       ],
+      child: AsyncValueView(
+        value: surahs,
+        onRetry: () => ref.invalidate(surahsProvider),
+        data: (all) {
+          final visible = filterSurahs(
+            all,
+            query: _query.text,
+            revelation: _revelation,
+          );
+          Widget tile(Surah surah) => SurahListTile(
+            surah: surah,
+            audioSaved: saved.contains(surah.number),
+            onTap: () => context.push(AppRoutes.surah(surah.number)),
+            onLongPress: () => showSurahActions(context, surah),
+          );
+          // Two columns where there is room (tablets, landscape).
+          return LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth >= _twoColumnWidth
+                ? GridView.builder(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisExtent: _rowExtent(context),
+                    ),
+                    itemCount: visible.length,
+                    itemBuilder: (context, index) => tile(visible[index]),
+                  )
+                : ListView.builder(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    itemCount: visible.length,
+                    itemBuilder: (context, index) => tile(visible[index]),
+                  ),
+          );
+        },
+      ),
     );
     if (widget.embedded) return body;
     return Scaffold(

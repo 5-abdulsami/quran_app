@@ -138,13 +138,15 @@ class _HadithTile extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(
-                  entry.citation,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
+                Expanded(
+                  child: Text(
+                    entry.citation,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 HadithGradeChip(entry: entry),
               ],
             ),

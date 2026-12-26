@@ -85,13 +85,6 @@ class _WordByWord extends ConsumerWidget {
               ],
             ),
           ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.wordMeaningsCredit,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
       ],
     );
   }

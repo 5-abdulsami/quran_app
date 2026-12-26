@@ -123,11 +123,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gradeDaif => 'ضعيف';
 
   @override
-  String hadithTranslationCredit(String english, String urdu) {
-    return 'النص العربي والترجمة الإنجليزية ($english): sunnah.com. الترجمة الأردية: $urdu.';
-  }
-
-  @override
   String get bookmarkHadith => 'حفظ الحديث';
 
   @override

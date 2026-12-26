@@ -166,6 +166,9 @@ class _AppShellState extends ConsumerState<AppShell> {
               onDestinationSelected: _select,
               labelType: NavigationRailLabelType.all,
               groupAlignment: -0.6,
+              // Sideways, the player bar or the keyboard leaves it less height
+              // than its tabs need.
+              scrollable: true,
               destinations: [
                 for (final d in _destinations)
                   NavigationRailDestination(

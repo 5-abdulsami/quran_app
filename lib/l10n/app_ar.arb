@@ -32,7 +32,6 @@
   "gradeSahih": "صحيح",
   "gradeHasan": "حسن",
   "gradeDaif": "ضعيف",
-  "hadithTranslationCredit": "النص العربي والترجمة الإنجليزية ({english}): sunnah.com. الترجمة الأردية: {urdu}.",
   "bookmarkHadith": "حفظ الحديث",
   "noHadithBookmarks": "لا أحاديث محفوظة بعد. اضغط علامة الحفظ على أي حديث ليظهر هنا.",
   "hadithChapter": "باب",

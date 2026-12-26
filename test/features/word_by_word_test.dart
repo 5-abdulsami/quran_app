@@ -123,7 +123,8 @@ void main() {
       tester.getCenter(first).dx,
       greaterThan(tester.getCenter(find.byKey(const ValueKey('word-2'))).dx),
     );
-    expect(find.text('Urdu word meanings: Quran.com'), findsOneWidget);
+    // Its source is on About & Sources only.
+    expect(find.textContaining('Quran.com'), findsNothing);
     await app.dispose(tester);
   });
 }

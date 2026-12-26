@@ -39,8 +39,6 @@
   "gradeSahih": "Sahih",
   "gradeHasan": "Hasan",
   "gradeDaif": "Da‘if",
-  "hadithTranslationCredit": "Arabic text and English translation ({english}): sunnah.com. Urdu translation: {urdu}.",
-  "@hadithTranslationCredit": {"placeholders": {"english": {"type": "String"}, "urdu": {"type": "String"}}},
   "bookmarkHadith": "Bookmark hadith",
   "noHadithBookmarks": "No bookmarked hadith yet. Tap the bookmark on any hadith to keep it here.",
   "hadithChapter": "Chapter",

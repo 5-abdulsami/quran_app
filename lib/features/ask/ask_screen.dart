@@ -102,6 +102,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final remove = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         content: Text(l10n.hadithRemoveConfirm(l10n.smartSearch)),
         actions: [
           TextButton(
@@ -344,13 +345,15 @@ class _Answers extends ConsumerWidget {
         onRetry: () => ref.invalidate(askResultsProvider(query)),
       ),
       _ => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const AppLoader(size: 36),
-            const SizedBox(height: 12),
-            Text(l10n.smartSearchSearching),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppLoader(size: 36),
+              const SizedBox(height: 12),
+              Text(l10n.smartSearchSearching),
+            ],
+          ),
         ),
       ),
     };

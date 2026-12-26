@@ -50,6 +50,7 @@ class KhatamScreen extends ConsumerWidget {
     final end = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         content: Text(l10n.khatamEndConfirm),
         actions: [
           TextButton(

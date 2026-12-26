@@ -67,6 +67,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
       builder: (context) {
         final l10n = AppLocalizations.of(context);
         return AlertDialog(
+          scrollable: true,
           content: Text(l10n.alarmNeedExact),
           actions: [
             TextButton(

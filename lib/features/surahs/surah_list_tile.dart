@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/surah.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../ui/l10n_labels.dart';
-import '../../ui/theme/quran_typography.dart';
+import '../../ui/widgets/arabic_name.dart';
 import '../../ui/widgets/number_medallion.dart';
 
 /// One row of the surah index (also used in search results).
@@ -76,22 +76,7 @@ class SurahListTile extends StatelessWidget {
           ),
         ],
       ),
-      trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 140),
-        child: Text(
-          surah.nameArabic,
-          textDirection: TextDirection.rtl,
-          locale: QuranTypography.locale,
-          overflow: TextOverflow.fade,
-          softWrap: false,
-          style: TextStyle(
-            fontFamily: QuranTypography.fontOf(context).family,
-            fontSize: 22,
-            height: 1.6,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-      ),
+      trailing: ArabicName(surah.nameArabic),
     );
   }
 }

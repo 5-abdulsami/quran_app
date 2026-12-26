@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/models/translation_edition.dart';
 import '../../providers.dart';
 import '../settings/settings_controller.dart';
 import 'reader_items.dart';
@@ -50,15 +49,3 @@ final juzContentProvider = FutureProvider.autoDispose
         await repo.juzAyahs(number, translationIds: ids),
       );
     });
-
-/// Licence-required credits for the translations on screen.
-final visibleAttributionsProvider = FutureProvider.autoDispose<List<String>>((
-  ref,
-) async {
-  final ids = ref.watch(_visibleTranslationIdsProvider);
-  final editions = {
-    for (final TranslationEdition e in await ref.watch(editionsProvider.future))
-      e.id: e,
-  };
-  return [for (final id in ids) ?editions[id]?.attribution];
-});

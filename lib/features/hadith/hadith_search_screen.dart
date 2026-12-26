@@ -118,7 +118,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.all(32),
       child: Text(text, textAlign: TextAlign.center),
     ),

@@ -67,7 +67,7 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Text(
               installed
@@ -229,9 +229,6 @@ class _HadithPage extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final chapter = this.chapter;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
 
     return ListView(
       key: ValueKey('hadith-page-${entry.number}'),
@@ -271,14 +268,6 @@ class _HadithPage extends StatelessWidget {
               ],
               const Divider(height: 28),
               HadithTexts(entry: entry),
-              const SizedBox(height: 16),
-              Text(
-                l10n.hadithTranslationCredit(
-                  _englishTranslator(entry.collection),
-                  _urduTranslator(entry.collection),
-                ),
-                style: muted,
-              ),
             ],
           ),
         ),
@@ -286,13 +275,3 @@ class _HadithPage extends StatelessWidget {
     );
   }
 }
-
-String _englishTranslator(HadithCollection collection) => switch (collection) {
-  HadithCollection.bukhari => 'Muhammad Muhsin Khan',
-  HadithCollection.muslim => 'Abdul Hamid Siddiqui',
-};
-
-String _urduTranslator(HadithCollection collection) => switch (collection) {
-  HadithCollection.bukhari => 'Maulana Muhammad Dawood Raz',
-  HadithCollection.muslim => 'Sultan Mahmood Jalalpuri',
-};

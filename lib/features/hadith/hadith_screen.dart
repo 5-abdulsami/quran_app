@@ -64,13 +64,6 @@ class HadithScreen extends ConsumerWidget {
             _CollectionCard(collection: collection),
             const SizedBox(height: 12),
           ],
-          const SizedBox(height: 8),
-          Text(
-            l10n.hadithCollectionsCredit,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
         ]),
       ),
     );
@@ -212,6 +205,7 @@ class _CollectionCard extends ConsumerWidget {
     final remove = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         content: Text(
           l10n.hadithRemoveConfirm(l10n.hadithCollection(collection)),
         ),

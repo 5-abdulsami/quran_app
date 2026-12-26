@@ -214,6 +214,7 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.resetProgress),
         content: Text(l10n.resetProgressConfirm),
         actions: [

@@ -197,6 +197,7 @@ class _RecitationSettingsScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.deleteAllDownloads),
         actions: [
           TextButton(
@@ -296,6 +297,7 @@ class _DownloadAllTile extends ConsumerWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
+            scrollable: true,
             title: Text(l10n.downloadWholeQuran),
             content: Text(
               l10n.downloadWholeQuranConfirm(formatBytes(estimate ?? 0)),

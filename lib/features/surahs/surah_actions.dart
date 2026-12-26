@@ -28,35 +28,37 @@ class _SurahActionsSheet extends ConsumerWidget {
       settingsControllerProvider.select((s) => s.quickAccess.contains(item)),
     );
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            title: Text(
-              '${surah.number}. ${surah.nameSimple}',
-              style: Theme.of(context).textTheme.titleMedium,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                '${surah.number}. ${surah.nameSimple}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
-          ),
-          const Divider(),
-          ListTile(
-            key: const ValueKey('toggle-quick-access'),
-            leading: Icon(
-              added ? Icons.remove_circle_outline : Icons.add_circle_outline,
+            const Divider(),
+            ListTile(
+              key: const ValueKey('toggle-quick-access'),
+              leading: Icon(
+                added ? Icons.remove_circle_outline : Icons.add_circle_outline,
+              ),
+              title: Text(added ? l10n.quickAccessRemove : l10n.quickAccessAdd),
+              onTap: () {
+                final messenger = ScaffoldMessenger.of(context);
+                Navigator.of(context).pop();
+                ref
+                    .read(settingsControllerProvider.notifier)
+                    .toggleQuickAccess(item);
+                messenger.showToast(
+                  added ? l10n.quickAccessRemoved : l10n.quickAccessAdded,
+                );
+              },
             ),
-            title: Text(added ? l10n.quickAccessRemove : l10n.quickAccessAdd),
-            onTap: () {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.of(context).pop();
-              ref
-                  .read(settingsControllerProvider.notifier)
-                  .toggleQuickAccess(item);
-              messenger.showToast(
-                added ? l10n.quickAccessRemoved : l10n.quickAccessAdded,
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-        ],
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
