@@ -469,5 +469,17 @@
   "alarmAllow": "السماح",
   "alarmDone": "تم",
   "alarmNotSet": "تعذّر ضبط المنبه. حاول مرة أخرى.",
-  "alarmSoundCredit": "الأذان من موقع assabile.com. والنغمات أُعدّت لهذا التطبيق."
+  "alarmSoundCredit": "الأذان من موقع assabile.com. والنغمات أُعدّت لهذا التطبيق.",
+  "duas": "الأدعية",
+  "duasSource": "من القرآن والأحاديث الصحيحة",
+  "duasCount": "{count, plural, =1{دعاء واحد} =2{دعاءان} few{{count} أدعية} other{{count} دعاء}}",
+  "duaTimes": "{count, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} other{{count} مرة}}",
+  "duaCounterRestart": "ابدأ من جديد",
+  "duaQuran": "القرآن",
+  "duaAbuDawud": "سنن أبي داود",
+  "duaTirmidhi": "جامع الترمذي",
+  "duaIbnMajah": "سنن ابن ماجه",
+  "duaNasaiKubra": "السنن الكبرى للنسائي",
+  "duaIbnHibban": "صحيح ابن حبان",
+  "duasCredit": "النص العربي من القرآن ومن الحديث المذكور تحت كل دعاء، مع درجته، من sunnah.com. لا تتضمن إلا الأحاديث الصحيحة. الأردية في معظمها من الترجمات المنشورة عبر hadith-api، وبقيتها والإنجليزية كُتبت بعبارة سهلة لهذا التطبيق. الآيات: صحيح إنترناشونال والمودودي."
 }

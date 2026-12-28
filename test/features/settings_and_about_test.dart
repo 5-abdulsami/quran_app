@@ -79,11 +79,15 @@ void main() {
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
+      find.text(attributionIndopak),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
       find.textContaining('KFGQPC Nastaleeq by King Fahd'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text(attributionIndopak), findsOneWidget);
     expect(find.textContaining('SIL Open Font License'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('EveryAyah.com'),

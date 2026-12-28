@@ -90,6 +90,9 @@ class AboutScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               Text(l10n.namesOfAllah, style: theme.textTheme.titleSmall),
               Text(l10n.namesCredit),
+              const SizedBox(height: 12),
+              Text(l10n.duas, style: theme.textTheme.titleSmall),
+              Text(l10n.duasCredit),
             ],
           ),
           _Card(

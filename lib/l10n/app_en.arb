@@ -530,5 +530,19 @@
   "alarmAllow": "Allow",
   "alarmDone": "Done",
   "alarmNotSet": "The alarm could not be set. Try again.",
-  "alarmSoundCredit": "The adhan is from assabile.com. The ringtones were made for this app."
+  "alarmSoundCredit": "The adhan is from assabile.com. The ringtones were made for this app.",
+  "duas": "Duas",
+  "duasSource": "From the Quran and authentic hadith",
+  "duasCount": "{count, plural, =1{1 dua} other{{count} duas}}",
+  "@duasCount": {"placeholders": {"count": {"type": "int"}}},
+  "duaTimes": "{count, plural, =1{Once} other{{count} times}}",
+  "@duaTimes": {"placeholders": {"count": {"type": "int"}}},
+  "duaCounterRestart": "Start again",
+  "duaQuran": "Quran",
+  "duaAbuDawud": "Sunan Abi Dawud",
+  "duaTirmidhi": "Jami at-Tirmidhi",
+  "duaIbnMajah": "Sunan Ibn Majah",
+  "duaNasaiKubra": "An-Nasa'i, as-Sunan al-Kubra",
+  "duaIbnHibban": "Sahih Ibn Hibban",
+  "duasCredit": "Arabic text from the Quran and from the hadith cited under each dua, with their gradings, from sunnah.com. Only hadith graded Sahih are included. Urdu mostly from the published translations via hadith-api, the rest and the English written plainly for this app. Verses: Sahih International and Maududi."
 }

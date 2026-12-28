@@ -469,5 +469,17 @@
   "alarmAllow": "اجازت دیں",
   "alarmDone": "ہو گیا",
   "alarmNotSet": "الارم نہیں لگ سکا۔ دوبارہ کوشش کریں۔",
-  "alarmSoundCredit": "اذان assabile.com سے لی گئی ہے۔ رنگ ٹونز اسی ایپ کے لیے بنائی گئی ہیں۔"
+  "alarmSoundCredit": "اذان assabile.com سے لی گئی ہے۔ رنگ ٹونز اسی ایپ کے لیے بنائی گئی ہیں۔",
+  "duas": "دعائیں",
+  "duasSource": "قرآن اور صحیح احادیث سے",
+  "duasCount": "{count, plural, =1{1 دعا} other{{count} دعائیں}}",
+  "duaTimes": "{count, plural, =1{ایک بار} other{{count} بار}}",
+  "duaCounterRestart": "دوبارہ شروع کریں",
+  "duaQuran": "قرآن",
+  "duaAbuDawud": "سنن ابو داؤد",
+  "duaTirmidhi": "جامع ترمذی",
+  "duaIbnMajah": "سنن ابن ماجہ",
+  "duaNasaiKubra": "نسائی، السنن الکبریٰ",
+  "duaIbnHibban": "صحیح ابن حبان",
+  "duasCredit": "عربی متن قرآن اور ہر دعا کے نیچے درج حدیث سے، درجہ بندی سمیت sunnah.com سے۔ صرف صحیح احادیث شامل ہیں۔ اردو زیادہ تر شائع شدہ تراجم سے hadith-api کے ذریعے، باقی اردو اور انگریزی اس ایپ کے لیے سادہ الفاظ میں لکھی گئی۔ آیات: صحیح انٹرنیشنل اور مودودی۔"
 }

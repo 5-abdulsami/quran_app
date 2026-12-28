@@ -172,8 +172,18 @@ void continueReadingAndKeyboardTests() {
       tester.widget<ReorderableListView>(row).scrollDirection,
       Axis.horizontal,
     );
-    expect(find.byKey(const ValueKey('tool-qibla')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tool-calendar')), findsOneWidget);
+    // The tools scroll sideways too: Qibla, the last, starts partly off
+    // screen.
+    final tools = find.byKey(const ValueKey('tools'));
+    double left(String tool) =>
+        tester.getTopLeft(find.byKey(ValueKey('tool-$tool'))).dx;
+    expect(left('alarm'), lessThan(left('duas')));
+    expect(left('duas'), lessThan(left('calendar')));
+    expect(left('calendar'), lessThan(left('qibla')));
+    final before = left('qibla');
+    await tester.drag(tools, const Offset(-300, 0));
+    await app.settle(tester);
+    expect(left('qibla'), lessThan(before));
 
     // The last shortcut, off screen at first, is reached by scrolling.
     final last = find.text('2:285–286');

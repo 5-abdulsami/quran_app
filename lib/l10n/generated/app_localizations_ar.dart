@@ -1646,4 +1646,61 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get alarmSoundCredit =>
       'الأذان من موقع assabile.com. والنغمات أُعدّت لهذا التطبيق.';
+
+  @override
+  String get duas => 'الأدعية';
+
+  @override
+  String get duasSource => 'من القرآن والأحاديث الصحيحة';
+
+  @override
+  String duasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دعاء',
+      few: '$count أدعية',
+      two: 'دعاءان',
+      one: 'دعاء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duaTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaCounterRestart => 'ابدأ من جديد';
+
+  @override
+  String get duaQuran => 'القرآن';
+
+  @override
+  String get duaAbuDawud => 'سنن أبي داود';
+
+  @override
+  String get duaTirmidhi => 'جامع الترمذي';
+
+  @override
+  String get duaIbnMajah => 'سنن ابن ماجه';
+
+  @override
+  String get duaNasaiKubra => 'السنن الكبرى للنسائي';
+
+  @override
+  String get duaIbnHibban => 'صحيح ابن حبان';
+
+  @override
+  String get duasCredit =>
+      'النص العربي من القرآن ومن الحديث المذكور تحت كل دعاء، مع درجته، من sunnah.com. لا تتضمن إلا الأحاديث الصحيحة. الأردية في معظمها من الترجمات المنشورة عبر hadith-api، وبقيتها والإنجليزية كُتبت بعبارة سهلة لهذا التطبيق. الآيات: صحيح إنترناشونال والمودودي.';
 }

@@ -11,6 +11,8 @@ import 'features/audio/recitation_settings_screen.dart';
 import 'features/ayah_detail/ayah_detail_screen.dart';
 import 'features/bookmarks/bookmarks_screen.dart';
 import 'features/calendar/hijri_calendar_screen.dart';
+import 'features/duas/dua_category_screen.dart';
+import 'features/duas/duas_screen.dart';
 import 'features/hadith/hadith_book_screen.dart';
 import 'features/hadith/hadith_books_screen.dart';
 import 'features/hadith/hadith_detail_screen.dart';
@@ -45,6 +47,10 @@ abstract final class AppRoutes {
   static const khatam = '/khatam';
   static const stats = '/stats';
   static const names = '/names';
+  static const duas = '/duas';
+
+  /// One category of duas ("morning").
+  static String duaCategory(String id) => '/duas/$id';
   static const alarm = '/alarm';
 
   /// The alarm while it rings.
@@ -324,6 +330,19 @@ GoRouter buildRouter({String initialLocation = AppRoutes.home}) {
         path: AppRoutes.names,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const NamesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.duas,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const DuasScreen(),
+        routes: [
+          GoRoute(
+            path: ':category',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) =>
+                DuaCategoryScreen(id: state.pathParameters['category']!),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.alarm,

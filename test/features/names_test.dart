@@ -29,10 +29,12 @@ void main() {
         size: const Size(320, 640),
         prefs: {'settings.language': language},
       );
-      final row = find.descendant(
-        of: find.byKey(const ValueKey('quick-access')),
-        matching: find.byType(Scrollable),
-      );
+      final row = find
+          .descendant(
+            of: find.byKey(const ValueKey('quick-access')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.ensureVisible(find.byKey(const ValueKey('quick-access')));
       await tester.scrollUntilVisible(
         find.text('أسماء الله'),

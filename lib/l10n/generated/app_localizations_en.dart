@@ -1629,4 +1629,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get alarmSoundCredit =>
       'The adhan is from assabile.com. The ringtones were made for this app.';
+
+  @override
+  String get duas => 'Duas';
+
+  @override
+  String get duasSource => 'From the Quran and authentic hadith';
+
+  @override
+  String duasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duas',
+      one: '1 dua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duaTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'Once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaCounterRestart => 'Start again';
+
+  @override
+  String get duaQuran => 'Quran';
+
+  @override
+  String get duaAbuDawud => 'Sunan Abi Dawud';
+
+  @override
+  String get duaTirmidhi => 'Jami at-Tirmidhi';
+
+  @override
+  String get duaIbnMajah => 'Sunan Ibn Majah';
+
+  @override
+  String get duaNasaiKubra => 'An-Nasa\'i, as-Sunan al-Kubra';
+
+  @override
+  String get duaIbnHibban => 'Sahih Ibn Hibban';
+
+  @override
+  String get duasCredit =>
+      'Arabic text from the Quran and from the hadith cited under each dua, with their gradings, from sunnah.com. Only hadith graded Sahih are included. Urdu mostly from the published translations via hadith-api, the rest and the English written plainly for this app. Verses: Sahih International and Maududi.';
 }

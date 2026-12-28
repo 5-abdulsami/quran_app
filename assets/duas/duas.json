@@ -1,0 +1,1700 @@
+[
+ {
+  "id": "morning",
+  "title": {
+   "en": "Morning and evening",
+   "ur": "صبح و شام",
+   "ar": "الصباح والمساء"
+  },
+  "duas": [
+   {
+    "id": "sayyid-istighfar",
+    "title": {
+     "en": "The best way to seek forgiveness",
+     "ur": "سید الاستغفار",
+     "ar": "سيد الاستغفار"
+    },
+    "ar": "اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَىَّ وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+    "en": "O Allah, You are my Lord, there is no god but You. You created me and I am Your slave, and I keep Your covenant and my promise to You as far as I am able. I seek refuge in You from the evil of what I have done. I admit Your blessings upon me, and I admit my sin, so forgive me, for none forgives sins but You.",
+    "ur": "اے اللہ! تو ہی میرا رب ہے، تیرے سوا کوئی معبود برحق نہیں ہے، تو نے ہی مجھے پیدا کیا، میں تیرا ہی بندہ ہوں، اپنی طاقت بھر میں تیرے عہد و وعدہ پر قائم ہوں، اپنے کئے ہوئے کے شر سے میں تیری پناہ چاہتا ہوں، مجھے تیرے احسانات اور اپنے گناہوں کا اعتراف ہے، میری بخشش فرما، بلاشبہ تو ہی گناہوں کو بخشنے والا ہے۔",
+    "note": {
+     "en": "Morning and evening. Whoever says it with certainty and dies that day or night will be among the people of Paradise.",
+     "ur": "صبح اور شام۔ جو اسے یقین کے ساتھ پڑھے اور اسی دن یا رات فوت ہو جائے وہ جنت والوں میں سے ہوگا۔",
+     "ar": "صباحًا ومساءً. من قالها موقنًا بها فمات من يومه أو ليلته فهو من أهل الجنة."
+    },
+    "refs": [
+     "bukhari:6306"
+    ]
+   },
+   {
+    "id": "bismillah-protection",
+    "title": {
+     "en": "Protection from every harm",
+     "ur": "ہر نقصان سے حفاظت",
+     "ar": "الحفظ من كل ضر"
+    },
+    "ar": "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَىْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    "en": "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.",
+    "ur": "اس اللہ کے نام سے جس کے نام لینے سے زمین اور آسمان کی کوئی چیز نقصان نہیں پہنچا سکتی ہے، وہ سمیع و علیم (یعنی سننے اور جاننے والا ہے)۔",
+    "times": 3,
+    "note": {
+     "en": "Three times in the morning and three times in the evening.",
+     "ur": "صبح تین بار اور شام تین بار۔",
+     "ar": "ثلاث مرات صباحًا وثلاث مرات مساءً."
+    },
+    "refs": [
+     "abudawud:5088"
+    ]
+   },
+   {
+    "id": "morning",
+    "title": {
+     "en": "In the morning",
+     "ur": "صبح کی دعا",
+     "ar": "دعاء الصباح"
+    },
+    "ar": "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+    "en": "O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection.",
+    "ur": "اے اللہ ہم نے صبح کی تیرے نام پر اور شام کی تیرے نام پر، جیتے ہیں تیرے نام پر، مرتے ہیں تیرے نام پر، اور مر کر تیرے ہی پاس ہمیں پلٹ کر جانا ہے۔",
+    "refs": [
+     "abudawud:5068"
+    ]
+   },
+   {
+    "id": "evening",
+    "title": {
+     "en": "In the evening",
+     "ur": "شام کی دعا",
+     "ar": "دعاء المساء"
+    },
+    "ar": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+    "en": "We have entered the evening, and the dominion has entered the evening belonging to Allah, and praise is for Allah. There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good of what comes after it, and I seek refuge in You from the evil of this night and the evil of what comes after it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
+    "ur": "ہم اور سارا ملک شام کے وقت بھی اللہ کا ہوا، سب حمد اللہ کے لیے ہے، اللہ کے سوا کوئی عبادت کے لائق نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں۔ ساری بادشاہت اسی کی ہے، (ہر نعمت پر) ساری تعریف بھی اسی کو سزاوار ہے، وہی ہر چیز پر پوری قدرت رکھنے والا ہے۔ اے میرے پروردگار! جو کچھ اس رات میں ہے اور جو اس کے بعد ہے، میں تجھ سے اس کی بھلائی کا طلبگار ہوں اور جو کچھ اس رات میں ہے اور جو اس کے بعد ہے اس کی برائی سے میں تیری پناہ میں آتا ہوں۔ اے میرے پروردگار! میں تیری پناہ چاہتا ہوں کسل مندی سے اور بڑھاپے کی خرابی سے۔ اے میرے پروردگار! میں تجھ سے پناہ مانگتا ہوں جہنم میں کسی بھی قسم کے عذاب سے اور قبر میں کسی بھی قسم کے عذاب سے۔",
+    "note": {
+     "en": "In the morning the Prophet ﷺ said the same, beginning: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ",
+     "ur": "صبح کے وقت نبی ﷺ یہی دعا ان الفاظ سے شروع کرتے: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ",
+     "ar": "وإذا أصبح ﷺ قال ذلك أيضًا: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ"
+    },
+    "refs": [
+     "muslim:2723 b"
+    ]
+   },
+   {
+    "id": "wellbeing",
+    "title": {
+     "en": "For safety and well-being",
+     "ur": "عافیت اور حفاظت کے لیے",
+     "ar": "سؤال العافية"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَاىَ وَأَهْلِي وَمَالِي اللَّهُمَّ اسْتُرْ عَوْرَتِي وَآمِنْ رَوْعَاتِي اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَىَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    "en": "O Allah, I ask You for well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from in front of me and from behind me, from my right and from my left, and from above me, and I seek refuge in Your greatness from being taken from beneath me.",
+    "ur": "اے اللہ! میں تجھ سے دنیا اور آخرت میں عافیت مانگتا ہوں۔ اے اللہ! میں تجھ سے اپنے دین، دنیا، اہل و عیال اور مال میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میرے عیب ڈھانپ دے اور میرے خوف کو امن میں بدل دے۔ اے اللہ! میری حفاظت فرما آگے سے اور پیچھے سے، دائیں سے اور بائیں سے اور اوپر سے، اور میں تیری عظمت کی پناہ چاہتا ہوں اس سے کہ اچانک اپنے نیچے سے پکڑ لیا جاؤں۔",
+    "note": {
+     "en": "The Prophet ﷺ never left these words in the morning and evening.",
+     "ur": "نبی ﷺ صبح و شام یہ کلمات نہیں چھوڑتے تھے۔",
+     "ar": "لم يكن النبي ﷺ يدع هؤلاء الكلمات حين يمسي وحين يصبح."
+    },
+    "refs": [
+     "abudawud:5074"
+    ]
+   },
+   {
+    "id": "evil-of-self",
+    "title": {
+     "en": "From the evil of the self and Satan",
+     "ur": "نفس اور شیطان کے شر سے پناہ",
+     "ar": "الاستعاذة من شر النفس والشيطان"
+    },
+    "ar": "اللَّهُمَّ فَاطِرَ السَّمَوَاتِ وَالأَرْضِ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ رَبَّ كُلِّ شَىْءٍ وَمَلِيكَهُ أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَشَرِّ الشَّيْطَانِ وَشِرْكِهِ",
+    "en": "O Allah, Creator of the heavens and the earth, Knower of the unseen and the seen, Lord and Master of everything, I bear witness that there is no god but You. I seek refuge in You from the evil of my soul, and from the evil of Satan and his call to associate others with You.",
+    "ur": "اے اللہ! آسمانوں اور زمین کے پیدا کرنے والے، پوشیدہ اور موجود ہر چیز کے جاننے والے، ہر چیز کے پالنہار اور مالک! میں گواہی دیتا ہوں کہ تیرے سوا کوئی معبود برحق نہیں ہے، میں تیری ذات کے ذریعہ اپنے نفس کے شر سے، شیطان کے شر سے، اور اس کے شرک سے پناہ مانگتا ہوں۔",
+    "note": {
+     "en": "Morning, evening and when going to bed.",
+     "ur": "صبح، شام اور سوتے وقت۔",
+     "ar": "صباحًا ومساءً وعند النوم."
+    },
+    "refs": [
+     "abudawud:5067"
+    ]
+   },
+   {
+    "id": "tasbih-100",
+    "title": {
+     "en": "Glory and praise, 100 times",
+     "ur": "سو بار تسبیح",
+     "ar": "التسبيح مئة مرة"
+    },
+    "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "en": "Glory is to Allah and praise is His.",
+    "ur": "اللہ (ہر عیب و نقص سے) پاک ہے اور ہم اس کی تعریف بیان کرتے ہیں۔",
+    "times": 100,
+    "note": {
+     "en": "Morning and evening. No one will bring anything better on the Day of Resurrection, except one who said the same or more.",
+     "ur": "صبح اور شام۔ قیامت کے دن کوئی اس سے بہتر عمل نہیں لائے گا، سوائے اس کے جس نے اتنا یا اس سے زیادہ پڑھا۔",
+     "ar": "حين يصبح وحين يمسي. لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه."
+    },
+    "refs": [
+     "muslim:2692"
+    ]
+   },
+   {
+    "id": "tahlil-100",
+    "title": {
+     "en": "Allah's oneness, 100 times",
+     "ur": "سو بار توحید کا کلمہ",
+     "ar": "التهليل مئة مرة"
+    },
+    "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهْوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ",
+    "en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things.",
+    "ur": "اللہ کے سوا کوئی معبود نہیں، تنہا ہے اس کا کوئی شریک نہیں، اسی کے لیے بادشاہی ہے اور اسی کے لیے تعریفیں ہیں اور وہ ہر چیز پر قدرت رکھنے والا ہے۔",
+    "times": 100,
+    "note": {
+     "en": "In a day: the reward of freeing ten slaves, a hundred good deeds written, a hundred sins erased, and protection from Satan until evening.",
+     "ur": "دن میں: دس غلام آزاد کرنے کا ثواب، سو نیکیاں، سو گناہوں کی معافی، اور شام تک شیطان سے حفاظت۔",
+     "ar": "في يوم: كانت له عدل عشر رقاب، وكتبت له مئة حسنة، ومحيت عنه مئة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي."
+    },
+    "refs": [
+     "bukhari:6403"
+    ]
+   },
+   {
+    "id": "tasbih-creation",
+    "title": {
+     "en": "Words heavy on the scale",
+     "ur": "وزن میں بھاری کلمات",
+     "ar": "كلمات راجحة في الميزان"
+    },
+    "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
+    "en": "Glory is to Allah and praise is His, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne and as the ink of His words.",
+    "ur": "پاکیزگی ہے اللہ کی اور اس کی تعریف کے ساتھ، جتنی اس کی مخلوق کی گنتی ہے اور جتنی اس کو پسند ہے اور جتنا اس کے عرش کا وزن اور جتنی اس کے کلمات کی سیاہی ہے۔",
+    "times": 3,
+    "note": {
+     "en": "In the morning.",
+     "ur": "صبح کے وقت۔",
+     "ar": "في الصباح."
+    },
+    "refs": [
+     "muslim:2726 a"
+    ]
+   },
+   {
+    "id": "evening-refuge",
+    "title": {
+     "en": "Protection in the evening",
+     "ur": "شام کو ہر شر سے پناہ",
+     "ar": "التعوذ في المساء"
+    },
+    "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "ur": "میں اللہ کے کامل کلمات کی پناہ لیتا ہوں ہر اس چیز کے شر سے جو اس نے پیدا کی۔",
+    "note": {
+     "en": "The Prophet ﷺ told a man stung by a scorpion that it would not have harmed him had he said this in the evening.",
+     "ur": "نبی ﷺ نے ایک شخص سے، جسے بچھو نے ڈسا تھا، فرمایا کہ اگر تم شام کو یہ کہہ لیتے تو وہ تمہیں نقصان نہ پہنچاتا۔",
+     "ar": "قالها النبي ﷺ لرجل لدغته عقرب: لو قلتها حين أمسيت لم تضرك."
+    },
+    "refs": [
+     "muslim:2709 a"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sleep",
+  "title": {
+   "en": "Sleeping and waking",
+   "ur": "سونا اور جاگنا",
+   "ar": "النوم والاستيقاظ"
+  },
+  "duas": [
+   {
+    "id": "before-sleep",
+    "title": {
+     "en": "Before sleeping",
+     "ur": "سونے سے پہلے",
+     "ar": "عند النوم"
+    },
+    "ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+    "en": "In Your name, O Allah, I die and I live.",
+    "ur": "تیرے نام کے ساتھ، اے اللہ! میں مرتا اور تیرے ہی نام سے جیتا ہوں۔",
+    "refs": [
+     "bukhari:6324"
+    ]
+   },
+   {
+    "id": "kursi-sleep",
+    "title": {
+     "en": "Ayat al-Kursi at bedtime",
+     "ur": "سوتے وقت آیت الکرسی",
+     "ar": "آية الكرسي عند النوم"
+    },
+    "quran": true,
+    "ar": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ ۝٢٥٥",
+    "en": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+    "ur": "اللہ، وہ زندہ جاوید ہستی، جو تمام کائنات کو سنبھالے ہوئے ہے، اُس کے سوا کوئی خدا نہیں ہے وہ نہ سوتا ہے اور نہ اُسے اونگھ لگتی ہے زمین اور آسمانوں میں جو کچھ ہے، اُسی کا ہے کون ہے جو اُس کی جناب میں اُس کی اجازت کے بغیر سفارش کر سکے؟ جو کچھ بندوں کے سامنے ہے اسے بھی وہ جانتا ہے اور جو کچھ اُن سے اوجھل ہے، اس سے بھی وہ واقف ہے اور اُس کی معلومات میں سے کوئی چیز اُن کی گرفت ادراک میں نہیں آسکتی الّا یہ کہ کسی چیز کا علم وہ خود ہی اُن کو دینا چاہے اُس کی حکومت آسمانوں اور زمین پر چھائی ہوئی ہے اور اُن کی نگہبانی اس کے لیے کوئی تھکا دینے والا کام نہیں ہے بس وہی ایک بزرگ و برتر ذات ہے۔",
+    "note": {
+     "en": "Whoever recites it at bedtime has a guardian from Allah, and no devil comes near until morning.",
+     "ur": "جو سوتے وقت اسے پڑھے، اللہ کی طرف سے ایک نگہبان اس کے ساتھ رہتا ہے اور صبح تک شیطان قریب نہیں آتا۔",
+     "ar": "من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ ولا يقربه شيطان حتى يصبح."
+    },
+    "refs": [
+     "quran:2:255",
+     "bukhari:2311"
+    ]
+   },
+   {
+    "id": "baqarah-end",
+    "title": {
+     "en": "The last two verses of Al-Baqarah",
+     "ur": "سورہ بقرہ کی آخری دو آیات",
+     "ar": "الآيتان من آخر سورة البقرة"
+    },
+    "quran": true,
+    "ar": "ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيْهِ مِن رَّبِّهِۦ وَٱلْمُؤْمِنُونَ ۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيْنَ أَحَدٍۢ مِّن رُّسُلِهِۦ ۚ وَقَالُوا۟ سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ ٱلْمَصِيرُ ۝٢٨٥ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ ۝٢٨٦",
+    "en": "The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], \"We make no distinction between any of His messengers.\" And they say, \"We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\" Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\"",
+    "ur": "رسول اُس ہدایت پر ایمان لایا ہے جو اس کے رب کی طرف سے اس پر نازل ہوئی ہے اور جو لوگ اِس رسول کے ماننے والے ہیں، انہوں نے بھی اس ہدایت کو دل سے تسلیم کر لیا ہے یہ سب اللہ اور اس کے فرشتوں اور اس کی کتابوں اور اس کے رسولوں کو مانتے ہیں اور ان کا قول یہ ہے کہ: \"ہم اللہ کے رسولوں کو ایک دوسرے سے الگ نہیں کرتے، ہم نے حکم سنا اور اطاعت قبول کی مالک! ہم تجھ سے خطا بخشی کے طالب ہیں اور ہمیں تیری ہی طرف پلٹنا ہے\"۔ اللہ کسی متنفس پر اُس کی مقدرت سے بڑھ کر ذمہ داری کا بوجھ نہیں ڈالتا ہر شخص نے جو نیکی کمائی ہے، اس کا پھل اسی کے لیے ہے اور جو بدی سمیٹی ہے، اس کا وبال اسی پر ہے (ایمان لانے والو! تم یوں دعا کیا کرو) اے ہمارے رب! ہم سے بھول چوک میں جو قصور ہو جائیں، ان پر گرفت نہ کر مالک! ہم پر وہ بوجھ نہ ڈال، جو تو نے ہم سے پہلے لوگوں پر ڈالے تھے پروردگار! جس بار کو اٹھانے کی طاقت ہم میں نہیں ہے، وہ ہم پر نہ رکھ، ہمارے ساتھ نرمی کر، ہم سے در گزر فرما، ہم پر رحم کر، تو ہمارا مولیٰ ہے، کافروں کے مقابلے میں ہماری مدد کر۔",
+    "note": {
+     "en": "Whoever recites them at night, they are enough for them.",
+     "ur": "جو رات کو یہ پڑھ لے، یہ اس کے لیے کافی ہیں۔",
+     "ar": "من قرأ بهما في ليلة كفتاه."
+    },
+    "refs": [
+     "quran:2:285-286",
+     "bukhari:5009"
+    ]
+   },
+   {
+    "id": "quls-sleep",
+    "title": {
+     "en": "The three Quls at bedtime",
+     "ur": "سوتے وقت تینوں قل",
+     "ar": "المعوذات عند النوم"
+    },
+    "quran": true,
+    "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ هُوَ ٱللَّهُ أَحَدٌ ۝١ ٱللَّهُ ٱلصَّمَدُ ۝٢ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝٣ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ۝٤\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝١ مِن شَرِّ مَا خَلَقَ ۝٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ۝٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝٥\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝١ مَلِكِ ٱلنَّاسِ ۝٢ إِلَٰهِ ٱلنَّاسِ ۝٣ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝٤ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝٥ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ۝٦",
+    "en": "Say, \"He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, Nor is there to Him any equivalent.\"\n\nSay, \"I seek refuge in the Lord of daybreak From the evil of that which He created And from the evil of darkness when it settles And from the evil of the blowers in knots And from the evil of an envier when he envies.\"\n\nSay, \"I seek refuge in the Lord of mankind, The Sovereign of mankind. The God of mankind, From the evil of the retreating whisperer - Who whispers [evil] into the breasts of mankind - From among the jinn and mankind.\"",
+    "ur": "کہو، وہ اللہ ہے، یکتا۔ اللہ سب سے بے نیاز ہے اور سب اس کے محتاج ہیں۔ نہ اس کی کوئی اولاد ہے اور نہ وہ کسی کی اولاد۔ اور کوئی اس کا ہمسر نہیں ہے۔\n\nکہو، میں پناہ مانگتا ہوں صبح کے رب کی۔ ہر اُس چیز کے شر سے جو اُس نے پیدا کی ہے۔ اور رات کی تاریکی کے شر سے جب کہ وہ چھا جائے۔ اور گرہوں میں پھونکنے والوں (یا والیوں) کے شر سے۔ اور حاسد کے شر سے جب کہ وہ حسد کرے۔\n\nکہو، میں پناہ مانگتا ہوں انسانوں کے رب۔ انسانوں کے بادشاہ۔ انسانوں کے حقیقی معبود کی۔ اُس وسوسہ ڈالنے والے کے شر سے جو بار بار پلٹ کر آتا ہے۔ جو لوگوں کے دلوں میں وسوسے ڈالتا ہے۔ خواہ وہ جنوں میں سے ہو یا انسانوں میں سے۔",
+    "times": 3,
+    "note": {
+     "en": "Join the palms, blow lightly into them, recite the three, then wipe the body, starting with the head and face. Three times.",
+     "ur": "دونوں ہتھیلیاں ملا کر ان میں پھونکیں، تینوں سورتیں پڑھیں، پھر سر اور چہرے سے شروع کرکے جسم پر ہاتھ پھیریں۔ تین بار۔",
+     "ar": "يجمع كفيه ثم ينفث فيهما ويقرأ، ثم يمسح بهما ما استطاع من جسده، يبدأ برأسه ووجهه، ثلاث مرات."
+    },
+    "refs": [
+     "quran:112",
+     "quran:113",
+     "quran:114",
+     "bukhari:5017"
+    ]
+   },
+   {
+    "id": "tasbih-sleep",
+    "title": {
+     "en": "Tasbih before sleep",
+     "ur": "سونے سے پہلے کی تسبیح",
+     "ar": "التسبيح عند النوم"
+    },
+    "ar": "سُبْحَانَ اللَّهِ (٣٣)\nالْحَمْدُ لِلَّهِ (٣٣)\nاللَّهُ أَكْبَرُ (٣٤)",
+    "en": "Glory is to Allah (33), praise is to Allah (33), Allah is the Greatest (34).",
+    "ur": "اللہ پاک ہے (33 بار)، تمام تعریفیں اللہ کے لیے ہیں (33 بار)، اللہ سب سے بڑا ہے (34 بار)۔",
+    "note": {
+     "en": "The Prophet ﷺ told Fatimah and Ali (may Allah be pleased with them) that this is better for them than a servant.",
+     "ur": "نبی ﷺ نے فاطمہ اور علی رضی اللہ عنہما سے فرمایا کہ یہ تمہارے لیے خادم سے بہتر ہے۔",
+     "ar": "قال النبي ﷺ لفاطمة وعلي رضي الله عنهما: فهو خير لكما من خادم."
+    },
+    "refs": [
+     "bukhari:5361"
+    ]
+   },
+   {
+    "id": "last-words",
+    "title": {
+     "en": "The last words before sleep",
+     "ur": "سونے سے پہلے آخری کلمات",
+     "ar": "آخر ما يقال قبل النوم"
+    },
+    "ar": "اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+    "en": "O Allah, I submit my face to You, entrust my affairs to You and rely on You for support, in hope and in fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You have revealed, and in Your Prophet whom You have sent.",
+    "ur": "اے اللہ! میں نے اپنا چہرہ تیرے سپرد کیا، اپنا معاملہ تیرے حوالے کیا اور تجھ ہی کو اپنا سہارا بنایا، تیری طرف رغبت اور تیرے خوف کے ساتھ۔ تجھ سے بھاگ کر کوئی پناہ اور نجات کی جگہ نہیں سوائے تیرے پاس۔ میں تیری اس کتاب پر ایمان لایا جو تو نے نازل کی اور تیرے اس نبی پر جسے تو نے بھیجا۔",
+    "note": {
+     "en": "Make wudu as for prayer, lie on the right side, and let these be the last words.",
+     "ur": "نماز جیسا وضو کریں، دائیں کروٹ لیٹیں اور انہیں اپنے آخری کلمات بنائیں۔",
+     "ar": "توضأ وضوءك للصلاة ثم اضطجع على شقك الأيمن، واجعلهن آخر ما تقول."
+    },
+    "refs": [
+     "bukhari:6311"
+    ]
+   },
+   {
+    "id": "wake-up",
+    "title": {
+     "en": "On waking up",
+     "ur": "نیند سے بیدار ہونے پر",
+     "ar": "عند الاستيقاظ"
+    },
+    "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+    "en": "Praise is to Allah who gave us life after He caused us to die, and to Him is the resurrection.",
+    "ur": "تمام تعریفیں اللہ کے لیے ہیں جس نے ہمیں مارنے کے بعد زندہ کیا، اور اسی کی طرف اٹھ کر جانا ہے۔",
+    "refs": [
+     "bukhari:6324"
+    ]
+   },
+   {
+    "id": "wake-at-night",
+    "title": {
+     "en": "On waking in the night",
+     "ur": "رات کو آنکھ کھلنے پر",
+     "ar": "إذا استيقظ من الليل"
+    },
+    "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ. الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+    "en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. Praise is to Allah, glory is to Allah, there is no god but Allah, Allah is the Greatest, and there is no might and no power except with Allah.",
+    "ur": "اللہ کے سوا کوئی معبود نہیں وہ اکیلا ہے اس کا کوئی شریک نہیں ملک اسی کے لیے ہے اور تمام تعریفیں بھی اسی کے لیے ہیں، اور وہ ہر چیز پر قادر ہے۔ تمام تعریفیں اللہ ہی کے لیے ہیں، اللہ کی ذات پاک ہے، اللہ تعالیٰ کے سوا کوئی معبود نہیں اور اللہ سب سے بڑا ہے، اللہ کی مدد کے بغیر نہ کسی کو گناہوں سے بچنے کی طاقت ہے نہ نیکی کرنے کی ہمت۔",
+    "note": {
+     "en": "Then ask forgiveness or make any dua: it is answered. If one makes wudu and prays, the prayer is accepted.",
+     "ur": "پھر بخشش مانگیں یا کوئی دعا کریں، قبول ہوتی ہے۔ اور اگر وضو کرکے نماز پڑھیں تو نماز قبول ہوتی ہے۔",
+     "ar": "ثم قال: اللهم اغفر لي، أو دعا، استجيب له، فإن توضأ وصلى قبلت صلاته."
+    },
+    "refs": [
+     "bukhari:1154"
+    ]
+   },
+   {
+    "id": "bad-dream",
+    "title": {
+     "en": "After a bad dream",
+     "ur": "برا خواب دیکھنے پر",
+     "ar": "إذا رأى ما يكره في منامه"
+    },
+    "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+    "en": "I seek refuge in Allah from Satan, the outcast.",
+    "ur": "میں اللہ کی پناہ مانگتا ہوں راندے ہوئے شیطان سے۔",
+    "note": {
+     "en": "Blow lightly to the left three times and seek refuge from Satan. The dream will not harm you.",
+     "ur": "بائیں طرف تین بار تھتکاریں اور شیطان سے اللہ کی پناہ مانگیں۔ وہ خواب نقصان نہیں دے گا۔",
+     "ar": "ينفث عن شماله ثلاثًا ويتعوذ من الشيطان، فإنها لا تضره."
+    },
+    "refs": [
+     "bukhari:6995",
+     "bukhari:6115"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "home",
+  "title": {
+   "en": "Home, wudu and mosque",
+   "ur": "گھر، وضو اور مسجد",
+   "ar": "البيت والوضوء والمسجد"
+  },
+  "duas": [
+   {
+    "id": "leave-home",
+    "title": {
+     "en": "Leaving home",
+     "ur": "گھر سے نکلتے وقت",
+     "ar": "عند الخروج من البيت"
+    },
+    "ar": "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+    "en": "In the name of Allah, I place my trust in Allah. There is no might and no power except with Allah.",
+    "ur": "اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا، اور اللہ کی مدد کے بغیر نہ گناہ سے بچنے کی طاقت ہے نہ نیکی کرنے کی قوت۔",
+    "note": {
+     "en": "It is said to such a person: you are guided, sufficed and protected.",
+     "ur": "ایسے شخص سے کہا جاتا ہے: تجھے ہدایت ملی، تیری کفایت کی گئی اور تو بچا لیا گیا۔",
+     "ar": "يقال حينئذ: هديت وكفيت ووقيت."
+    },
+    "refs": [
+     "abudawud:5095"
+    ]
+   },
+   {
+    "id": "leave-home-refuge",
+    "title": {
+     "en": "Leaving home: guard me",
+     "ur": "گھر سے نکلتے وقت پناہ کی دعا",
+     "ar": "التعوذ عند الخروج من البيت"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ أَوْ أَزِلَّ أَوْ أُزَلَّ أَوْ أَظْلِمَ أَوْ أُظْلَمَ أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَىَّ",
+    "en": "O Allah, I seek refuge in You from going astray or being led astray, from slipping or being made to slip, from wronging or being wronged, and from acting ignorantly or being treated with ignorance.",
+    "ur": "اے اللہ! میں تیری پناہ مانگتا ہوں اس سے کہ میں گمراہ ہو جاؤں یا گمراہ کیا جاؤں، پھسل جاؤں یا پھسلایا جاؤں، ظلم کروں یا مجھ پر ظلم کیا جائے، جہالت کروں یا مجھ سے جہالت کی جائے۔",
+    "refs": [
+     "abudawud:5094"
+    ]
+   },
+   {
+    "id": "enter-home",
+    "title": {
+     "en": "Entering home",
+     "ur": "گھر میں داخل ہوتے وقت",
+     "ar": "عند دخول البيت"
+    },
+    "ar": "بِسْمِ اللَّهِ",
+    "en": "In the name of Allah.",
+    "ur": "اللہ کے نام سے۔",
+    "note": {
+     "en": "When Allah is mentioned on entering and before eating, Satan says to his helpers: you have no place to stay and no supper here.",
+     "ur": "جب داخل ہوتے اور کھاتے وقت اللہ کا نام لیا جائے تو شیطان اپنے ساتھیوں سے کہتا ہے: یہاں تمہارے لیے نہ ٹھہرنے کی جگہ ہے نہ رات کا کھانا۔",
+     "ar": "إذا ذكر الله عند دخوله وعند طعامه قال الشيطان: لا مبيت لكم ولا عشاء."
+    },
+    "refs": [
+     "muslim:2018 a"
+    ]
+   },
+   {
+    "id": "enter-washroom",
+    "title": {
+     "en": "Entering the washroom",
+     "ur": "بیت الخلا جاتے وقت",
+     "ar": "عند دخول الخلاء"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+    "en": "O Allah, I seek refuge in You from the male and female devils.",
+    "ur": "اے اللہ! میں ناپاک جنوں اور ناپاک جنیوں سے تیری پناہ مانگتا ہوں۔",
+    "note": {
+     "en": "Said before going in.",
+     "ur": "اندر جانے سے پہلے پڑھیں۔",
+     "ar": "يقال قبل الدخول."
+    },
+    "refs": [
+     "bukhari:142"
+    ]
+   },
+   {
+    "id": "leave-washroom",
+    "title": {
+     "en": "Leaving the washroom",
+     "ur": "بیت الخلا سے نکلتے وقت",
+     "ar": "عند الخروج من الخلاء"
+    },
+    "ar": "غُفْرَانَكَ",
+    "en": "I seek Your forgiveness.",
+    "ur": "اے اللہ! میں تیری بخشش چاہتا ہوں۔",
+    "refs": [
+     "abudawud:30"
+    ]
+   },
+   {
+    "id": "after-wudu",
+    "title": {
+     "en": "After wudu",
+     "ur": "وضو کے بعد",
+     "ar": "بعد الوضوء"
+    },
+    "ar": "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا عَبْدُ اللَّهِ وَرَسُولُهُ",
+    "en": "I bear witness that there is no god but Allah, and that Muhammad is the slave of Allah and His Messenger.",
+    "ur": "میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں اور محمد اس کے بندے اور اس کے رسول ہیں۔",
+    "note": {
+     "en": "The eight gates of Paradise are opened, to enter by whichever one wishes.",
+     "ur": "جنت کے آٹھوں دروازے کھول دیے جاتے ہیں، جس سے چاہے داخل ہو۔",
+     "ar": "فتحت له أبواب الجنة الثمانية يدخل من أيها شاء."
+    },
+    "refs": [
+     "muslim:234a"
+    ]
+   },
+   {
+    "id": "enter-mosque",
+    "title": {
+     "en": "Entering the mosque",
+     "ur": "مسجد میں داخل ہوتے وقت",
+     "ar": "عند دخول المسجد"
+    },
+    "ar": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+    "en": "O Allah, open for me the doors of Your mercy.",
+    "ur": "اے اللہ! میرے لئے اپنی رحمت کے دروازے کھول دے۔",
+    "refs": [
+     "muslim:713 a"
+    ]
+   },
+   {
+    "id": "leave-mosque",
+    "title": {
+     "en": "Leaving the mosque",
+     "ur": "مسجد سے نکلتے وقت",
+     "ar": "عند الخروج من المسجد"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+    "en": "O Allah, I ask You for Your bounty.",
+    "ur": "اے اللہ! میں تجھ سے تیرے فضل کا سوال کرتا ہوں۔",
+    "refs": [
+     "muslim:713 a"
+    ]
+   },
+   {
+    "id": "after-adhan",
+    "title": {
+     "en": "After the adhan",
+     "ur": "اذان کے بعد",
+     "ar": "بعد الأذان"
+    },
+    "ar": "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلاَةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+    "en": "O Allah, Lord of this perfect call and of the prayer about to be established, grant Muhammad al-Wasilah and excellence, and raise him to the praised station that You have promised him.",
+    "ur": "اے اللہ! اس مکمل پکار اور قائم ہونے والی نماز کے مالک، محمد صلی اللہ علیہ وسلم کو وسیلہ اور فضیلت عطا فرما، آپ کو اس مقام محمود تک پہنچا جس کا تو نے ان سے وعدہ کیا ہے۔",
+    "note": {
+     "en": "Whoever says it will have the Prophet's ﷺ intercession on the Day of Resurrection.",
+     "ur": "جو یہ پڑھے اسے قیامت کے دن نبی ﷺ کی شفاعت ملے گی۔",
+     "ar": "حلت له شفاعة النبي ﷺ يوم القيامة."
+    },
+    "refs": [
+     "bukhari:614"
+    ]
+   },
+   {
+    "id": "hearing-muadhin",
+    "title": {
+     "en": "On hearing the muadhin",
+     "ur": "مؤذن کو سن کر",
+     "ar": "عند سماع المؤذن"
+    },
+    "ar": "أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ رَضِيتُ بِاللَّهِ رَبًّا وَبِمُحَمَّدٍ رَسُولاً وَبِالإِسْلاَمِ دِينًا",
+    "en": "I bear witness that there is no god but Allah alone, with no partner, and that Muhammad is His slave and Messenger. I am pleased with Allah as my Lord, with Muhammad as a Messenger and with Islam as my religion.",
+    "ur": "میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں۔ اور محمد ﷺ اس کے بندے اور رسول ہیں۔ میں اللہ کے رب ہونے پر اور محمد ﷺ کے رسول ہونے پر اور اسلام کے دین ہونے پر راضی ہوں۔",
+    "note": {
+     "en": "One's sins are forgiven.",
+     "ur": "اس کے گناہ بخش دیے جاتے ہیں۔",
+     "ar": "غفر له ذنبه."
+    },
+    "refs": [
+     "muslim:386"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "prayer",
+  "title": {
+   "en": "In the prayer",
+   "ur": "نماز کے اندر",
+   "ar": "في الصلاة"
+  },
+  "duas": [
+   {
+    "id": "opening",
+    "title": {
+     "en": "Opening the prayer",
+     "ur": "نماز شروع کرتے وقت",
+     "ar": "دعاء الاستفتاح"
+    },
+    "ar": "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَاىَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْ خَطَايَاىَ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ",
+    "en": "O Allah, put as much distance between me and my sins as You have put between the east and the west. O Allah, cleanse me of sins as a white garment is cleansed of dirt. O Allah, wash away my sins with water, snow and hail.",
+    "ur": "اے اللہ! میرے اور میرے گناہوں کے درمیان اتنی دوری کر جتنی مشرق اور مغرب میں ہے۔ اے اللہ! مجھے گناہوں سے اس طرح پاک کر جیسے سفید کپڑا میل سے پاک ہوتا ہے۔ اے اللہ! میرے گناہوں کو پانی، برف اور اولے سے دھو ڈال۔",
+    "note": {
+     "en": "Silently, after the opening takbir and before Al-Fatihah.",
+     "ur": "تکبیر تحریمہ کے بعد اور سورہ فاتحہ سے پہلے، آہستہ۔",
+     "ar": "سرًا بين التكبير والقراءة."
+    },
+    "refs": [
+     "bukhari:744"
+    ]
+   },
+   {
+    "id": "sujud",
+    "title": {
+     "en": "In sujud",
+     "ur": "سجدے میں",
+     "ar": "في السجود"
+    },
+    "ar": "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ دِقَّهُ وَجِلَّهُ وَأَوَّلَهُ وَآخِرَهُ وَعَلاَنِيَتَهُ وَسِرَّهُ",
+    "en": "O Allah, forgive me all my sins, the small and the great, the first and the last, the open and the hidden.",
+    "ur": "اے اللہ! میرے سارے گناہ بخش دے، چھوٹے بھی اور بڑے بھی، پہلے بھی اور پچھلے بھی، کھلے بھی اور چھپے بھی۔",
+    "refs": [
+     "muslim:483"
+    ]
+   },
+   {
+    "id": "between-sujud",
+    "title": {
+     "en": "Between the two sujud",
+     "ur": "دو سجدوں کے درمیان",
+     "ar": "بين السجدتين"
+    },
+    "ar": "رَبِّ اغْفِرْ لِي رَبِّ اغْفِرْ لِي",
+    "en": "My Lord, forgive me. My Lord, forgive me.",
+    "ur": "اے میرے رب! مجھے بخش دے، اے میرے رب! مجھے بخش دے۔",
+    "refs": [
+     "abudawud:874"
+    ]
+   },
+   {
+    "id": "before-salam-refuge",
+    "title": {
+     "en": "Before the salam: refuge from four",
+     "ur": "سلام سے پہلے چار چیزوں سے پناہ",
+     "ar": "التعوذ من أربع قبل السلام"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ وَمِنْ عَذَابِ الْقَبْرِ وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+    "en": "O Allah, I seek refuge in You from the punishment of Hell, from the punishment of the grave, from the trials of life and death, and from the evil of the trial of the False Messiah.",
+    "ur": "اے اللہ! میں جہنم کے عذاب سے اور قبر کے عذاب سے اور زندگی اور موت میں آزمائش سے اور مسیح دجال کے فتنے کے شر سے تیری پناہ میں آتا ہوں۔",
+    "note": {
+     "en": "After the last tashahhud.",
+     "ur": "آخری تشہد کے بعد۔",
+     "ar": "بعد التشهد الأخير."
+    },
+    "refs": [
+     "muslim:588 a"
+    ]
+   },
+   {
+    "id": "before-salam-abubakr",
+    "title": {
+     "en": "Before the salam: taught to Abu Bakr",
+     "ur": "سلام سے پہلے، ابوبکرؓ کو سکھائی گئی دعا",
+     "ar": "الدعاء الذي علمه النبي ﷺ أبا بكر"
+    },
+    "ar": "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا وَلاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+    "en": "O Allah, I have wronged myself greatly, and none forgives sins but You. So grant me forgiveness from You and have mercy on me. You are the Forgiving, the Merciful.",
+    "ur": "اے اللہ! میں نے اپنی جان پر (گناہ کر کے) بہت زیادہ ظلم کیا پس گناہوں کو تیرے سوا کوئی دوسرا معاف کرنے والا نہیں۔ مجھے اپنے پاس سے بھرپور مغفرت عطا فرما اور مجھ پر رحم کر کہ مغفرت کرنے والا اور رحم کرنے والا بیشک وشبہ تو ہی ہے۔",
+    "refs": [
+     "bukhari:834"
+    ]
+   },
+   {
+    "id": "qunut",
+    "title": {
+     "en": "Qunut in witr",
+     "ur": "وتر کی دعائے قنوت",
+     "ar": "دعاء القنوت في الوتر"
+    },
+    "ar": "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ وَعَافِنِي فِيمَنْ عَافَيْتَ وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ وَبَارِكْ لِي فِيمَا أَعْطَيْتَ وَقِنِي شَرَّ مَا قَضَيْتَ إِنَّكَ تَقْضِي وَلاَ يُقْضَى عَلَيْكَ وَإِنَّهُ لاَ يَذِلُّ مَنْ وَالَيْتَ وَلاَ يَعِزُّ مَنْ عَادَيْتَ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ",
+    "en": "O Allah, guide me among those You have guided, grant me well-being among those You have granted well-being, and take me into Your care among those You have taken into Your care. Bless me in what You have given me, and protect me from the evil of what You have decreed. You decree, and none decrees against You. No one whom You befriend is humiliated, and no one whom You oppose is honoured. Blessed are You, our Lord, and Exalted.",
+    "ur": "اے اللہ! مجھے ہدایت دے ان لوگوں میں (داخل کر کے) جن کو تو نے ہدایت دی ہے اور مجھے عافیت دے ان لوگوں میں (داخل کر کے) جن کو تو نے عافیت دی ہے اور میری کارسازی فرما ان لوگوں میں (داخل کر کے) جن کی تو نے کارسازی کی ہے اور مجھے میرے لیے اس چیز میں برکت دے جو تو نے عطا کی ہے اور مجھے اس چیز کی برائی سے بچا جو تو نے مقدر کی ہے، تو فیصلہ کرتا ہے اور تیرے خلاف فیصلہ نہیں کیا جا سکتا۔ جسے تو دوست رکھے وہ ذلیل نہیں ہو سکتا اور جس سے تو دشمنی رکھے وہ عزت نہیں پا سکتا، اے ہمارے رب تو بابرکت اور بلند و بالا ہے۔",
+    "refs": [
+     "abudawud:1425"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "after-prayer",
+  "title": {
+   "en": "After the prayer",
+   "ur": "نماز کے بعد",
+   "ar": "بعد الصلاة"
+  },
+  "duas": [
+   {
+    "id": "istighfar-salam",
+    "title": {
+     "en": "Right after the salam",
+     "ur": "سلام پھیرتے ہی",
+     "ar": "بعد السلام مباشرة"
+    },
+    "ar": "أَسْتَغْفِرُ اللَّهَ (٣)\nاللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ ذَا الْجَلاَلِ وَالإِكْرَامِ",
+    "en": "I seek Allah's forgiveness (3 times). O Allah, You are Peace and from You comes peace. Blessed are You, Owner of majesty and honour.",
+    "ur": "میں اللہ سے بخشش مانگتا ہوں (3 بار)۔ اے اللہ! تو ہی سلام ہے اور سلامتی تیری ہی طرف سے ہے، تو بابرکت ہے، اے جلال اور عزت والے!",
+    "refs": [
+     "muslim:591"
+    ]
+   },
+   {
+    "id": "none-withholds",
+    "title": {
+     "en": "None can withhold what You give",
+     "ur": "جو تو دے اسے کوئی روک نہیں سکتا",
+     "ar": "لا مانع لما أعطيت"
+    },
+    "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهْوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+    "en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. O Allah, none can withhold what You give and none can give what You withhold, and no one's fortune can benefit them against You.",
+    "ur": "اللہ کے سوا کوئی لائق عبادت نہیں۔ اس کا کوئی شریک نہیں۔ بادشاہت اس کی ہے اور تمام تعریف اسی کے لیے ہے۔ وہ ہر چیز پر قادر ہے۔ اے اللہ جسے تو دے اس سے روکنے والا کوئی نہیں اور جسے تو نہ دے اسے دینے والا کوئی نہیں اور کسی مالدار کو اس کی دولت و مال تیری بارگاہ میں کوئی نفع نہ پہنچا سکیں گے۔",
+    "refs": [
+     "bukhari:844"
+    ]
+   },
+   {
+    "id": "sincere-tahlil",
+    "title": {
+     "en": "Sincere devotion to Allah",
+     "ur": "خالص اللہ کی بندگی",
+     "ar": "التهليل بعد الصلاة"
+    },
+    "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ لاَ إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+    "en": "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. There is no might and no power except with Allah. There is no god but Allah, and we worship none but Him. His is the favour, His is the bounty and His is the beautiful praise. There is no god but Allah, and we are sincere to Him in religion, even if the disbelievers dislike it.",
+    "ur": "ایک اللہ کے سوا کوئی عبادت کے لائق نہیں، اس کا کوئی شریک نہیں، حکومت اور فرمانروائی اسی کی ہے اور وہی شکر و ستائش کا حقدار ہے اور وہی ہر چیز پر قادر ہے۔ گناہوں سے بچنے کی توفیق اور نیکی کرنے کی قوت اللہ ہی سے (ملتی) ہے، اس کے سوا کوئی الہ و معبود نہیں۔ ہم اس کے سوا کسی کی بندگی نہیں کرتے، ہر طرح کی نعمت اور سارا فضل و کرم اسی کا ہے، خوبصورت تعریف کا سزا وار بھی وہی ہے، اللہ کے سوا کوئی معبود نہیں، ہم اس کے لیے دین میں اخلاص رکھنے والے ہیں، چاہے کافر اس کو (کتنا ہی) نا پسند کریں۔",
+    "refs": [
+     "muslim:594 a"
+    ]
+   },
+   {
+    "id": "tasbih-prayer",
+    "title": {
+     "en": "Tasbih after prayer",
+     "ur": "نماز کے بعد کی تسبیح",
+     "ar": "التسبيح بعد الصلاة"
+    },
+    "ar": "سُبْحَانَ اللَّهِ (٣٣)\nالْحَمْدُ لِلَّهِ (٣٣)\nاللَّهُ أَكْبَرُ (٣٣)\nلاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ",
+    "en": "Glory is to Allah (33), praise is to Allah (33), Allah is the Greatest (33). Then, to complete a hundred: There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things.",
+    "ur": "اللہ پاک ہے (33 بار)، تمام تعریفیں اللہ کے لیے ہیں (33 بار)، اللہ سب سے بڑا ہے (33 بار)۔ پھر سو پورا کرنے کے لیے: اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں، بادشاہی اسی کی ہے اور تعریف اسی کے لیے ہے، اور وہ ہر چیز پر قادر ہے۔",
+    "note": {
+     "en": "One's sins are forgiven, even if they are like the foam of the sea.",
+     "ur": "اس کے گناہ معاف کر دیے جاتے ہیں، چاہے سمندر کے جھاگ کے برابر ہوں۔",
+     "ar": "غفرت خطاياه وإن كانت مثل زبد البحر."
+    },
+    "refs": [
+     "muslim:597 a"
+    ]
+   },
+   {
+    "id": "kursi-prayer",
+    "title": {
+     "en": "Ayat al-Kursi after prayer",
+     "ur": "نماز کے بعد آیت الکرسی",
+     "ar": "آية الكرسي بعد الصلاة"
+    },
+    "quran": true,
+    "ar": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ ۝٢٥٥",
+    "en": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
+    "ur": "اللہ، وہ زندہ جاوید ہستی، جو تمام کائنات کو سنبھالے ہوئے ہے، اُس کے سوا کوئی خدا نہیں ہے وہ نہ سوتا ہے اور نہ اُسے اونگھ لگتی ہے زمین اور آسمانوں میں جو کچھ ہے، اُسی کا ہے کون ہے جو اُس کی جناب میں اُس کی اجازت کے بغیر سفارش کر سکے؟ جو کچھ بندوں کے سامنے ہے اسے بھی وہ جانتا ہے اور جو کچھ اُن سے اوجھل ہے، اس سے بھی وہ واقف ہے اور اُس کی معلومات میں سے کوئی چیز اُن کی گرفت ادراک میں نہیں آسکتی الّا یہ کہ کسی چیز کا علم وہ خود ہی اُن کو دینا چاہے اُس کی حکومت آسمانوں اور زمین پر چھائی ہوئی ہے اور اُن کی نگہبانی اس کے لیے کوئی تھکا دینے والا کام نہیں ہے بس وہی ایک بزرگ و برتر ذات ہے۔",
+    "note": {
+     "en": "After every obligatory prayer: nothing but death stands between such a person and Paradise.",
+     "ur": "ہر فرض نماز کے بعد۔ ایسے شخص اور جنت کے درمیان صرف موت حائل ہے۔",
+     "ar": "دبر كل صلاة مكتوبة: لم يمنعه من دخول الجنة إلا أن يموت."
+    },
+    "refs": [
+     "quran:2:255",
+     "nasaikubra:9848"
+    ]
+   },
+   {
+    "id": "quls-prayer",
+    "title": {
+     "en": "The three Quls after prayer",
+     "ur": "نماز کے بعد تینوں قل",
+     "ar": "المعوذات بعد الصلاة"
+    },
+    "quran": true,
+    "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ هُوَ ٱللَّهُ أَحَدٌ ۝١ ٱللَّهُ ٱلصَّمَدُ ۝٢ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝٣ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ۝٤\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝١ مِن شَرِّ مَا خَلَقَ ۝٢ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝٣ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ۝٤ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝٥\n\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝١ مَلِكِ ٱلنَّاسِ ۝٢ إِلَٰهِ ٱلنَّاسِ ۝٣ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝٤ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝٥ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ۝٦",
+    "en": "Say, \"He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, Nor is there to Him any equivalent.\"\n\nSay, \"I seek refuge in the Lord of daybreak From the evil of that which He created And from the evil of darkness when it settles And from the evil of the blowers in knots And from the evil of an envier when he envies.\"\n\nSay, \"I seek refuge in the Lord of mankind, The Sovereign of mankind. The God of mankind, From the evil of the retreating whisperer - Who whispers [evil] into the breasts of mankind - From among the jinn and mankind.\"",
+    "ur": "کہو، وہ اللہ ہے، یکتا۔ اللہ سب سے بے نیاز ہے اور سب اس کے محتاج ہیں۔ نہ اس کی کوئی اولاد ہے اور نہ وہ کسی کی اولاد۔ اور کوئی اس کا ہمسر نہیں ہے۔\n\nکہو، میں پناہ مانگتا ہوں صبح کے رب کی۔ ہر اُس چیز کے شر سے جو اُس نے پیدا کی ہے۔ اور رات کی تاریکی کے شر سے جب کہ وہ چھا جائے۔ اور گرہوں میں پھونکنے والوں (یا والیوں) کے شر سے۔ اور حاسد کے شر سے جب کہ وہ حسد کرے۔\n\nکہو، میں پناہ مانگتا ہوں انسانوں کے رب۔ انسانوں کے بادشاہ۔ انسانوں کے حقیقی معبود کی۔ اُس وسوسہ ڈالنے والے کے شر سے جو بار بار پلٹ کر آتا ہے۔ جو لوگوں کے دلوں میں وسوسے ڈالتا ہے۔ خواہ وہ جنوں میں سے ہو یا انسانوں میں سے۔",
+    "note": {
+     "en": "After every prayer.",
+     "ur": "ہر نماز کے بعد۔",
+     "ar": "دبر كل صلاة."
+    },
+    "refs": [
+     "quran:112",
+     "quran:113",
+     "quran:114",
+     "abudawud:1523"
+    ]
+   },
+   {
+    "id": "help-to-remember",
+    "title": {
+     "en": "Help me remember You",
+     "ur": "ذکر اور شکر کی توفیق",
+     "ar": "الإعانة على الذكر والشكر"
+    },
+    "ar": "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    "en": "O Allah, help me to remember You, to thank You and to worship You well.",
+    "ur": "اے اللہ! اپنے ذکر، شکر اور اپنی بہترین عبادت کے سلسلہ میں میری مدد فرما۔",
+    "note": {
+     "en": "The Prophet ﷺ told Muadh (may Allah be pleased with him) never to leave it after any prayer.",
+     "ur": "نبی ﷺ نے معاذ رضی اللہ عنہ کو نصیحت کی کہ کسی نماز کے بعد اسے نہ چھوڑیں۔",
+     "ar": "أوصى النبي ﷺ معاذًا رضي الله عنه ألا يدعها دبر كل صلاة."
+    },
+    "refs": [
+     "abudawud:1522"
+    ]
+   },
+   {
+    "id": "after-fajr",
+    "title": {
+     "en": "After Fajr",
+     "ur": "فجر کے بعد",
+     "ar": "بعد صلاة الفجر"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلاً مُتَقَبَّلاً",
+    "en": "O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.",
+    "ur": "اے اللہ! میں تجھ سے نفع بخش علم، پاکیزہ روزی اور مقبول عمل کا سوال کرتا ہوں۔",
+    "refs": [
+     "ibnmajah:925"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "illness",
+  "title": {
+   "en": "Pain and illness",
+   "ur": "درد اور بیماری",
+   "ar": "الألم والمرض"
+  },
+  "duas": [
+   {
+    "id": "own-pain",
+    "title": {
+     "en": "For pain in the body",
+     "ur": "جسم میں درد کے لیے",
+     "ar": "لمن يجد وجعًا في جسده"
+    },
+    "ar": "بِسْمِ اللَّهِ (٣)\nأَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (٧)",
+    "en": "In the name of Allah (3 times). I seek refuge in Allah and His power from the evil of what I feel and what I fear (7 times).",
+    "ur": "اللہ کے نام سے (3 بار)۔ میں اللہ اور اس کی قدرت کی پناہ مانگتا ہوں اس تکلیف کے شر سے جو میں محسوس کرتا ہوں اور جس سے ڈرتا ہوں (7 بار)۔",
+    "note": {
+     "en": "Place your hand on the place that hurts.",
+     "ur": "اپنا ہاتھ درد کی جگہ پر رکھیں۔",
+     "ar": "ضع يدك على الذي تألم من جسدك."
+    },
+    "refs": [
+     "muslim:2202"
+    ]
+   },
+   {
+    "id": "remove-hardship",
+    "title": {
+     "en": "For healing",
+     "ur": "شفا کی دعا",
+     "ar": "دعاء الشفاء"
+    },
+    "ar": "أَذْهِبِ الْبَاسَ رَبَّ النَّاسِ، وَاشْفِ أَنْتَ الشَّافِي، لاَ شِفَاءَ إِلاَّ شِفَاؤُكَ، شِفَاءً لاَ يُغَادِرُ سَقَمًا",
+    "en": "Take away the pain, Lord of mankind, and heal, for You are the Healer. There is no healing but Yours, a healing that leaves no illness.",
+    "ur": "تکلیف کو دور کر دے اے لوگوں کے رب! اور شفاء دے، تو ہی شفاء دینے والا ہے، شفاء وہی ہے جو تیری طرف سے ہو ایسی شفاء کہ بیماری ذرا بھی باقی نہ رہ جائے۔",
+    "note": {
+     "en": "The Prophet ﷺ wiped the place with his right hand and said it.",
+     "ur": "نبی ﷺ تکلیف کی جگہ پر دایاں ہاتھ پھیرتے اور یہ پڑھتے۔",
+     "ar": "كان النبي ﷺ يمسحه بيمينه ويقولها."
+    },
+    "refs": [
+     "bukhari:5750"
+    ]
+   },
+   {
+    "id": "jibril-ruqyah",
+    "title": {
+     "en": "The ruqyah of Jibril",
+     "ur": "جبریل علیہ السلام کا دم",
+     "ar": "رقية جبريل عليه السلام"
+    },
+    "ar": "بِاسْمِ اللَّهِ أَرْقِيكَ مِنْ كُلِّ شَىْءٍ يُؤْذِيكَ مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ اللَّهُ يَشْفِيكَ بِاسْمِ اللَّهِ أَرْقِيكَ",
+    "en": "In the name of Allah I recite over you, from everything that harms you, from the evil of every soul or envious eye. May Allah heal you. In the name of Allah I recite over you.",
+    "ur": "میں اللہ کے نام سے آپ کو دم کرتا ہوں، ہر چیز سے (حفاظت کے لئے) جو آپ کو تکلیف دے، ہر نفس اور ہر حسد کرنے والی آنکھ کے شر سے، اللہ آپ کو شفا دے، میں اللہ کے نام سے آپ کو دم کرتا ہوں۔",
+    "note": {
+     "en": "Recited over someone who is ill.",
+     "ur": "بیمار پر دم کرنے کے لیے۔",
+     "ar": "تقال في رقية المريض."
+    },
+    "refs": [
+     "muslim:2186"
+    ]
+   },
+   {
+    "id": "visiting-sick",
+    "title": {
+     "en": "Visiting the sick",
+     "ur": "بیمار کی عیادت پر",
+     "ar": "عند عيادة المريض"
+    },
+    "ar": "لاَ بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ",
+    "en": "No harm, it is a purification, if Allah wills.",
+    "ur": "کوئی فکر کی بات نہیں۔ ان شاء اللہ یہ مرض گناہوں سے پاک کرنے والا ہے۔",
+    "refs": [
+     "bukhari:5656"
+    ]
+   },
+   {
+    "id": "cure-seven",
+    "title": {
+     "en": "Asking Allah to cure someone",
+     "ur": "مریض کی شفا کے لیے",
+     "ar": "الدعاء للمريض بالشفاء"
+    },
+    "ar": "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ",
+    "en": "I ask Allah the Mighty, Lord of the mighty Throne, to cure you.",
+    "ur": "میں عظمت والے اللہ جو عرش عظیم کا مالک ہے سے دعا کرتا ہوں کہ وہ تم کو شفاء دے۔",
+    "times": 7,
+    "note": {
+     "en": "Said beside a sick person whose time has not come: Allah will cure them of that illness.",
+     "ur": "ایسے بیمار کے پاس جس کی موت کا وقت نہ آیا ہو۔ اللہ اسے اس مرض سے شفا دے گا۔",
+     "ar": "عند مريض لم يحضر أجله، إلا عافاه الله من ذلك المرض."
+    },
+    "refs": [
+     "abudawud:3106"
+    ]
+   },
+   {
+    "id": "fatihah-ruqyah",
+    "title": {
+     "en": "Al-Fatihah as ruqyah",
+     "ur": "سورہ فاتحہ سے دم",
+     "ar": "الرقية بالفاتحة"
+    },
+    "quran": true,
+    "ar": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝١ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝٢ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝٣ مَٰلِكِ يَوْمِ ٱلدِّينِ ۝٤ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ۝٦ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ ۝٧",
+    "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful. [All] praise is [due] to Allah, Lord of the worlds - The Entirely Merciful, the Especially Merciful, Sovereign of the Day of Recompense. It is You we worship and You we ask for help. Guide us to the straight path - The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.",
+    "ur": "اللہ کے نام سے جو رحمان و رحیم ہے۔ تعریف اللہ ہی کے لیے ہے جو تمام کائنات کا رب ہے۔ رحمان اور رحیم ہے۔ روز جزا کا مالک ہے۔ ہم تیری ہی عبادت کرتے ہیں اور تجھی سے مدد مانگتے ہیں۔ ہمیں سیدھا راستہ دکھا۔ اُن لوگوں کا راستہ جن پر تو نے انعام فرمایا، جو معتوب نہیں ہوئے، جو بھٹکے ہوئے نہیں ہیں۔",
+    "note": {
+     "en": "A companion recited it over a man who had been stung, and he recovered. The Prophet ﷺ approved.",
+     "ur": "ایک صحابی نے ڈسے ہوئے شخص پر اسے پڑھا تو وہ ٹھیک ہو گیا۔ نبی ﷺ نے اسے درست قرار دیا۔",
+     "ar": "رقى بها أحد الصحابة لديغًا فبرأ، وأقره النبي ﷺ."
+    },
+    "refs": [
+     "quran:1",
+     "bukhari:5749"
+    ]
+   },
+   {
+    "id": "children-protection",
+    "title": {
+     "en": "Protecting children",
+     "ur": "بچوں کی حفاظت کے لیے",
+     "ar": "تعويذ الأولاد"
+    },
+    "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ",
+    "en": "I seek refuge in the perfect words of Allah from every devil and every poisonous creature, and from every evil eye.",
+    "ur": "میں پناہ مانگتا ہوں اللہ کے پورے پورے کلمات کے ذریعہ ہر ایک شیطان سے اور ہر زہریلے جانور سے اور ہر نقصان پہنچانے والی نظر بد سے۔",
+    "note": {
+     "en": "The Prophet ﷺ said it for al-Hasan and al-Husayn, as Ibrahim did for Ismail and Ishaq.",
+     "ur": "نبی ﷺ حسن اور حسین کے لیے یہ پڑھتے، اور ابراہیم علیہ السلام اسماعیل اور اسحاق کے لیے۔",
+     "ar": "كان النبي ﷺ يعوذ بها الحسن والحسين، وعوذ بها إبراهيم إسماعيل وإسحاق."
+    },
+    "refs": [
+     "bukhari:3371"
+    ]
+   },
+   {
+    "id": "bad-diseases",
+    "title": {
+     "en": "Refuge from serious diseases",
+     "ur": "بری بیماریوں سے پناہ",
+     "ar": "الاستعاذة من سيئ الأسقام"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الأَسْقَامِ",
+    "en": "O Allah, I seek refuge in You from leprosy, madness, elephantiasis and evil diseases.",
+    "ur": "اے اللہ! میں تیری پناہ مانگتا ہوں برص، دیوانگی، کوڑھ اور تمام بری بیماریوں سے۔",
+    "refs": [
+     "abudawud:1554"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "provision",
+  "title": {
+   "en": "Provision and debt",
+   "ur": "رزق اور قرض",
+   "ar": "الرزق والدين"
+  },
+  "duas": [
+   {
+    "id": "four-things",
+    "title": {
+     "en": "Guidance, piety and sufficiency",
+     "ur": "ہدایت، تقویٰ اور غنا",
+     "ar": "الهدى والتقى والعفاف والغنى"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+    "en": "O Allah, I ask You for guidance, piety, chastity and sufficiency.",
+    "ur": "اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاک دامنی، اور (دل کا) غنا مانگتا ہوں۔",
+    "refs": [
+     "muslim:2721 a"
+    ]
+   },
+   {
+    "id": "forgive-provide",
+    "title": {
+     "en": "Forgive me and provide for me",
+     "ur": "بخشش اور رزق کے لیے",
+     "ar": "طلب المغفرة والرزق"
+    },
+    "ar": "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَارْزُقْنِي",
+    "en": "O Allah, forgive me, have mercy on me, guide me and provide for me.",
+    "ur": "اے اللہ! مجھے بخش دے، مجھ پر رحم فرما، مجھے ہدایت دے اور مجھے رزق عطا فرما۔",
+    "note": {
+     "en": "The Prophet ﷺ taught it to those who accepted Islam.",
+     "ur": "نبی ﷺ اسلام قبول کرنے والوں کو یہ سکھاتے تھے۔",
+     "ar": "كان النبي ﷺ يعلمها من أسلم."
+    },
+    "refs": [
+     "muslim:2697 a"
+    ]
+   },
+   {
+    "id": "debt",
+    "title": {
+     "en": "Settling debt",
+     "ur": "قرض کی ادائیگی کے لیے",
+     "ar": "قضاء الدين"
+    },
+    "ar": "اللَّهُمَّ رَبَّ السَّمَوَاتِ وَرَبَّ الأَرْضِ وَرَبَّ الْعَرْشِ الْعَظِيمِ رَبَّنَا وَرَبَّ كُلِّ شَىْءٍ فَالِقَ الْحَبِّ وَالنَّوَى وَمُنْزِلَ التَّوْرَاةِ وَالإِنْجِيلِ وَالْفُرْقَانِ أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَىْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَىْءٌ وَأَنْتَ الآخِرُ فَلَيْسَ بَعْدَكَ شَىْءٌ وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَىْءٌ وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَىْءٌ اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ",
+    "en": "O Allah, Lord of the heavens, Lord of the earth and Lord of the mighty Throne, our Lord and Lord of everything, who splits the grain and the date stone, who revealed the Torah, the Gospel and the Criterion, I seek refuge in You from the evil of everything that You hold by its forelock. O Allah, You are the First, so nothing is before You; You are the Last, so nothing is after You; You are the Manifest, so nothing is above You; and You are the Hidden, so nothing is nearer than You. Settle our debt for us and free us from poverty.",
+    "ur": "اے اللہ! اے آسمانوں کے رب اور زمین کے رب اور عرش عظیم کے رب، اے ہمارے رب اور ہر چیز کے رب، دانے اور گٹھلیوں کو چیر (کر پودے اور درخت اگا) دینے والے! تورات، انجیل اور فرقان کو نازل کرنے والے! میں ہر اس چیز کے شر سے تیری پناہ میں آتا ہوں جس کی پیشانی تیرے قبضے میں ہے، اے اللہ! تو ہی اول ہے، تجھ سے پہلے کوئی شے نہیں، اے اللہ! تو ہی آخر ہے، تیرے بعد کوئی شے نہیں ہے، تو ہی ظاہر ہے، تیرے اوپر کوئی شے نہیں ہے، تو ہی باطن ہے، تجھ سے پیچھے کوئی شے نہیں ہے، ہماری طرف سے (ہمارا) قرض ادا کر اور ہمیں فقر سے غنا عطا فرما۔",
+    "note": {
+     "en": "Said when lying down to sleep, on the right side.",
+     "ur": "سوتے وقت دائیں کروٹ لیٹ کر۔",
+     "ar": "عند النوم مضطجعًا على الشق الأيمن."
+    },
+    "refs": [
+     "muslim:2713 a"
+    ]
+   },
+   {
+    "id": "worry-debt",
+    "title": {
+     "en": "From worry and heavy debt",
+     "ur": "غم اور قرض کے بوجھ سے پناہ",
+     "ar": "الاستعاذة من الهم والدين"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+    "en": "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from cowardice and miserliness, from the burden of debt and from being overpowered by men.",
+    "ur": "اے اللہ! میں تیری پناہ مانگتا ہوں غم و الم سے، عاجزی سے، سستی سے، بزدلی سے، بخل، قرض چڑھ جانے اور لوگوں کے غلبہ سے۔",
+    "refs": [
+     "bukhari:6369"
+    ]
+   },
+   {
+    "id": "poverty",
+    "title": {
+     "en": "Refuge from poverty",
+     "ur": "غربت سے پناہ",
+     "ar": "الاستعاذة من الفقر"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْفَقْرِ وَالْقِلَّةِ وَالذِّلَّةِ وَأَعُوذُ بِكَ مِنْ أَنْ أَظْلِمَ أَوْ أُظْلَمَ",
+    "en": "O Allah, I seek refuge in You from poverty, scarcity and humiliation, and I seek refuge in You from wronging others or being wronged.",
+    "ur": "اے اللہ! میں فقر، قلت مال اور ذلت سے تیری پناہ مانگتا ہوں اور اس بات سے تیری پناہ مانگتا ہوں کہ میں کسی پر ظلم کروں یا کوئی مجھ پر ظلم کرے۔",
+    "refs": [
+     "abudawud:1544"
+    ]
+   },
+   {
+    "id": "religion-and-world",
+    "title": {
+     "en": "Setting this life and the next right",
+     "ur": "دین اور دنیا کی اصلاح",
+     "ar": "إصلاح الدين والدنيا"
+    },
+    "ar": "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي وَأَصْلِحْ لِي دُنْيَاىَ الَّتِي فِيهَا مَعَاشِي وَأَصْلِحْ لِي آخِرَتِي الَّتِي فِيهَا مَعَادِي وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+    "en": "O Allah, set right my religion, which is the safeguard of my affairs. Set right my worldly life, in which is my livelihood. Set right my Hereafter, to which is my return. Make life an increase for me in every good, and make death a rest for me from every evil.",
+    "ur": "اے اللہ! میرے دین کو درست کر دے، جو میرے (دین و دنیا کے) ہر کام کے تحفظ کا ذریعہ ہے اور میری دنیا کو درست کر دے جس میں میری گزران ہے اور میری آخرت کو درست کر دے جس میں میرا (اپنی منزل کی طرف) لوٹنا ہے اور میری زندگی کو میرے لیے ہر بھلائی میں اضافے کا سبب بنا دے اور میری وفات کو میرے لیے ہر شر سے راحت بنا دے۔",
+    "refs": [
+     "muslim:2720"
+    ]
+   },
+   {
+    "id": "blessings-loss",
+    "title": {
+     "en": "That blessings may last",
+     "ur": "نعمت کے زوال سے پناہ",
+     "ar": "الاستعاذة من زوال النعمة"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ",
+    "en": "O Allah, I seek refuge in You from the loss of Your blessing, the withdrawal of the well-being You gave, the suddenness of Your punishment, and all that angers You.",
+    "ur": "اے اللہ! میں تیری پناہ چاہتا ہوں تیری نعمت کے زوال سے، تیری عافیت کے ہٹ جانے سے، تیری ناگہانی سزا سے اور تیری ہر طرح کی ناراضی سے۔",
+    "refs": [
+     "muslim:2739"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hardship",
+  "title": {
+   "en": "Worry and hardship",
+   "ur": "پریشانی اور مشکل",
+   "ar": "الهم والكرب"
+  },
+  "duas": [
+   {
+    "id": "distress",
+    "title": {
+     "en": "In distress",
+     "ur": "پریشانی کے وقت",
+     "ar": "دعاء الكرب"
+    },
+    "ar": "لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ، وَرَبُّ الأَرْضِ، وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+    "en": "There is no god but Allah, the Mighty, the Forbearing. There is no god but Allah, Lord of the mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the noble Throne.",
+    "ur": "اللہ صاحب عظمت اور بردبار کے سوا کوئی معبود نہیں، اللہ کے سوا کوئی معبود نہیں جو عرش عظیم کا رب ہے، اللہ کے سوا کوئی معبود نہیں جو آسمانوں اور زمینوں کا رب ہے اور عرش عظیم کا رب ہے۔",
+    "refs": [
+     "bukhari:6346"
+    ]
+   },
+   {
+    "id": "yunus",
+    "title": {
+     "en": "The dua of Yunus",
+     "ur": "یونس علیہ السلام کی دعا",
+     "ar": "دعاء يونس عليه السلام"
+    },
+    "quran": true,
+    "ar": "لَآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+    "en": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+    "ur": "نہیں ہے کوئی خدا مگر تُو، پاک ہے تیری ذات، بے شک میں نے قصور کیا۔",
+    "note": {
+     "en": "No Muslim ever calls on Allah with it for anything but Allah answers.",
+     "ur": "جو مسلمان بھی کسی چیز کے لیے ان الفاظ سے دعا کرے، اللہ اس کی دعا قبول فرماتا ہے۔",
+     "ar": "لم يدع بها رجل مسلم في شيء قط إلا استجاب الله له."
+    },
+    "refs": [
+     "quran:21:87",
+     "tirmidhi:3505"
+    ]
+   },
+   {
+    "id": "hasbunallah",
+    "title": {
+     "en": "Allah is enough for us",
+     "ur": "ہمارے لیے اللہ کافی ہے",
+     "ar": "حسبنا الله ونعم الوكيل"
+    },
+    "ar": "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+    "en": "Allah is enough for us, and He is the best disposer of affairs.",
+    "ur": "ہمارے لیے اللہ کافی ہے اور وہی بہترین کام بنانے والا ہے۔",
+    "note": {
+     "en": "Said by Ibrahim when he was thrown into the fire, and by Muhammad ﷺ when they were told that people had gathered against them.",
+     "ur": "ابراہیم علیہ السلام نے آگ میں ڈالے جاتے وقت کہا، اور محمد ﷺ نے جب بتایا گیا کہ لوگ آپ کے خلاف جمع ہو گئے ہیں۔",
+     "ar": "قالها إبراهيم عليه السلام حين ألقي في النار، وقالها محمد ﷺ حين قالوا: إن الناس قد جمعوا لكم."
+    },
+    "refs": [
+     "bukhari:4563"
+    ]
+   },
+   {
+    "id": "la-hawla",
+    "title": {
+     "en": "A treasure of Paradise",
+     "ur": "جنت کا خزانہ",
+     "ar": "كنز من كنوز الجنة"
+    },
+    "ar": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",
+    "en": "There is no might and no power except with Allah.",
+    "ur": "گناہوں سے دوری اور عبادات و طاعت کی قوت صرف اللہ رب العزت کی طرف سے ہے۔",
+    "refs": [
+     "bukhari:6384"
+    ]
+   },
+   {
+    "id": "ease",
+    "title": {
+     "en": "When something is hard",
+     "ur": "مشکل کام کی آسانی کے لیے",
+     "ar": "إذا استصعب عليه أمر"
+    },
+    "ar": "اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً",
+    "en": "O Allah, nothing is easy except what You make easy, and You make hardship easy when You will.",
+    "ur": "اے اللہ! کوئی کام آسان نہیں سوائے اس کے جسے تو آسان کر دے، اور تو جب چاہے مشکل کو آسان کر دیتا ہے۔",
+    "refs": [
+     "ibnhibban:974"
+    ]
+   },
+   {
+    "id": "istikhara",
+    "title": {
+     "en": "Istikhara: seeking the best choice",
+     "ur": "استخارہ کی دعا",
+     "ar": "دعاء الاستخارة"
+    },
+    "ar": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ وَتَعْلَمُ وَلاَ أَعْلَمُ وَأَنْتَ عَلاَّمُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي",
+    "en": "O Allah, I ask You for the best through Your knowledge, and for strength through Your power, and I ask You of Your immense bounty. You are able and I am not, You know and I do not, and You are the Knower of the unseen. O Allah, if You know that this matter is good for me in my religion, my livelihood and the outcome of my affairs, then decree it for me, make it easy for me and bless me in it. And if You know that this matter is bad for me in my religion, my livelihood and the outcome of my affairs, then turn it away from me and turn me away from it, decree for me the good wherever it may be, and make me content.",
+    "ur": "اے اللہ! میں تیرے علم کے ذریعے خیر مانگتا ہوں اور تیری قدرت کے ذریعے طاقت مانگتا ہوں، اور تیرے عظیم فضل کا سوال کرتا ہوں، کیونکہ تو قدرت رکھتا ہے اور میں نہیں رکھتا، تو جانتا ہے اور میں نہیں جانتا، اور تو غیب کی باتوں کو خوب جاننے والا ہے۔ اے اللہ! اگر تو جانتا ہے کہ یہ کام میرے دین، میری معاش اور میرے انجام کار کے لیے بہتر ہے تو اسے میرے لیے مقدر کر دے، اسے میرے لیے آسان کر دے، پھر اس میں میرے لیے برکت دے۔ اور اگر تو جانتا ہے کہ یہ کام میرے دین، میری معاش اور میرے انجام کار کے لیے برا ہے تو اسے مجھ سے پھیر دے اور مجھے اس سے پھیر دے، اور جہاں بھی خیر ہو اسے میرے لیے مقدر کر دے، پھر مجھے اس پر راضی کر دے۔",
+    "note": {
+     "en": "Pray two rakahs other than the obligatory prayer, then say it, naming the matter.",
+     "ur": "فرض کے علاوہ دو رکعت پڑھیں، پھر یہ دعا کریں اور اپنے کام کا نام لیں۔",
+     "ar": "يركع ركعتين من غير الفريضة ثم يقولها ويسمي حاجته."
+    },
+    "refs": [
+     "bukhari:1166"
+    ]
+   },
+   {
+    "id": "loss",
+    "title": {
+     "en": "On a loss or calamity",
+     "ur": "مصیبت یا نقصان پر",
+     "ar": "عند المصيبة"
+    },
+    "ar": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+    "en": "We belong to Allah and to Him we return. O Allah, reward me in my affliction and replace it for me with something better.",
+    "ur": "یقینا ہم اللہ کے ہیں اور اسی کی طرف لوٹنے والے ہیں، اے اللہ! مجھے میری مصیبت پر اجر دے اور مجھے (اس کا) اس سے بہتر بدل عطا فرما۔",
+    "note": {
+     "en": "Allah gives in its place something better.",
+     "ur": "اللہ اس کی جگہ بہتر بدل عطا فرماتا ہے۔",
+     "ar": "إلا أخلف الله له خيرًا منها."
+    },
+    "refs": [
+     "muslim:918 a"
+    ]
+   },
+   {
+    "id": "anger",
+    "title": {
+     "en": "When angry",
+     "ur": "غصے کے وقت",
+     "ar": "عند الغضب"
+    },
+    "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+    "en": "I seek refuge in Allah from Satan, the outcast.",
+    "ur": "میں اللہ کی پناہ مانگتا ہوں راندے ہوئے شیطان سے۔",
+    "refs": [
+     "bukhari:6115"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forgiveness",
+  "title": {
+   "en": "Forgiveness",
+   "ur": "بخشش اور توبہ",
+   "ar": "الاستغفار والتوبة"
+  },
+  "duas": [
+   {
+    "id": "istighfar-qayyum",
+    "title": {
+     "en": "Repenting to the Ever-Living",
+     "ur": "توبہ و استغفار",
+     "ar": "الاستغفار والتوبة"
+    },
+    "ar": "أَسْتَغْفِرُ اللَّهَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَىُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+    "en": "I seek the forgiveness of Allah, there is no god but He, the Ever-Living, the Sustainer of all, and I repent to Him.",
+    "ur": "میں اللہ سے بخشش مانگتا ہوں جس کے سوا کوئی معبود نہیں، جو زندہ اور سب کو قائم رکھنے والا ہے، اور میں اس کی طرف توبہ کرتا ہوں۔",
+    "note": {
+     "en": "Forgiveness is granted, even to one who fled from battle.",
+     "ur": "اس کے گناہ معاف کر دیے جاتے ہیں، چاہے وہ میدان جنگ سے بھاگا ہو۔",
+     "ar": "غفر له وإن كان قد فر من الزحف."
+    },
+    "refs": [
+     "abudawud:1517"
+    ]
+   },
+   {
+    "id": "all-mistakes",
+    "title": {
+     "en": "For every sin and mistake",
+     "ur": "ہر خطا کی بخشش",
+     "ar": "الاستغفار من كل خطيئة"
+    },
+    "ar": "اللَّهُمَّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي وَإِسْرَافِي فِي أَمْرِي، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي هَزْلِي وَجِدِّي وَخَطَاىَ وَعَمْدِي، وَكُلُّ ذَلِكَ عِنْدِي",
+    "en": "O Allah, forgive me my sin, my ignorance, my excess in my affairs, and what You know better than I do. O Allah, forgive me what I did in jest and in earnest, by mistake and on purpose, for all of that is with me.",
+    "ur": "اے اللہ! میری خطا، میری نادانی، اپنے کام میں میری زیادتی اور وہ سب معاف فرما جسے تو مجھ سے زیادہ جانتا ہے۔ اے اللہ! میرے مذاق اور سنجیدگی میں، بھول کر اور جان بوجھ کر کیے ہوئے گناہ معاف فرما، اور یہ سب کچھ مجھ میں موجود ہے۔",
+    "refs": [
+     "bukhari:6399"
+    ]
+   },
+   {
+    "id": "rabbighfirli-100",
+    "title": {
+     "en": "Forgive me and accept my repentance",
+     "ur": "بخشش اور توبہ کی قبولیت",
+     "ar": "طلب المغفرة والتوبة"
+    },
+    "ar": "رَبِّ اغْفِرْ لِي وَتُبْ عَلَىَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
+    "en": "My Lord, forgive me and accept my repentance. You are the Accepter of repentance, the Merciful.",
+    "ur": "اے میرے رب! مجھے بخش دے، میری توبہ قبول کر، تو ہی توبہ قبول کرنے والا اور رحم فرمانے والا ہے۔",
+    "times": 100,
+    "note": {
+     "en": "The companions counted the Prophet ﷺ saying it a hundred times in one sitting.",
+     "ur": "صحابہ ایک مجلس میں نبی ﷺ کو سو بار یہ کہتے ہوئے شمار کرتے تھے۔",
+     "ar": "كانوا يعدون للنبي ﷺ في المجلس الواحد مئة مرة."
+    },
+    "refs": [
+     "abudawud:1516"
+    ]
+   },
+   {
+    "id": "laylat-al-qadr",
+    "title": {
+     "en": "On Laylat al-Qadr",
+     "ur": "شب قدر کی دعا",
+     "ar": "دعاء ليلة القدر"
+    },
+    "ar": "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    "en": "O Allah, You are Pardoning and You love to pardon, so pardon me.",
+    "ur": "اے اللہ تو معاف کرنے والا ہے اور معافی و درگزر کو پسند کرتا ہے تو تو مجھ کو معاف فرما دے۔",
+    "refs": [
+     "ibnmajah:3850"
+    ]
+   },
+   {
+    "id": "sins-like-foam",
+    "title": {
+     "en": "Sins like the foam of the sea",
+     "ur": "سمندر کی جھاگ جتنے گناہ",
+     "ar": "مغفرة الخطايا"
+    },
+    "ar": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "en": "Glory is to Allah and praise is His.",
+    "ur": "اللہ (ہر عیب و نقص سے) پاک ہے اور ہم اس کی تعریف بیان کرتے ہیں۔",
+    "times": 100,
+    "note": {
+     "en": "A hundred times a day: one's sins are forgiven, even if they are like the foam of the sea.",
+     "ur": "دن میں سو بار: گناہ معاف کر دیے جاتے ہیں، چاہے سمندر کی جھاگ کے برابر ہوں۔",
+     "ar": "في يوم مئة مرة: حطت خطاياه وإن كانت مثل زبد البحر."
+    },
+    "refs": [
+     "bukhari:6405"
+    ]
+   },
+   {
+    "id": "adam",
+    "title": {
+     "en": "The dua of Adam and Hawwa",
+     "ur": "آدم و حوا علیہما السلام کی دعا",
+     "ar": "دعاء آدم وحواء عليهما السلام"
+    },
+    "quran": true,
+    "ar": "رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَٰسِرِينَ",
+    "en": "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers.",
+    "ur": "اے رب، ہم نے اپنے اوپر ستم کیا، اب اگر تو نے ہم سے در گزر نہ فرمایا اور رحم نہ کیا تو یقیناً ہم تباہ ہو جائیں گے۔",
+    "refs": [
+     "quran:7:23"
+    ]
+   },
+   {
+    "id": "end-gathering",
+    "title": {
+     "en": "At the end of a gathering",
+     "ur": "مجلس کے آخر میں",
+     "ar": "كفارة المجلس"
+    },
+    "ar": "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+    "en": "Glory is to You, O Allah, and praise. I bear witness that there is no god but You. I seek Your forgiveness and I repent to You.",
+    "ur": "پاک ہے تو اے اللہ! اور سب تعریف تیرے لیے ہے، میں گواہی دیتا ہوں کہ تیرے سوا کوئی معبود برحق نہیں، میں تجھ سے مغفرت چاہتا ہوں اور تیری طرف رجوع کرتا ہوں۔",
+    "note": {
+     "en": "The idle talk of that gathering is forgiven.",
+     "ur": "اس مجلس کی لغزشیں معاف کر دی جاتی ہیں۔",
+     "ar": "غفر له ما كان في مجلسه ذلك."
+    },
+    "refs": [
+     "tirmidhi:3433"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "family",
+  "title": {
+   "en": "Parents and family",
+   "ur": "والدین اور گھر والے",
+   "ar": "الوالدان والأهل"
+  },
+  "duas": [
+   {
+    "id": "parents-mercy",
+    "title": {
+     "en": "Mercy for parents",
+     "ur": "والدین کے لیے رحمت",
+     "ar": "الرحمة للوالدين"
+    },
+    "quran": true,
+    "ar": "رَبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًۭا",
+    "en": "My Lord, have mercy upon them as they brought me up [when I was] small.",
+    "ur": "پروردگار، ان پر رحم فرما جس طرح اِنہوں نے رحمت و شفقت کے ساتھ مجھے بچپن میں پالا تھا۔",
+    "note": {
+     "en": "Three things go on after a person dies: lasting charity, useful knowledge, and a righteous child who prays for them (Muslim 1631).",
+     "ur": "انسان کی موت کے بعد تین چیزیں جاری رہتی ہیں: صدقہ جاریہ، نفع دینے والا علم، اور نیک اولاد جو اس کے لیے دعا کرے (مسلم 1631)۔",
+     "ar": "إذا مات الإنسان انقطع عمله إلا من ثلاثة: صدقة جارية، أو علم ينتفع به، أو ولد صالح يدعو له (مسلم 1631)."
+    },
+    "refs": [
+     "quran:17:24"
+    ]
+   },
+   {
+    "id": "parents-forgive",
+    "title": {
+     "en": "Forgiveness for parents",
+     "ur": "والدین کی بخشش",
+     "ar": "المغفرة للوالدين"
+    },
+    "quran": true,
+    "ar": "رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ",
+    "en": "Our Lord, forgive me and my parents and the believers the Day the account is established.",
+    "ur": "پروردگار، مجھے اور میرے والدین کو اور سب ایمان لانے والوں کو اُس دن معاف کر دیجیو جبکہ حساب قائم ہوگا۔",
+    "refs": [
+     "quran:14:41"
+    ]
+   },
+   {
+    "id": "parents-nuh",
+    "title": {
+     "en": "For parents and all believers",
+     "ur": "والدین اور سب مومنوں کے لیے",
+     "ar": "للوالدين والمؤمنين"
+    },
+    "quran": true,
+    "ar": "رَبِّ ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِمَن دَخَلَ بَيْتِىَ مُؤْمِنًۭا وَلِلْمُؤْمِنِينَ وَٱلْمُؤْمِنَٰتِ",
+    "en": "My Lord, forgive me and my parents and whoever enters my house a believer and the believing men and believing women.",
+    "ur": "میرے رب، مجھے اور میرے والدین کو اور ہر اس شخص کو جو میرے گھر میں مومن کی حیثیت سے داخل ہوا ہے، اور سب مومن مردوں اور عورتوں کو معاف فرما دے۔",
+    "refs": [
+     "quran:71:28"
+    ]
+   },
+   {
+    "id": "gratitude-parents",
+    "title": {
+     "en": "Gratitude, for parents and children",
+     "ur": "شکر کی توفیق اور نیک اولاد",
+     "ar": "الشكر وصلاح الذرية"
+    },
+    "quran": true,
+    "ar": "رَبِّ أَوْزِعْنِىٓ أَنْ أَشْكُرَ نِعْمَتَكَ ٱلَّتِىٓ أَنْعَمْتَ عَلَىَّ وَعَلَىٰ وَٰلِدَىَّ وَأَنْ أَعْمَلَ صَٰلِحًۭا تَرْضَىٰهُ وَأَصْلِحْ لِى فِى ذُرِّيَّتِىٓ ۖ إِنِّى تُبْتُ إِلَيْكَ وَإِنِّى مِنَ ٱلْمُسْلِمِينَ",
+    "en": "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to work righteousness of which You will approve and make righteous for me my offspring. Indeed, I have repented to You, and indeed, I am of the Muslims.",
+    "ur": "اے میرے رب، مجھے توفیق دے کہ میں تیری اُن نعمتوں کا شکر ادا کروں جو تو نے مجھے اور میرے والدین کو عطا فرمائیں، اور ایسا نیک عمل کروں جس سے تو راضی ہو، اور میری اولاد کو بھی نیک بنا کر مجھے سُکھ دے، میں تیرے حضور توبہ کرتا ہوں اور تابع فرمان (مسلم) بندوں میں سے ہوں۔",
+    "refs": [
+     "quran:46:15"
+    ]
+   },
+   {
+    "id": "spouse-children",
+    "title": {
+     "en": "For spouse and children",
+     "ur": "شریک حیات اور اولاد کے لیے",
+     "ar": "للأزواج والذرية"
+    },
+    "quran": true,
+    "ar": "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+    "en": "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous.",
+    "ur": "اے ہمارے رب، ہمیں اپنی بیویوں اور اپنی اولاد سے آنکھوں کی ٹھنڈک دے اور ہم کو پرہیز گاروں کا امام بنا۔",
+    "refs": [
+     "quran:25:74"
+    ]
+   },
+   {
+    "id": "prayer-children",
+    "title": {
+     "en": "To keep the prayer, and one's children",
+     "ur": "نماز کی پابندی، اپنی اور اولاد کی",
+     "ar": "إقامة الصلاة والذرية"
+    },
+    "quran": true,
+    "ar": "رَبِّ ٱجْعَلْنِى مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِى ۚ رَبَّنَا وَتَقَبَّلْ دُعَآءِ",
+    "en": "My Lord, make me an establisher of prayer, and [many] from my descendants. Our Lord, and accept my supplication.",
+    "ur": "اے میرے پروردگار، مجھے نماز قائم کرنے والا بنا اور میری اولاد سے بھی (ایسے لوگ اٹھا جو یہ کام کریں) پروردگار، میری دعا قبول کر۔",
+    "refs": [
+     "quran:14:40"
+    ]
+   },
+   {
+    "id": "newlyweds",
+    "title": {
+     "en": "For the newly married",
+     "ur": "نئے شادی شدہ جوڑے کے لیے",
+     "ar": "تهنئة المتزوج"
+    },
+    "ar": "بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+    "en": "May Allah bless you, send blessings upon you and join you both in goodness.",
+    "ur": "اللہ تعالیٰ تم کو برکت دے اور اس برکت کو قائم و دائم رکھے، اور تم دونوں کو خیر پر جمع کر دے۔",
+    "refs": [
+     "abudawud:2130"
+    ]
+   },
+   {
+    "id": "spouses-intimacy",
+    "title": {
+     "en": "Before marital relations",
+     "ur": "میاں بیوی کے تعلق سے پہلے",
+     "ar": "عند إتيان الأهل"
+    },
+    "ar": "بِاسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ، وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا",
+    "en": "In the name of Allah. O Allah, keep Satan away from us and keep Satan away from what You grant us.",
+    "ur": "اللہ کے نام سے، اے اللہ! ہمیں شیطان سے دور رکھ اور جو کچھ تو ہمیں عطا فرمائے اسے بھی شیطان سے دور رکھ۔",
+    "refs": [
+     "bukhari:6388"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "daily",
+  "title": {
+   "en": "Food, travel and daily life",
+   "ur": "کھانا، سفر اور روزمرہ",
+   "ar": "الطعام والسفر والحياة اليومية"
+  },
+  "duas": [
+   {
+    "id": "before-eating",
+    "title": {
+     "en": "Before eating",
+     "ur": "کھانے سے پہلے",
+     "ar": "قبل الطعام"
+    },
+    "ar": "بِسْمِ اللَّهِ",
+    "en": "In the name of Allah.",
+    "ur": "اللہ کے نام سے۔",
+    "note": {
+     "en": "Eat with the right hand, and from what is nearest to you.",
+     "ur": "دائیں ہاتھ سے اور اپنے سامنے سے کھائیں۔",
+     "ar": "وكل بيمينك وكل مما يليك."
+    },
+    "refs": [
+     "bukhari:5376"
+    ]
+   },
+   {
+    "id": "forgot-bismillah",
+    "title": {
+     "en": "If you forget Bismillah",
+     "ur": "بسم اللہ بھول جائیں تو",
+     "ar": "إذا نسي التسمية"
+    },
+    "ar": "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",
+    "en": "In the name of Allah, at its beginning and at its end.",
+    "ur": "اس کی ابتداء و انتہاء دونوں اللہ کے نام سے۔",
+    "refs": [
+     "abudawud:3767"
+    ]
+   },
+   {
+    "id": "after-eating",
+    "title": {
+     "en": "After eating",
+     "ur": "کھانے کے بعد",
+     "ar": "بعد الطعام"
+    },
+    "ar": "الْحَمْدُ لِلَّهِ كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ، وَلاَ مُوَدَّعٍ وَلاَ مُسْتَغْنًى عَنْهُ، رَبَّنَا",
+    "en": "Praise is to Allah, abundant, good and blessed praise, never enough, never to be left and never to be done without, our Lord.",
+    "ur": "تمام تعریفیں اللہ کے لیے ہیں، بہت زیادہ، پاکیزہ اور برکت والی، جو نہ کافی سمجھی جائے، نہ چھوڑی جائے اور نہ اس سے بے نیاز ہوا جائے، اے ہمارے رب!",
+    "refs": [
+     "bukhari:5458"
+    ]
+   },
+   {
+    "id": "for-host",
+    "title": {
+     "en": "For one's host",
+     "ur": "میزبان کے لیے",
+     "ar": "دعاء الضيف لصاحب الطعام"
+    },
+    "ar": "اللَّهُمَّ بَارِكْ لَهُمْ فِي مَا رَزَقْتَهُمْ وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ",
+    "en": "O Allah, bless them in what You have provided for them, forgive them and have mercy on them.",
+    "ur": "اے اللہ! تونے انھیں جو رزق دیا ہے اس میں ان کے لیے برکت ڈال دے اور ان کے گناہ بخش دے اور ان پر رحم فرما۔",
+    "refs": [
+     "muslim:2042 a"
+    ]
+   },
+   {
+    "id": "travel",
+    "title": {
+     "en": "Setting out on a journey",
+     "ur": "سفر کی دعا",
+     "ar": "دعاء السفر"
+    },
+    "ar": "اللَّهُ أَكْبَرُ (٣)\nسُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى وَمِنَ الْعَمَلِ مَا تَرْضَى اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ وَالْخَلِيفَةُ فِي الأَهْلِ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ وَكَآبَةِ الْمَنْظَرِ وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالأَهْلِ",
+    "en": "Allah is the Greatest (3 times). Glory is to Him who has placed this at our service, and we could not have done it ourselves, and to our Lord we will return. O Allah, we ask You on this journey of ours for goodness and piety, and for deeds that please You. O Allah, make this journey easy for us and shorten its distance for us. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardship of travel, from distressing sights, and from an unhappy return to wealth and family.",
+    "ur": "اللہ سب سے بڑا ہے (3 بار)۔ پاک ہے وہ ذات جس نے اسے ہمارے تابع کر دیا، اور ہم اسے قابو میں لانے والے نہ تھے، اور ہم اپنے رب کی طرف لوٹنے والے ہیں۔ اے اللہ! ہم اپنے اس سفر میں تجھ سے نیکی اور تقویٰ مانگتے ہیں، اور ایسا عمل جو تجھے پسند ہو۔ اے اللہ! ہمارا یہ سفر ہم پر آسان کر دے اور اس کی دوری کو ہمارے لیے سمیٹ دے۔ اے اللہ! تو ہی سفر میں ساتھی اور گھر والوں کا نگہبان ہے۔ اے اللہ! میں تیری پناہ مانگتا ہوں سفر کی مشقت سے، تکلیف دہ منظر سے، اور مال اور گھر والوں میں بری حالت میں لوٹنے سے۔",
+    "refs": [
+     "muslim:1342"
+    ]
+   },
+   {
+    "id": "return-travel",
+    "title": {
+     "en": "Returning from a journey",
+     "ur": "سفر سے واپسی پر",
+     "ar": "عند الرجوع من السفر"
+    },
+    "ar": "آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ",
+    "en": "We return, repenting, worshipping and praising our Lord.",
+    "ur": "ہم لوٹنے والے ہیں، توبہ کرنے والے، عبادت کرنے والے، اور اپنے رب ہی کی تعریف کرنے والے۔",
+    "note": {
+     "en": "The Prophet ﷺ said the travel dua on returning too, and added this.",
+     "ur": "نبی ﷺ واپسی پر بھی سفر کی دعا پڑھتے اور اس میں یہ اضافہ کرتے۔",
+     "ar": "وإذا رجع قالهن وزاد فيهن."
+    },
+    "refs": [
+     "muslim:1342"
+    ]
+   },
+   {
+    "id": "stopping",
+    "title": {
+     "en": "Stopping or staying somewhere",
+     "ur": "کسی جگہ ٹھہرنے پر",
+     "ar": "إذا نزل منزلًا"
+    },
+    "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+    "ur": "میں اللہ کے کامل کلمات کی پناہ لیتا ہوں ہر اس چیز کے شر سے جو اس نے پیدا کی۔",
+    "note": {
+     "en": "Nothing will harm such a person until they leave that place.",
+     "ur": "اس جگہ سے روانہ ہونے تک کوئی چیز نقصان نہیں پہنچائے گی۔",
+     "ar": "لم يضره شيء حتى يرتحل من منزله ذلك."
+    },
+    "refs": [
+     "muslim:2708 a"
+    ]
+   },
+   {
+    "id": "rain",
+    "title": {
+     "en": "When it rains",
+     "ur": "بارش کے وقت",
+     "ar": "عند نزول المطر"
+    },
+    "ar": "اللَّهُمَّ صَيِّبًا نَافِعًا",
+    "en": "O Allah, let it be a beneficial rain.",
+    "ur": "اے اللہ! نفع بخشنے والی بارش برسا۔",
+    "refs": [
+     "bukhari:1032"
+    ]
+   },
+   {
+    "id": "sneezing",
+    "title": {
+     "en": "When someone sneezes",
+     "ur": "چھینک آنے پر",
+     "ar": "عند العطاس"
+    },
+    "ar": "الْحَمْدُ لِلَّهِ\nيَرْحَمُكَ اللَّهُ\nيَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ",
+    "en": "Praise is to Allah.\nMay Allah have mercy on you.\nMay Allah guide you and set your affairs right.",
+    "ur": "تمام تعریفیں اللہ کے لیے ہیں۔\nاللہ آپ پر رحم فرمائے۔\nاللہ آپ کو ہدایت دے اور آپ کی حالت درست فرمائے۔",
+    "note": {
+     "en": "The one who sneezes says the first, the one who hears it the second, and the first person replies with the third.",
+     "ur": "چھینکنے والا پہلا جملہ کہے، سننے والا دوسرا، پھر چھینکنے والا جواب میں تیسرا۔",
+     "ar": "يقول العاطس الأولى، ويقول له أخوه الثانية، فيرد عليه بالثالثة."
+    },
+    "refs": [
+     "bukhari:6224"
+    ]
+   },
+   {
+    "id": "best-of-both",
+    "title": {
+     "en": "Good in this world and the next",
+     "ur": "دنیا اور آخرت کی بھلائی",
+     "ar": "حسنة الدنيا والآخرة"
+    },
+    "quran": true,
+    "ar": "رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ",
+    "en": "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire.",
+    "ur": "اے ہمارے رب! ہمیں دنیا میں بھی بھلائی دے اور آخرت میں بھی بھلائی اور آگ کے عذاب سے ہمیں بچا۔",
+    "note": {
+     "en": "The dua the Prophet ﷺ made most often.",
+     "ur": "نبی ﷺ اکثر یہی دعا کرتے تھے۔",
+     "ar": "كان أكثر دعاء النبي ﷺ."
+    },
+    "refs": [
+     "quran:2:201",
+     "bukhari:6389"
+    ]
+   },
+   {
+    "id": "firm-heart",
+    "title": {
+     "en": "For a heart that obeys",
+     "ur": "دل کو اطاعت پر رکھنے کے لیے",
+     "ar": "تصريف القلب على الطاعة"
+    },
+    "ar": "اللَّهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ",
+    "en": "O Allah, Turner of hearts, turn our hearts to Your obedience.",
+    "ur": "اے اللہ! اے دلوں کو پھیرنے والے! ہمارے دلوں کو اپنی اطاعت پر پھیر دے۔",
+    "refs": [
+     "muslim:2655"
+    ]
+   },
+   {
+    "id": "graves",
+    "title": {
+     "en": "Visiting graves",
+     "ur": "قبرستان جانے پر",
+     "ar": "عند زيارة القبور"
+    },
+    "ar": "السَّلاَمُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ وَإِنَّا إِنْ شَاءَ اللَّهُ لَلَاحِقُونَ أَسْأَلُ اللَّهَ لَنَا وَلَكُمْ الْعَافِيَةَ",
+    "en": "Peace be upon you, people of these dwellings, believers and Muslims. If Allah wills, we will join you. I ask Allah for well-being for us and for you.",
+    "ur": "تم پر سلام ہو، اے ان گھروں کے رہنے والے مومنو اور مسلمانو! اور ہم ان شاء اللہ ضرور تم سے ملنے والے ہیں۔ میں اللہ سے اپنے لیے اور تمہارے لیے عافیت مانگتا ہوں۔",
+    "refs": [
+     "muslim:975"
+    ]
+   }
+  ]
+ }
+]

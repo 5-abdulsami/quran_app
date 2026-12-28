@@ -8,6 +8,7 @@ import '../../domain/quick_access.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router.dart';
 import '../../ui/theme/quran_typography.dart';
+import '../../ui/widgets/dua_hands_icon.dart';
 import '../alarm/alarm_providers.dart';
 import '../settings/settings_controller.dart';
 
@@ -101,34 +102,75 @@ class QuickAccess extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // The tools: the Fajr alarm, Qibla and the Islamic calendar.
-        Row(
-          spacing: 10,
-          children: [
-            for (final (key, icon, label, route) in [
-              if (ref.watch(alarmSupportedProvider))
-                ('alarm', Icons.alarm, l10n.fajrAlarm, AppRoutes.alarm),
-              ('qibla', Icons.explore_outlined, l10n.qibla, AppRoutes.qibla),
-              (
-                'calendar',
-                Icons.calendar_month_outlined,
-                l10n.calendar,
-                AppRoutes.calendar,
-              ),
-            ])
-              Expanded(
-                child: _ToolTile(
-                  key: ValueKey('tool-$key'),
-                  icon: icon,
-                  label: label,
-                  onTap: () => context.push(route),
-                ),
-              ),
-          ],
-        ),
+        _Tools([
+          if (ref.watch(alarmSupportedProvider))
+            _ToolTile(
+              key: const ValueKey('tool-alarm'),
+              icon: const Icon(Icons.alarm),
+              label: l10n.fajrAlarm,
+              onTap: () => context.push(AppRoutes.alarm),
+            ),
+          _ToolTile(
+            key: const ValueKey('tool-duas'),
+            icon: const DuaHandsIcon(),
+            label: l10n.duas,
+            onTap: () => context.push(AppRoutes.duas),
+          ),
+          _ToolTile(
+            key: const ValueKey('tool-calendar'),
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: l10n.calendar,
+            onTap: () => context.push(AppRoutes.calendar),
+          ),
+          _ToolTile(
+            key: const ValueKey('tool-qibla'),
+            icon: const Icon(Icons.explore_outlined),
+            label: l10n.qibla,
+            onTap: () => context.push(AppRoutes.qibla),
+          ),
+        ]),
       ],
     );
   }
+}
+
+/// The tools in one row. It scrolls sideways where they do not all fit, with
+/// the last one showing in part, and fills the width where they do.
+class _Tools extends StatelessWidget {
+  const _Tools(this.tiles);
+
+  final List<Widget> tiles;
+
+  static const double _gap = 10;
+
+  /// The narrowest tile worth sharing the whole width for.
+  static const double _roomy = 120;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final share = (width - _gap * (tiles.length - 1)) / tiles.length;
+      if (tiles.length <= 3 || share >= _roomy) {
+        return Row(
+          spacing: _gap,
+          children: [for (final tile in tiles) Expanded(child: tile)],
+        );
+      }
+      return SingleChildScrollView(
+        key: const ValueKey('tools'),
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          spacing: _gap,
+          children: [
+            for (final tile in tiles)
+              SizedBox(width: (width - _gap * 3) / 3.3, child: tile),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// A tool on the home screen: an icon in a tinted circle, over its name.
@@ -140,7 +182,7 @@ class _ToolTile extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final VoidCallback onTap;
 
@@ -163,7 +205,10 @@ class _ToolTile extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(9),
-                  child: Icon(icon, size: 22, color: scheme.primary),
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: 22, color: scheme.primary),
+                    child: icon,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

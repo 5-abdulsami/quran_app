@@ -11,6 +11,7 @@ import 'package:quran_app/core/db/user_db.dart';
 import 'package:quran_app/data/alarm/alarm_platform.dart';
 import 'package:quran_app/data/daily_content_repository.dart';
 import 'package:quran_app/data/divine_names_repository.dart';
+import 'package:quran_app/data/duas_repository.dart';
 import 'package:quran_app/domain/alarm/fajr_alarm.dart';
 import 'package:quran_app/domain/alarm/fajr_time.dart';
 import 'package:quran_app/features/alarm/alarm_providers.dart';
@@ -103,6 +104,9 @@ class TestApp {
           ),
           divineNamesRepositoryProvider.overrideWithValue(
             DivineNamesRepository(PlatformAssetBundle()),
+          ),
+          duasRepositoryProvider.overrideWithValue(
+            DuasRepository(PlatformAssetBundle()),
           ),
           reminderSchedulerProvider.overrideWithValue(scheduler),
           // Never on Wi-Fi: no test downloads smart search by itself, and

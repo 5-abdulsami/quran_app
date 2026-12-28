@@ -2829,6 +2829,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The adhan is from assabile.com. The ringtones were made for this app.'**
   String get alarmSoundCredit;
+
+  /// No description provided for @duas.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas'**
+  String get duas;
+
+  /// No description provided for @duasSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From the Quran and authentic hadith'**
+  String get duasSource;
+
+  /// No description provided for @duasCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dua} other{{count} duas}}'**
+  String duasCount(int count);
+
+  /// No description provided for @duaTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once} other{{count} times}}'**
+  String duaTimes(int count);
+
+  /// No description provided for @duaCounterRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get duaCounterRestart;
+
+  /// No description provided for @duaQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get duaQuran;
+
+  /// No description provided for @duaAbuDawud.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunan Abi Dawud'**
+  String get duaAbuDawud;
+
+  /// No description provided for @duaTirmidhi.
+  ///
+  /// In en, this message translates to:
+  /// **'Jami at-Tirmidhi'**
+  String get duaTirmidhi;
+
+  /// No description provided for @duaIbnMajah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunan Ibn Majah'**
+  String get duaIbnMajah;
+
+  /// No description provided for @duaNasaiKubra.
+  ///
+  /// In en, this message translates to:
+  /// **'An-Nasa\'i, as-Sunan al-Kubra'**
+  String get duaNasaiKubra;
+
+  /// No description provided for @duaIbnHibban.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Ibn Hibban'**
+  String get duaIbnHibban;
+
+  /// No description provided for @duasCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic text from the Quran and from the hadith cited under each dua, with their gradings, from sunnah.com. Only hadith graded Sahih are included. Urdu mostly from the published translations via hadith-api, the rest and the English written plainly for this app. Verses: Sahih International and Maududi.'**
+  String get duasCredit;
 }
 
 class _AppLocalizationsDelegate

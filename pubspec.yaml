@@ -2,7 +2,7 @@ name: quran_app
 description: "Dar ul Haq: an offline-first Quran reader with Urdu translation and audio."
 publish_to: 'none'
 
-version: 1.0.0+6
+version: 1.0.0+7
 
 environment:
   sdk: ^3.10.3
@@ -69,6 +69,8 @@ flutter:
   assets:
     - assets/db/
     - assets/daily/
+    # The duas (tool/duas/build_duas.py).
+    - assets/duas/
     # The 99 Names of Allah (tool/names/build_names.py), and their licence.
     - assets/names/
     - assets/licenses/MIT-99-names.txt

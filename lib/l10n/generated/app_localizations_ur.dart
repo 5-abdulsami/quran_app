@@ -1621,4 +1621,57 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get alarmSoundCredit =>
       'اذان assabile.com سے لی گئی ہے۔ رنگ ٹونز اسی ایپ کے لیے بنائی گئی ہیں۔';
+
+  @override
+  String get duas => 'دعائیں';
+
+  @override
+  String get duasSource => 'قرآن اور صحیح احادیث سے';
+
+  @override
+  String duasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دعائیں',
+      one: '1 دعا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duaTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بار',
+      one: 'ایک بار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaCounterRestart => 'دوبارہ شروع کریں';
+
+  @override
+  String get duaQuran => 'قرآن';
+
+  @override
+  String get duaAbuDawud => 'سنن ابو داؤد';
+
+  @override
+  String get duaTirmidhi => 'جامع ترمذی';
+
+  @override
+  String get duaIbnMajah => 'سنن ابن ماجہ';
+
+  @override
+  String get duaNasaiKubra => 'نسائی، السنن الکبریٰ';
+
+  @override
+  String get duaIbnHibban => 'صحیح ابن حبان';
+
+  @override
+  String get duasCredit =>
+      'عربی متن قرآن اور ہر دعا کے نیچے درج حدیث سے، درجہ بندی سمیت sunnah.com سے۔ صرف صحیح احادیث شامل ہیں۔ اردو زیادہ تر شائع شدہ تراجم سے hadith-api کے ذریعے، باقی اردو اور انگریزی اس ایپ کے لیے سادہ الفاظ میں لکھی گئی۔ آیات: صحیح انٹرنیشنل اور مودودی۔';
 }
