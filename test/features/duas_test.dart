@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/data/duas_repository.dart';
 import 'package:quran_app/domain/models/dua.dart';
 
+import '../helpers/font_cmap.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_databases.dart';
 
@@ -39,13 +40,17 @@ void main() {
     final content = await openBundledContentDb();
     addTearDown(content.close);
     final verses = (await content.select(content.ayahTable).get())
-        .map((row) => row.textUthmani)
+        .map((row) => '${row.textUthmani}\n${row.textIndopak}')
         .join('\n');
     final categories = await DuasRepository(PlatformAssetBundle()).categories();
     final parts = [
       for (final c in categories)
         for (final d in c.duas)
-          if (d.isQuran) ...d.arabic.split(RegExp('\u06dd[\u0660-\u0669]+|\n')),
+          if (d.isQuran) ...[
+            ...d.arabic.split(RegExp('\u06dd[\u0660-\u0669]+|\n')),
+            // After each verse-end circle, which the text has itself.
+            ...d.indopak!.split(RegExp('(?<=[\ue000-\uf8ff]) |\n')),
+          ],
     ].map((part) => part.trim()).where((part) => part.isNotEmpty);
     expect(parts, isNotEmpty);
     for (final part in parts) {
@@ -57,6 +62,17 @@ void main() {
         isTrue,
         reason: part,
       );
+    }
+  });
+
+  test('the Indo-Pak font draws every character of the duas', () async {
+    final glyphs = fontCodePoints('assets/fonts/IndoPakNastaleeq-Regular.ttf');
+    final categories = await DuasRepository(PlatformAssetBundle()).categories();
+    for (final c in categories) {
+      for (final d in c.duas) {
+        final needed = (d.indopak ?? d.arabic).runes.toSet()..remove(0x0a);
+        expect(needed.difference(glyphs), isEmpty, reason: d.id);
+      }
     }
   });
 

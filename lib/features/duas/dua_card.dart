@@ -13,7 +13,6 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/quran_typography.dart';
 import '../../ui/toast.dart';
 import '../../ui/widgets/translation_text.dart';
-import '../hadith/hadith_widgets.dart';
 import '../settings/settings_controller.dart';
 
 /// "Sahih al-Bukhari 6306", "Sunan Abi Dawud 5088 (Sahih)", "Quran 2:255".
@@ -108,9 +107,7 @@ class DuaCard extends ConsumerWidget {
                 ),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: dua.isQuran
-                  ? _VerseText(dua.arabic, fontSize: sizes.arabic)
-                  : HadithArabicText(dua.arabic, fontSize: sizes.arabic),
+              child: _ArabicText(dua, fontSize: sizes.arabic),
             ),
             const SizedBox(height: 12),
             TranslationText(
@@ -253,55 +250,29 @@ class _Counter extends StatelessWidget {
   }
 }
 
-/// The Quran's own words, in the Uthmani text's font, with the ornament at
-/// each verse's end drawn by the font that puts the number inside it.
-class _VerseText extends StatelessWidget {
-  const _VerseText(this.text, {required this.fontSize});
+/// The dua's Arabic, Quran and hadith alike, in the app's Indo-Pak font.
+class _ArabicText extends StatelessWidget {
+  const _ArabicText(this.dua, {required this.fontSize});
 
-  final String text;
+  final Dua dua;
   final double fontSize;
-
-  static final _verseEnd = RegExp('\u06dd[\u0660-\u0669]+');
 
   /// The space before a pause sign or a verse's end, neither of which may
   /// start a line.
-  static final _bound = RegExp(' (?=[\u06d6-\u06dd])');
+  static final _bound = RegExp(
+    ' (?=[\u0610-\u061a\u06d6-\u06ed\ue000-\uf8ff])',
+  );
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.quranColors;
-    final spans = <InlineSpan>[];
-    text
-        .replaceAll(_bound, '\u00a0')
-        .splitMapJoin(
-          _verseEnd,
-          onMatch: (match) {
-            spans.add(
-              TextSpan(
-                text: match[0],
-                style: TextStyle(
-                  fontFamily: QuranTypography.ornamentFamily,
-                  color: colors.ornament,
-                ),
-              ),
-            );
-            return '';
-          },
-          onNonMatch: (part) {
-            spans.add(TextSpan(text: part));
-            return '';
-          },
-        );
-    return Text.rich(
-      TextSpan(children: spans),
-      textDirection: TextDirection.rtl,
-      locale: QuranTypography.locale,
-      style: QuranTypography.style(
-        // The text is the Uthmani one, whichever font the reader picked.
-        font: QuranFonts.of(QuranFont.scheherazadeNew),
-        fontSize: fontSize * 0.9,
-        color: colors.quranText,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    (dua.indopak ?? dua.arabic).replaceAll(_bound, '\u00a0'),
+    textDirection: TextDirection.rtl,
+    locale: QuranTypography.locale,
+    style: QuranTypography.style(
+      // The text is the Indo-Pak one, whichever font the reader picked.
+      font: QuranFonts.of(QuranFont.indoPakNastaleeq),
+      fontSize: fontSize * 0.9,
+      color: context.quranColors.quranText,
+    ),
+  );
 }

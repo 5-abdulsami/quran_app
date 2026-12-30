@@ -90,7 +90,7 @@ class Dua {
     required this.english,
     required this.urdu,
     required this.references,
-    required this.isQuran,
+    this.indopak,
     this.times,
     this.note,
   });
@@ -105,7 +105,7 @@ class Dua {
       for (final ref in (json['refs'] as List).cast<String>())
         DuaReference.parse(ref),
     ],
-    isQuran: json['quran'] == true,
+    indopak: json['indopak'] as String?,
     times: json['times'] as int?,
     note: json['note'] == null
         ? null
@@ -119,8 +119,12 @@ class Dua {
   final String urdu;
   final List<DuaReference> references;
 
-  /// Whether [arabic] is the Quran's (Uthmani) text.
-  final bool isQuran;
+  /// The Quran's words in the Indo-Pak text, which only the Indo-Pak font
+  /// draws; [arabic] then holds the same words in the Uthmani text, which any
+  /// app can show when they are copied or shared.
+  final String? indopak;
+
+  bool get isQuran => indopak != null;
 
   /// How many times it is said, when the hadith gives a number.
   final int? times;

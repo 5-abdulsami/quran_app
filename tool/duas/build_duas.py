@@ -13,11 +13,13 @@ Sources (all git-ignored):
   build/hadith_packs/*.json.gz  Bukhari and Muslim aligned with their Urdu
   tool/cache/hadith-api/…       the Urdu of the Sunan
   tool/cache/quran-*.json       the Uthmani text and the app's translations
+and, tracked, assets/db/quran.db for the Indo-Pak text the app shows.
 """
 
 import gzip
 import json
 import re
+import sqlite3
 import sys
 import unicodedata
 from pathlib import Path
@@ -92,9 +94,19 @@ def cut(text, start, end):
     return re.sub(r"\s+([،.])", r"\1", part).strip()
 
 
-def cut_words(text, start, end):
+# The Indo-Pak font has no full stop.
+def without_full_stops(text):
+    return text.rstrip(".").replace(".", "،")
+
+
+def without_joining_shadda(word):
+    """A shadda on a part's first letter only joins it to the word before."""
+    return re.sub("^(.)([\u064b-\u0650]?)\u0651", r"\1\2", word)
+
+
+def cut_words(text, indopak, start, end):
     """The words of a verse from [start] to the last [end], whatever order
-    their marks are stored in."""
+    their marks are stored in, and the same words of its Indo-Pak text."""
     words = text.split(" ")
     same = [unicodedata.normalize("NFD", w) for w in words]
     start, end = (unicodedata.normalize("NFD", w) for w in (start, end))
@@ -105,9 +117,24 @@ def cut_words(text, start, end):
     if i is None or end not in same[i:]:
         raise LookupError(f"not in the verse: {start} … {end}")
     last = len(same) - 1 - same[::-1].index(end)
-    # A shadda on the first letter only joins it to the word before.
-    first = re.sub("^(.)([\u064b-\u0650]?)\u0651", r"\1\2", words[i])
-    return " ".join([first, *words[i + 1 : last + 1]])
+
+    # Pause signs stand as words of their own, in other places in each text.
+    def spoken(tokens):
+        return [
+            n for n, t in enumerate(tokens)
+            if any("\u0621" <= c <= "\u064a" or "\u0671" <= c <= "\u06d3" for c in t)
+        ]
+
+    other = indopak.split(" ")
+    here, there = spoken(words), spoken(other)
+    if len(here) != len(there):
+        raise ValueError(f"the two texts' words differ: {start} … {end}")
+    a, b = there[here.index(i)], there[here.index(last)]
+
+    def part(tokens, a, b):
+        return " ".join([without_joining_shadda(tokens[a]), *tokens[a + 1 : b + 1]])
+
+    return part(words, i, last), part(other, a, b)
 
 
 def load_hadith():
@@ -152,11 +179,19 @@ def load_quran(name):
     }
 
 
+def load_indopak():
+    db = sqlite3.connect((ROOT / "assets/db/quran.db").as_uri() + "?mode=ro", uri=True)
+    rows = db.execute("SELECT verse_key, text_indopak FROM ayah").fetchall()
+    db.close()
+    return {tuple(map(int, key.split(":"))): text for key, text in rows}
+
+
 class Sources:
     def __init__(self):
         self.hadith = load_hadith()
         self.urdu = load_urdu()
         self.quran = load_quran("quran-uthmani")
+        self.indopak = load_indopak()
         self.english = load_quran("en.sahih")
         self.maududi = load_quran("ur.maududi")
 
@@ -208,7 +243,7 @@ class Sources:
         first, _, last = span.partition("-")
         keys = [(int(surah), n) for n in range(int(first), int(last or first) + 1)]
         digits = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-        lines = []
+        lines, indopak = [], []
         for key in keys:
             text = self.quran[key]
             if key[1] == 1 and key[0] != 1:
@@ -216,9 +251,12 @@ class Sources:
                 words = text.split(" ")
                 lines.append(" ".join(words[:4]) + "\n")
                 text = " ".join(words[4:])
+                indopak.append(self.indopak[1, 1].rpartition(" ")[0] + "\n")
             lines.append(f"{text} \u06dd{str(key[1]).translate(digits)} ")
+            indopak.append(f"{self.indopak[key]} ")
         return (
             "".join(lines).strip(),
+            "".join(indopak).strip(),
             " ".join(self.english[k] for k in keys),
             "۔ ".join(self.maududi[k].rstrip("۔") for k in keys),
         )
@@ -231,16 +269,15 @@ def build(src, dua):
     out = {"id": dua["id"], "title": dict(zip(("en", "ur", "ar"), dua["title"]))}
     if "verses" in dua:
         texts = [src.verses(v) for v in dua["verses"]]
-        out["quran"] = True
         out["ar"] = "\n\n".join(t[0] for t in texts)
-        out["en"] = "\n\n".join(t[1] for t in texts)
-        out["ur"] = "\n\n".join(t[2] for t in texts)
+        out["indopak"] = "\n\n".join(t[1] for t in texts)
+        out["en"] = "\n\n".join(t[2] for t in texts)
+        out["ur"] = "\n\n".join(t[3] for t in texts)
     elif "verse" in dua:
         # The dua inside a verse.
         key, start, end = dua["verse"]
         text = src.quran[key]
-        out["quran"] = True
-        out["ar"] = cut_words(text, start, end)
+        out["ar"], out["indopak"] = cut_words(text, src.indopak[key], start, end)
         for lang, texts in (("en", src.english), ("ur", src.maududi)):
             whole, (a, b) = texts[key], dua[lang]
             i = whole.index(a)
@@ -250,7 +287,7 @@ def build(src, dua):
         for part in dua["ar"]:
             ref, start, end, *after = part
             ar += cut(src.arabic(ref), start, end) + (after[0] if after else " ")
-        out["ar"] = ar.strip()
+        out["ar"] = without_full_stops(ar.strip())
         out["en"] = dua["en"]
         out["ur"] = src.urdu_text(dua["ur"])
     out["ur"] = "\n".join(tidy_urdu(u) if u else u for u in out["ur"].split("\n"))
